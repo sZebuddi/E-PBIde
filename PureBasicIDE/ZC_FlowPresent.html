@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<!-- =========================================================================================== -->
+<!--  [ZC-Licence] Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude.          -->
+<!--  Part of an unofficial modified PureBasic IDE. Licensed under the GNU GPL v3 -                -->
+<!--  see LICENSE in the project root. Not made or supported by Fantaisie Software.               -->
+<!--  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.     -->
+<!-- =========================================================================================== -->
+<!-- [ZC-FlowWeb] New file - the Flow Chart's Presentation view (Flow Chart v13), Zeb & Claude     -->
+<!-- Last updated: 26/11/2026 21:22 UK                                                             -->
+<!-- Loaded by ZC_FlowChart.pb with IncludeBinary; the {{...}} marks are filled in there:          -->
+<!-- {{VB}} the chart's box, {{EDGES}} / {{NODES}} the drawing, {{FONT}} {{FS}} {{BIG}} the font,    -->
+<!-- {{TITLE}} {{FILE}} {{VER}}. Calls back with zcPres("save"|"show"|"jump"|"close", ...).       -->
+<!-- =========================================================================================== -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>Flow Chart Presentation</title>
+<style>
+	*{box-sizing:border-box}
+	html,body{margin:0;height:100%;overflow:hidden;background:#05070d;color:#dfe8ff;font:13px "Segoe UI",system-ui,sans-serif;user-select:none}
+	body{background:radial-gradient(ellipse at 28% 18%,#18264f 0%,#0b1124 48%,#05070d 100%)}
+	#grid{position:fixed;inset:-80px;pointer-events:none;opacity:.07;
+		background-image:linear-gradient(#7fa6ff 1px,transparent 1px),linear-gradient(90deg,#7fa6ff 1px,transparent 1px);
+		background-size:48px 48px;animation:drift 60s linear infinite}
+	@keyframes drift{to{transform:translate(48px,48px)}}
+	#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+	#chart{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
+	#chart.drag{cursor:grabbing}
+	.glass{background:rgba(18,26,52,.62);border:1px solid rgba(140,170,255,.22);border-radius:12px;
+		backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.45)}
+	#bar{position:fixed;left:16px;top:14px;display:flex;align-items:center;gap:6px;padding:7px 9px;z-index:5;transition:opacity .4s}
+	#bar .ttl{padding:0 10px 0 4px;line-height:1.15}
+	#bar .ttl b{display:block;font-size:15px;color:#fff;letter-spacing:.3px;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+	#bar .ttl i{font-style:normal;font-size:11px;color:#8ea4d6}
+	button{font:inherit;color:#dfe8ff;background:rgba(90,120,200,.16);border:1px solid rgba(140,170,255,.25);
+		border-radius:8px;padding:5px 10px;cursor:pointer;transition:background .15s,border-color .15s}
+	button:hover{background:rgba(110,150,255,.32);border-color:rgba(170,200,255,.6)}
+	button.on{background:rgba(80,200,255,.28);border-color:#7fdcff;color:#fff}
+	.sep{width:1px;height:22px;background:rgba(140,170,255,.25);margin:0 3px}
+	#zoom{position:fixed;right:16px;bottom:14px;padding:6px 12px;font-variant-numeric:tabular-nums;z-index:5}
+	#help{position:fixed;left:16px;bottom:14px;padding:6px 12px;color:#8ea4d6;font-size:11.5px;z-index:5}
+	#key{position:fixed;right:16px;top:14px;padding:10px 12px;z-index:5;font-size:12px;display:grid;grid-template-columns:auto auto;gap:5px 14px}
+	#key span{display:flex;align-items:center;gap:7px}
+	#key s{display:inline-block;width:16px;height:11px;border-radius:3px;text-decoration:none}
+	#toast{position:fixed;left:50%;bottom:54px;transform:translateX(-50%) translateY(20px);opacity:0;padding:9px 16px;z-index:6;transition:all .35s}
+	#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+	body.quiet #bar,body.quiet #help,body.quiet #key,body.quiet #zoom{opacity:0;pointer-events:none}
+</style>
+<style id="svgcss">
+	#chart{--fs:{{FS}}px}
+	.e{fill:none;stroke:#5d80c0;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;animation:draw 1.1s ease-out var(--d) both}
+	.e.h{marker-end:url(#ah)}
+	.e.b{stroke:#4a6aa6}
+	.fl .e{stroke:#9fe3ff;stroke-width:2.2;stroke-dasharray:2 15;marker-end:none;opacity:.85;animation:flow 1.5s linear infinite}
+	.dot{fill:#7fa6e8}
+	@keyframes draw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+	@keyframes flow{to{stroke-dashoffset:-34}}
+	.n{animation:rise .7s cubic-bezier(.2,.8,.2,1) var(--d) both;cursor:pointer}
+	@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+	.glow .n{filter:drop-shadow(0 0 7px var(--gc))}
+	.n .s{stroke:var(--st);stroke-width:1.4;transition:filter .15s}
+	.n .g{fill:url(#gloss);pointer-events:none}
+	.n:hover .s{filter:brightness(1.35);stroke:#fff}
+	.n.sel .s{stroke:#ffd84a;stroke-width:3.2;animation:pulse 1.2s ease-in-out infinite}
+	@keyframes pulse{50%{stroke-width:6;stroke:#fff3a8}}
+	.ib{fill:none;stroke:var(--st);stroke-width:1.2}
+	.t{fill:#f3f6ff;font-family:'{{FONT}}',Consolas,'Courier New',monospace;font-size:var(--fs);white-space:pre;pointer-events:none}
+	.t.big{font-size:{{BIG}}px;font-weight:bold;letter-spacing:.2px}
+	.sm{fill:#9fb6e0;font-family:'{{FONT}}',Consolas,monospace;font-size:var(--fs);animation:rise .7s var(--d) both}
+	.cp{--gc:rgba(60,140,255,.55);--st:#78b4ff}.cp .s{fill:url(#gp)}
+	.ci{--gc:rgba(255,180,40,.55);--st:#ffd27a}.ci .s{fill:url(#gi)}
+	.cs{--gc:rgba(190,110,255,.55);--st:#d6a8ff}.cs .s{fill:url(#gs)}
+	.cc{--gc:rgba(150,90,220,.5);--st:#bb96f0}.cc .s{fill:url(#gc)}
+	.cl{--gc:rgba(40,220,120,.5);--st:#7cf0b0}.cl .s{fill:url(#gl)}
+	.ct{--gc:rgba(170,185,215,.45);--st:#c8d2e6}.ct .s{fill:url(#gt)}
+	.cr{--gc:rgba(255,70,70,.55);--st:#ff9a9a}.cr .s{fill:url(#gr)}
+	.cj{--gc:rgba(255,140,50,.55);--st:#ffbe86}.cj .s{fill:url(#gj)}
+	.cb{--gc:rgba(100,140,220,.5);--st:#a8c0f0}.cb .s{fill:url(#gb)}
+	.cn{--gc:rgba(20,210,230,.5);--st:#7ff0ff}.cn .s{fill:url(#gn)}
+	.cx{--gc:rgba(255,80,80,.4);--st:#ff8a8a}.cx .s{fill:url(#gt)}
+	.static *{animation:none!important}
+	.static .n .s{transition:none}
+</style>
+</head>
+<body class="">
+<div id="grid"></div>
+<div id="vig"></div>
+
+<svg id="chart" class="glow" xmlns="http://www.w3.org/2000/svg" viewBox="{{VB}}" data-vb="{{VB}}" preserveAspectRatio="xMinYMin meet">
+	<defs>
+		<marker id="ah" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+			<path d="M0,0 L12,6 L0,12 L3,6 Z" fill="#8fc0ff"/>
+		</marker>
+		<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#fff" stop-opacity=".30"/>
+			<stop offset=".45" stop-color="#fff" stop-opacity=".06"/>
+			<stop offset="1" stop-color="#fff" stop-opacity="0"/>
+		</linearGradient>
+		<linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f82e6"/><stop offset="1" stop-color="#133f7a"/></linearGradient>
+		<linearGradient id="gi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3a422"/><stop offset="1" stop-color="#835600"/></linearGradient>
+		<linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a45ddc"/><stop offset="1" stop-color="#55247a"/></linearGradient>
+		<linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7e4ab4"/><stop offset="1" stop-color="#3e2058"/></linearGradient>
+		<linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22b465"/><stop offset="1" stop-color="#0b5a30"/></linearGradient>
+		<linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a8292"/><stop offset="1" stop-color="#3a3e48"/></linearGradient>
+		<linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dc4444"/><stop offset="1" stop-color="#7a1818"/></linearGradient>
+		<linearGradient id="gj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ec8432"/><stop offset="1" stop-color="#8a400a"/></linearGradient>
+		<linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b7ab4"/><stop offset="1" stop-color="#29395c"/></linearGradient>
+		<linearGradient id="gn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12b4c4"/><stop offset="1" stop-color="#005660"/></linearGradient>
+		<radialGradient id="bgfill" cx=".28" cy=".18" r="1.1"><stop offset="0" stop-color="#18264f"/><stop offset=".48" stop-color="#0b1124"/><stop offset="1" stop-color="#05070d"/></radialGradient>
+	</defs>
+	<g id="edges">
+{{EDGES}}
+	</g>
+	<g id="nodes">
+{{NODES}}
+	</g>
+</svg>
+
+<div id="bar" class="glass">
+	<div class="ttl"><b>{{TITLE}}</b><i>{{FILE}} &nbsp;&middot;&nbsp; Flow Chart v{{VER}}</i></div>
+	<div class="sep"></div>
+	<button id="bFit"   title="The whole chart (F)">Fit</button>
+	<button id="bWide"  title="Fit the width, from the top (W)">Width</button>
+	<button id="b100"   title="100% (1)">100%</button>
+	<div class="sep"></div>
+	<button id="bFlow"  class="on" title="Moving lights along the flow lines (A)">Flow</button>
+	<button id="bGlow"  class="on" title="Glow round the shapes (G)">Glow</button>
+	<button id="bTour"  title="Glide from shape to shape, following the flow (T)">Tour</button>
+	<button id="bQuiet" title="Hide the buttons - only the chart, for a background (H)">Clean</button>
+	<div class="sep"></div>
+	<button id="bSvg"   title="Save as an SVG picture (S)">Save SVG</button>
+	<button id="bPng"   title="Save as a 4K PNG picture (P)">Save PNG</button>
+	<button id="bClose" title="Close (Esc)">&#x2715;</button>
+</div>
+
+<div id="key" class="glass">
+	<span><s style="background:#2f82e6"></s>Statement</span>
+	<span><s style="background:#e3a422"></s>If</span>
+	<span><s style="background:#a45ddc"></s>Select</span>
+	<span><s style="background:#7e4ab4"></s>Case</span>
+	<span><s style="background:#22b465"></s>Loop</span>
+	<span><s style="background:#dc4444"></s>Return</span>
+	<span><s style="background:#ec8432"></s>Jump</span>
+	<span><s style="background:#12b4c4"></s>Include</span>
+</div>
+
+<div id="help" class="glass">Drag = pan &nbsp;|&nbsp; Wheel = zoom &nbsp;|&nbsp; Click = show in editor &nbsp;|&nbsp; Double-click = go into &nbsp;|&nbsp; H = clean &nbsp;|&nbsp; Esc = close</div>
+<div id="zoom" class="glass">100%</div>
+<div id="toast" class="glass"></div>
+
+<script>
+"use strict";
+const svg		= document.getElementById("chart");
+const edges		= document.getElementById("edges");
+const nodesG	= document.getElementById("nodes");
+const zoomEl	= document.getElementById("zoom");
+const chartBox	= svg.dataset.vb.split(" ").map(Number);		// x y w h of the whole chart
+let vb			= {x:chartBox[0], y:chartBox[1], w:chartBox[2], h:chartBox[3]};
+let lastW		= 0;
+let anim		= null;
+let tourTimer	= 0, tourIdx = -1;
+let selEl		= null;
+
+function call(...a){ try{ if(window.zcPres) window.zcPres(...a); }catch(e){} }
+function W(){ return svg.clientWidth  || innerWidth; }
+function H(){ return svg.clientHeight || innerHeight; }
+function scale(){ return W() / vb.w; }
+
+function apply(){
+	vb.h = vb.w * H() / W();
+	svg.setAttribute("viewBox", vb.x + " " + vb.y + " " + vb.w + " " + vb.h);
+	zoomEl.textContent = Math.round(scale() * 100) + "%";
+}
+
+// glide the camera to x, y, w (chart units)
+function glide(x, y, w, ms){
+	const from = {x:vb.x, y:vb.y, w:vb.w}, t0 = performance.now();
+	ms = ms || 650;
+	cancelAnimationFrame(anim);
+	const step = (t) => {
+		let k = Math.min(1, (t - t0) / ms);
+		k = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
+		vb.x = from.x + (x - from.x) * k;
+		vb.y = from.y + (y - from.y) * k;
+		vb.w = from.w + (w - from.w) * k;
+		apply();
+		if (k < 1) anim = requestAnimationFrame(step);
+	};
+	anim = requestAnimationFrame(step);
+}
+
+function fitAll(ms){
+	const s = Math.min(W() / chartBox[2], H() / chartBox[3]) * .96;
+	const w = W() / s, h = H() / s;
+	glide(chartBox[0] + chartBox[2]/2 - w/2, chartBox[1] + chartBox[3]/2 - h/2, w, ms);
+}
+function fitWidth(ms){
+	const s = Math.min(W() / chartBox[2], 1.6);
+	const w = W() / s;
+	glide(chartBox[0] + chartBox[2]/2 - w/2, chartBox[1], w, ms);
+}
+function oneToOne(){
+	const cx = vb.x + vb.w/2, cy = vb.y + vb.h/2, w = W(), h = H();
+	glide(cx - w/2, cy - h/2, w, 400);
+}
+
+// ---- the moving lights: a copy of the directed lines on top --------------------------------------------
+const flow = edges.cloneNode(true);
+flow.id = "flow";
+flow.setAttribute("class", "fl");
+flow.querySelectorAll(".b, .dot").forEach(e => e.remove());
+edges.after(flow);
+edges.querySelectorAll("path").forEach(p => p.setAttribute("pathLength", "1"));	// for the draw-in
+
+// ---- pan + zoom -------------------------------------------------------------------------------------
+let down = null;
+svg.addEventListener("pointerdown", e => {
+	if (e.button !== 0) return;
+	down = {x:e.clientX, y:e.clientY, vx:vb.x, vy:vb.y, moved:false};
+	svg.setPointerCapture(e.pointerId);
+	cancelAnimationFrame(anim);
+	stopTour();
+});
+svg.addEventListener("pointermove", e => {
+	if (!down) return;
+	const dx = e.clientX - down.x, dy = e.clientY - down.y;
+	if (!down.moved && Math.abs(dx) + Math.abs(dy) > 4) { down.moved = true; svg.classList.add("drag"); }
+	if (down.moved) { vb.x = down.vx - dx / scale(); vb.y = down.vy - dy / scale(); apply(); }
+});
+svg.addEventListener("pointerup", e => {
+	if (!down) return;
+	const moved = down.moved;
+	down = null;
+	svg.classList.remove("drag");
+	if (!moved) {
+		const n = e.target.closest ? e.target.closest(".n") : null;
+		if (n) { pick(n); call("show", +n.dataset.n); }
+	}
+});
+svg.addEventListener("dblclick", e => {
+	const n = e.target.closest ? e.target.closest(".n") : null;
+	if (n) call("jump", +n.dataset.n);
+});
+svg.addEventListener("wheel", e => {
+	e.preventDefault();
+	cancelAnimationFrame(anim);
+	stopTour();
+	const r = svg.getBoundingClientRect();
+	const mx = e.clientX - r.left, my = e.clientY - r.top;
+	const px = vb.x + mx / scale(), py = vb.y + my / scale();
+	let w = vb.w * Math.exp(e.deltaY * .0015);
+	w = Math.max(W() / 12, Math.min(W() / .02, w));
+	vb.w = w;
+	vb.x = px - mx / scale();
+	vb.y = py - my / scale();
+	apply();
+}, {passive:false});
+
+addEventListener("resize", () => {
+	if (lastW > 0) vb.w = vb.w * W() / lastW;
+	lastW = W();
+	apply();
+});
+
+function pick(n){
+	if (selEl) selEl.classList.remove("sel");
+	selEl = n;
+	if (n) n.classList.add("sel");
+}
+
+// ---- tour: glide along the shapes in flow order -------------------------------------------------------
+const tourList = Array.from(nodesG.querySelectorAll(".n"));
+function tourStep(){
+	if (tourList.length === 0) return;
+	tourIdx = (tourIdx + 1) % tourList.length;
+	const n = tourList[tourIdx], b = n.getBBox();
+	const w = W() / 1.5, h = H() / 1.5;
+	pick(n);
+	glide(b.x + b.width/2 - w/2, b.y + b.height/2 - h/2, w, 1100);
+}
+function startTour(){ stopTour(); tourStep(); tourTimer = setInterval(tourStep, 2200); btn("bTour", true); }
+function stopTour(){ if (tourTimer) { clearInterval(tourTimer); tourTimer = 0; } btn("bTour", false); }
+
+// ---- buttons + keys ---------------------------------------------------------------------------------
+function btn(id, on){ const b = document.getElementById(id); if (b) b.classList.toggle("on", on); }
+function toggleFlow(){ const on = flow.style.display === "none"; flow.style.display = on ? "" : "none"; btn("bFlow", on); }
+function toggleGlow(){ const on = svg.classList.toggle("glow"); btn("bGlow", on); }
+function toggleQuiet(){ document.body.classList.toggle("quiet"); }
+function toast(t){
+	const el = document.getElementById("toast");
+	el.textContent = t;
+	el.classList.add("show");
+	clearTimeout(el._t);
+	el._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+window.zcSaved = toast;		// PB calls this after saving
+
+document.getElementById("bFit").onclick		= () => fitAll();
+document.getElementById("bWide").onclick	= () => fitWidth();
+document.getElementById("b100").onclick		= oneToOne;
+document.getElementById("bFlow").onclick	= toggleFlow;
+document.getElementById("bGlow").onclick	= toggleGlow;
+document.getElementById("bTour").onclick	= () => tourTimer ? stopTour() : startTour();
+document.getElementById("bQuiet").onclick	= toggleQuiet;
+document.getElementById("bSvg").onclick		= saveSvg;
+document.getElementById("bPng").onclick		= savePng;
+document.getElementById("bClose").onclick	= () => call("close");
+
+addEventListener("keydown", e => {
+	const k = e.key.toLowerCase();
+	if (k === "escape") {
+		if (document.body.classList.contains("quiet")) toggleQuiet(); else call("close");
+	}
+	else if (k === "f") fitAll();
+	else if (k === "w") fitWidth();
+	else if (k === "1") oneToOne();
+	else if (k === "a") toggleFlow();
+	else if (k === "g") toggleGlow();
+	else if (k === "t") tourTimer ? stopTour() : startTour();
+	else if (k === "h") toggleQuiet();
+	else if (k === "s") saveSvg();
+	else if (k === "p") savePng();
+	else if (k === "+" || k === "=") glide(vb.x + vb.w*.1, vb.y + vb.h*.1, vb.w*.8, 250);
+	else if (k === "-") glide(vb.x - vb.w*.125, vb.y - vb.h*.125, vb.w*1.25, 250);
+});
+
+// ---- saving -----------------------------------------------------------------------------------------
+// a stand-alone copy of the whole chart: still (no animations), its own styles and background
+function svgText(k){
+	const c = svg.cloneNode(true);
+	c.removeAttribute("style");
+	c.removeAttribute("id");
+	c.removeAttribute("data-vb");
+	c.setAttribute("viewBox", chartBox.join(" "));
+	c.setAttribute("width",  Math.round(chartBox[2] * k));
+	c.setAttribute("height", Math.round(chartBox[3] * k));
+	c.setAttribute("class", "static" + (svg.classList.contains("glow") ? " glow" : ""));
+	const fl = c.querySelector("#flow");
+	if (fl) fl.remove();
+	c.querySelectorAll(".sel").forEach(e => e.classList.remove("sel"));
+	c.querySelectorAll("[pathLength]").forEach(e => e.removeAttribute("pathLength"));
+	const st = document.createElementNS("http://www.w3.org/2000/svg", "style");
+	st.textContent = document.getElementById("svgcss").textContent.replace("#chart{", "svg{");
+	c.insertBefore(st, c.firstChild);
+	const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+	bg.setAttribute("x", chartBox[0]); bg.setAttribute("y", chartBox[1]);
+	bg.setAttribute("width", chartBox[2]); bg.setAttribute("height", chartBox[3]);
+	bg.setAttribute("fill", "url(#bgfill)");
+	c.querySelector("defs").after(bg);
+	return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(c);
+}
+function saveSvg(){ call("save", "svg", svgText(1)); }
+function savePng(){
+	let k = 3840 / chartBox[2];								// 4K wide ...
+	k = Math.min(k, 16000 / chartBox[3]);					// ... but not taller than a canvas can be
+	k = Math.min(k, Math.sqrt(120e6 / (chartBox[2] * chartBox[3])));
+	k = Math.max(k, .25);
+	toast("Making the picture...");
+	const img = new Image();
+	img.onload = () => {
+		const cv = document.createElement("canvas");
+		cv.width  = Math.round(chartBox[2] * k);
+		cv.height = Math.round(chartBox[3] * k);
+		const g = cv.getContext("2d");
+		g.drawImage(img, 0, 0, cv.width, cv.height);
+		try {
+			const d = cv.toDataURL("image/png");
+			call("save", "png", d.substring(d.indexOf(",") + 1));
+		} catch (e) { toast("The picture could not be made: " + e.message); }
+	};
+	img.onerror = () => toast("The picture could not be made");
+	img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText(k));
+}
+
+// ---- start ------------------------------------------------------------------------------------------
+lastW = W();
+apply();
+fitWidth(1);
+</script>
+</body>
+</html>

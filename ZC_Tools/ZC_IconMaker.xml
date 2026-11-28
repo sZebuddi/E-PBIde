@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- [ZC-IconMaker] New file - the window of ZC_IconMaker.pb (Zeb & Claude)                          -->
+<!-- Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude.                         -->
+<!-- [ZC-NCLicence] Zeb & Claude Non-Commercial Licence 1.0 - see ZC-NC-LICENCE.txt (was GPL v3) -->
+<!-- Last updated: 28/11/2026 00:21 UK  (version 5 - [ZC-IconClear] the make-transparent row)               -->
+<!--               2026-11-15 22:00 UK  (version 4 - [ZC-IconNew] a New button; v3: a tick box per size)-->
+<!-- Loaded with IncludeBinary + CatchXML(); the ids are Runtime constants in ZC_IconMaker.pb.      -->
+<dialogs>
+	<window id="#WinMain" name="main" text="ZC Icon Maker" minwidth="720" minheight="420"
+	        flags="#PB_Window_SystemMenu | #PB_Window_MinimizeGadget | #PB_Window_ScreenCentered">
+		<vbox expand="item:2" spacing="8">
+
+			<text id="#TxtHelp" text="Drop an image on the box below (PNG, BMP, JPG, GIF, TGA, TIFF, ICO) - or press Open image...  Click the big icon to pick a colour to remove."/>	<!-- [ZC-IconClear] -->
+
+			<!-- the dropped image: the smallest picked size big (pixels), every picked size real size -->
+			<canvas id="#CnvDrop" height="250"/>
+
+			<!-- [ZC-IconMulti] the sizes in the .ico (all 32-bit; 256 is stored as PNG) -->
+			<hbox expand="item:10" spacing="6">
+				<text     id="#TxtSize" text="Sizes:"/>
+				<checkbox id="#Chk16"   text="16"/>
+				<checkbox id="#Chk20"   text="20"/>
+				<checkbox id="#Chk24"   text="24"/>
+				<checkbox id="#Chk32"   text="32"/>
+				<checkbox id="#Chk40"   text="40"/>
+				<checkbox id="#Chk48"   text="48"/>
+				<checkbox id="#Chk64"   text="64"/>
+				<checkbox id="#Chk256"  text="256"/>
+				<empty/>
+			</hbox>
+
+			<!-- [ZC-IconClear] make a colour transparent: white or any picked colour, the background only or everywhere -->
+			<hbox expand="item:9" spacing="6">
+				<checkbox id="#ChkClear"   text="Make transparent:"/>
+				<canvas   id="#CnvSwatch"  width="22" height="22"/>
+				<button   id="#BtnColour"  text="Colour..." width="80"/>
+				<option   id="#OptEdge"    text="Background only"/>
+				<option   id="#OptAll"     text="Everywhere"/>
+				<text     id="#TxtTol"     text="Tolerance:"/>
+				<trackbar id="#TrkTol"     min="0" max="100" width="140"/>
+				<text     id="#TxtTolVal"  text="24" width="30"/>
+				<empty/>
+			</hbox>
+
+			<hbox expand="item:5" spacing="8">
+				<button   id="#BtnToolbar" text="Toolbar (16 only)" width="140"/>
+				<button   id="#BtnAppIcon" text="App icon (all)"    width="140"/>
+				<checkbox id="#ChkFit"     text="Keep proportions"/>
+				<checkbox id="#ChkPng"     text="Also save a .png of each size"/>
+				<empty/>
+			</hbox>
+
+			<hbox expand="item:4" spacing="8">
+				<button id="#BtnNew"  text="New"           width="100"/>	<!-- [ZC-IconNew] empty everything, start again -->
+				<button id="#BtnOpen" text="Open image..." width="140"/>
+				<button id="#BtnSave" text="Save .ico..."  width="140"/>
+				<empty/>
+			</hbox>
+
+			<text id="#TxtState" text=" "/>
+
+		</vbox>
+	</window>
+</dialogs>

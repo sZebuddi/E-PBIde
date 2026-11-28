@@ -1,0 +1,151 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!-- =========================================================================================== -->
+<!--  [ZC-Licence] Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude.          -->
+<!--  Part of an unofficial modified PureBasic IDE. Licensed under the GNU GPL v3 -                -->
+<!--  see LICENSE in the project root. Not made or supported by Fantaisie Software.               -->
+<!--  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.     -->
+<!--  (this header added 26/11/2026 15:54 UK - comments only, nothing else changed)                    -->
+<!-- =========================================================================================== -->
+<!-- [ZC-BuildApp] New file - the window of ZC_BuildSetup.pb (Zeb & Claude)                       -->
+<!-- Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude. GNU GPL v3.          -->
+<!-- Last updated: 2026-11-25 08:15 UK  (v34: + code navigation, Extract Procedure, Snippets, Replace in Files, spell check tick boxes) [ZC-BSNew25];  2026-11-24 14:15 UK  (v33: + Console tick box) [ZC-Console];  2026-11-23 23:59 UK  (v32: + Windows right-click menu tick box) [ZC-ShellMenu];  2026-11-17 06:50 UK  (v27: the frames scroll, a splitter above the log) [ZC-BuildScroll] -->
+<!-- Before:       2026-11-17 06:35 UK  (v26: the zips in their own frame) [ZC-ZipFrame]                 -->
+<!-- Before:       2026-11-17 06:15 UK  (v25: tick boxes for the extras added 15-16/11) [ZC-BSNew]   -->
+<!-- Before:       2026-11-15 17:45 UK  (the log list at least 220 high) [ZC-BuildLogMin]            -->
+<!-- Before: 2026-11-13 UK  (v13 - + the debugger on its own) [ZC-DbgOnly]                           -->
+<!-- Loaded with IncludeBinary + CatchXML(); the ids are Runtime constants in ZC_BuildSetup.pb.  -->
+<dialogs>
+	<!-- [ZC-BuildName] window title was "Build E-PBIde" (before that "Build the Dark PureBasic IDE"); the full title is set in code -->
+	<window id="#WinSetup" name="setup" text="E_PBIde  Builder" minwidth="860" minheight="520"
+	        flags="#PB_Window_SystemMenu | #PB_Window_MinimizeGadget | #PB_Window_MaximizeGadget | #PB_Window_SizeGadget | #PB_Window_ScreenCentered">
+		<vbox expand="item:2" spacing="8">	<!-- [ZC-BuildScroll] item:2 = the splitter (frames above, buttons / progress / log below) - was item:9 -->	<!-- [ZC-BuildFonts] was item:5 spacing 6 (the title line is item 1 now) [ZC-BuildCompiler] was item:6 (+ the compiler frame) [ZC-BuildProgress] was item:7 (+ the progress bar) [ZC-BuildLayout] item:9 = the log list (item:8 stretched the progress bar over the log) -->
+
+			<!-- [ZC-BuildFonts] title line, its font is set in code (14 bold italic) -->
+			<text id="#TxtTitle" text="E_PBIde  Builder"/>	<!-- [ZC-BuildName] was "Build E-PBIde" (before that "Build the Dark PureBasic IDE") -->
+
+			<!-- [ZC-BuildScroll] added 17/11/2026 - for screens smaller than 4K: the frames scroll, and a splitter between them and
+			     the log can be dragged (was: everything in one column, the window at least 800 high) -->
+			<splitter id="#SplMain" firstmin="150" secondmin="260">
+				<scrollarea id="#ScrFrames" scrolling="vertical">
+					<vbox spacing="8">
+
+						<!-- [ZC-BuildFonts] the frames got ids so their titles can have the heading font (12 bold italic) -->
+						<frame id="#FrmHome" text="PureBasic folder to build into">
+							<vbox spacing="4">
+								<empty height="12"/>	<!-- [ZC-BuildGap] a clear line between the heading and what is under it -->
+								<text text="Use a separate copy of PureBasic 6, not your everyday one."/>	<!-- [ZC-BuildFonts] was in the frame title -->
+								<hbox expand="item:1" spacing="4">
+									<string id="#StrHome"/>
+									<button id="#BtnBrowse" text="Browse..." width="100"/>
+								</hbox>
+								<text id="#TxtHome" text=" "/>
+							</vbox>
+						</frame>
+
+						<frame id="#FrmBuild" text="What to build">
+							<vbox spacing="4">
+								<empty height="12"/>	<!-- [ZC-BuildGap] a clear line between the heading and what is under it -->
+								<checkbox id="#ChkIDE" text="The IDE and debugger (installed into that folder; the old ones are kept as ..._original.exe / ..._previous.exe)"/>
+								<!-- [ZC-DbgOnly] the debugger alone (DARKIDE_DEBUGGER_ONLY=1) - the IDE build above already makes it -->
+								<checkbox id="#ChkDbgOnly" text="The debugger on its own (when the IDE isn't ticked: rebuilds just PBDebugger, the old one kept as ..._original.exe / ..._previous.exe)"/>
+								<checkbox id="#ChkLib" text="The DarkMode user library (so your own programs can call DarkModeEnable() - needs the C backend compiler)"/>
+								<!-- [ZC-Tools] ZC_Tools\*Tool.pb, built into the PureBasic folder's ZC_Tools (bBuildTools()) -->
+								<checkbox id="#ChkTools" text="The standalone tools (Code Styler, Translate, Flow Chart for Tools &gt; Configure Tools of any PureBasic IDE - into the PureBasic folder's ZC_Tools)"/>
+							</vbox>
+						</frame>
+
+						<!-- [ZC-ZipFrame] added 17/11/2026 - the zips and the names file in their own frame, so they stand out (were under "What to build") -->
+						<frame id="#FrmPackage" text="After the build: zips and packages">
+							<vbox spacing="4">
+								<empty height="12"/>	<!-- [ZC-BuildGap] a clear line between the heading and what is under it -->
+								<!-- [ZC-InstallZip] the built files zipped in their PureBasic folders (MakeInstallZip.cmd) -->
+								<checkbox id="#ChkZip" text="Then make an install zip (the built files in their folders, ready to drop into any PureBasic folder - Build\Package)"/>
+								<!-- [ZC-ReleasePkg] source zip + guide + binaries zip, all three in Build\Package-date.zip (MakeReleasePackage.cmd) -->
+								<checkbox id="#ChkPkg" text="Then make the release package (source zip without the PureBasic folder, the guide and the binaries zip - all in Build\Package-date.zip)"/>
+								<!-- [ZC-FlowPkg] the Flow Chart tool for users: source in its folders + exe + LICENSE (bZipFlowTool()) -->
+								<checkbox id="#ChkFlowPkg" text="Then zip the Flow Chart tool for users (its source in its folders, the built exe, LICENSE and a how-to-build note - Build\FlowChartTool-vN-toolN-date.zip)"/>
+								<!-- [ZC-PBNames] the compiler's names + API list into ZC_Tools\ZC_PBNames.txt and the PureBasic folder's ZC_Tools (bWritePBNames()) -->
+								<checkbox id="#ChkPBNames" text="Then write PureBasic's names for the tools (commands, constants, structures, API - ZC_Tools\ZC_PBNames.txt, for the Code Styler)"/>
+							</vbox>
+						</frame>
+
+						<!-- [ZC-Features] which of our extras go into the IDE (an unticked one isn't compiled in at all) -->
+						<frame id="#FrmFeatures" text="Extras built into the IDE">
+							<vbox spacing="4">
+								<empty height="12"/>	<!-- [ZC-BuildGap] a clear line between the heading and what is under it -->
+								<checkbox id="#ChkFtTranslate" text="Translate strings and comments  (Tools menu)"/>
+								<checkbox id="#ChkFtStyler"    text="Code Styler  (Edit menu, editor right-click menu, Ctrl+Shift+Y)"/>
+								<checkbox id="#ChkFtLinks"     text="Web links in the editor  (underlined, Ctrl+click opens them)"/>
+								<checkbox id="#ChkFtHeader"    text="File header in new files, its Amended lines and the save history"/>	<!-- [ZC-Features] stage 2 -->
+								<checkbox id="#ChkFtFlow"      text="Flow Chart  (Tools menu, follows the debugger - Trace, Shift+F8, stays in either way)"/>	<!-- [ZC-Features] stage 3 -->
+								<checkbox id="#ChkFtVar"       text="Variable panel beside the editor  (the stock Variable Viewer in the Tools panel stays in either way)"/>	<!-- [ZC-OptVar] stage 4 -->
+								<checkbox id="#ChkFtModTpl"    text="Module templates in the Templates panel  (Preferences &gt; Editor &gt; Module templates...)"/>	<!-- [ZC-ModTpl] stage 5 -->
+								<checkbox id="#ChkFtFuzzy"	text="Fuzzy AutoComplete  (close matches when nothing starts with the word)"/>	<!-- [ZC-BSNew] -->
+								<checkbox id="#ChkFtRules"	text="Linter  (on save: a red / amber / blue arrow and a note under each line - Danger / Style / Speed)"/>	<!-- [ZC-BSNew] -->
+								<checkbox id="#ChkFtSwatch"	text="Colour swatches  (colour values in their own colour, Ctrl+click picks a new one)"/>	<!-- [ZC-BSNew] -->
+								<checkbox id="#ChkFtMultiCur"	text="Multi-cursor editing  (Ctrl+click adds a cursor, Alt+drag selects a column)"/>	<!-- [ZC-BSNew] -->
+								<checkbox id="#ChkFtPalette"	text="Command Palette  (Edit menu, Ctrl+Shift+P)"/>	<!-- [ZC-BSNew] -->
+								<checkbox id="#ChkFtSticky"	text="Sticky procedure line  (the procedure the view is in, in the status bar)"/>	<!-- [ZC-BSNew] -->
+								<checkbox id="#ChkFtPeek"	text="Structure peek  (the hover tip lists a structure's fields)"/>	<!-- [ZC-BSNew] -->
+								<checkbox id="#ChkFtXmlPrev"	text="Dialog XML Preview  (Tools menu, redrawn as you type)"/>	<!-- [ZC-BSNew] -->
+								<checkbox id="#ChkFtFlowDock"	text="Flow Chart docked in the Tools panel  (Windows; needs the Flow Chart)"/>	<!-- [ZC-BSNew] -->
+								<checkbox id="#ChkFtShellMenu"	text="Windows right-click menu in the Explorer panel  (Open with, Send to, 7-Zip ... - Windows only)"/>	<!-- [ZC-ShellMenu] added v32 -->
+								<checkbox id="#ChkFtConsole"	text="Console right of the log  (cmd / PowerShell; Linux: your shell)"/>	<!-- [ZC-Console] added v33 -->
+								<checkbox id="#ChkFtNav"	text="Code navigation  (Go to Definition / Peek / References / Rename, Go to Symbol, use counts, Globals in gold - the three below need it)"/>	<!-- [ZC-BSNew25] added v34 -->
+								<checkbox id="#ChkFtExtract"	text="Extract Procedure  (Edit menu, Ctrl+Alt+E - needs code navigation and the Linter)"/>	<!-- [ZC-BSNew25] added v34 -->
+								<checkbox id="#ChkFtSnip"	text="Snippets  (Ctrl+J, Ctrl+Alt+J menu, collections, Save Selection as Snippet - needs code navigation)"/>	<!-- [ZC-BSNew25] added v34 -->
+								<checkbox id="#ChkFtRepl"	text="Replace in Files with a preview  (Edit menu, Ctrl+Shift+H - needs code navigation)"/>	<!-- [ZC-BSNew25] added v34 -->
+								<checkbox id="#ChkFtSpell"	text="Spell check in comments and strings  (British English, right-click for suggestions)"/>	<!-- [ZC-BSNew25] added v34 -->
+								<checkbox id="#ChkDebug"       text="Debug build  (keeps test aids such as timing logs in, and shows [DEBUG] in the title bar)"/>
+								<checkbox id="#ChkSound"       text="Play a sound when the build ends  (rising chime = done, low tones = stopped)"/>	<!-- [ZC-BuildSound] added v31 -->	<!-- [ZC-Versions] -->
+							</vbox>
+						</frame>
+
+						<!-- [ZC-BuildCompiler] the compiler choice has its own frame now - it was one easy to miss line under "The IDE and debugger" -->
+						<frame id="#FrmCompiler" text="Compiler for the IDE and debugger">
+							<vbox spacing="4">
+								<empty height="12"/>	<!-- [ZC-BuildGap] a clear line between the heading and what is under it -->
+								<option id="#OptASM" text="ASM backend - quicker to build"/>
+								<option id="#OptC"   text="C backend - slower to build, but optimised: a faster IDE"/>
+							</vbox>
+						</frame>
+
+						<frame id="#FrmDll" text="Fast project search (ZCSearch.dll)">
+							<vbox spacing="4">
+								<empty height="12"/>	<!-- [ZC-BuildGap] a clear line between the heading and what is under it -->
+								<text text="Written in Rust, Windows x64 only - the IDE works without it."/>	<!-- [ZC-BuildFonts] was in the frame title -->
+								<option id="#OptDllUse"     text="Use the ready-made DLL that comes with the source (no Rust needed)"/>
+								<option id="#OptDllRebuild" text="Rebuild it from the Rust source first (only needed after changing ZCSearch\src\lib.rs - needs Rust)"/>
+								<option id="#OptDllNone"    text="Leave it out (the IDE uses its own, slower search)"/>
+								<hbox expand="item:1" spacing="4">
+									<text   id="#TxtRust" text=" "/>
+									<button id="#BtnRust" text="Install Rust..." width="130"/>
+								</hbox>
+							</vbox>
+						</frame>
+
+					</vbox>
+				</scrollarea>
+				<container id="#CntLog">
+					<vbox expand="item:3" spacing="8">
+
+					<hbox expand="item:4" spacing="4">
+						<button id="#BtnBuild"   text="Build"    width="110"/>
+						<button id="#BtnCopyLog" text="Copy log" width="110"/>
+						<button id="#BtnClose"   text="Close"    width="110"/>
+						<text   id="#TxtState"   text=" "/>
+					</hbox>
+
+					<!-- [ZC-BuildProgress] how far the build has got: 0 - 1000 (tenths of a percent, so it moves smoothly) -->
+					<progressbar id="#PrgBuild" min="0" max="1000" height="24"/>
+
+					<!-- [ZC-BuildLogMin] at least 220 high: with all the boxes ticked it could be squeezed to nothing (the build looked hung) -->
+					<listview id="#LstLog" height="220"/>
+
+					</vbox>
+				</container>
+			</splitter>
+
+		</vbox>
+	</window>
+</dialogs>

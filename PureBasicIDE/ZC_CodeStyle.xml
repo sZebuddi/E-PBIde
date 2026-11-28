@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- =========================================================================================== -->
+<!--  [ZC-Licence] Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude.          -->
+<!--  Part of an unofficial modified PureBasic IDE. Licensed under the GNU GPL v3 -                -->
+<!--  see LICENSE in the project root. Not made or supported by Fantaisie Software.               -->
+<!--  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.     -->
+<!--  (this header added 26/11/2026 15:54 UK - comments only, nothing else changed)                    -->
+<!-- =========================================================================================== -->
+<!-- [ZC-CodeStyle] New file - Edit > Code Styler windows (Zeb & Claude)  [ZC-Styler] was Apply My Code Style -->
+<!-- Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude. GNU GPL v3.             -->
+<!-- Last updated: 2026-11-25 00:36 UK   [ZC-FormatNoNames] csapplyfmt + csprojectfmt: Format Code's windows without the names list.  2026-11-25 00:24 UK   [ZC-Format] the Format Code options window (csformat).  2026-11-25 00:04 UK   [ZC-CSSplit] one statement per line (ChkSplit, ChkSplitCase, ChkSplitShort).  2026-11-19 08:00 UK   [ZC-CSCase2] one-line Cases option (ChkCaseOne).  07:30 [ZC-CSArgsNum] numbers right-justified (ChkArgsNum).  07:00 [ZC-CSCase] Case / Default blank lines (ChkPair15).  06:00 [ZC-CSArgs] argument columns + width, [ZC-CSGlobalPfx] Globals prefix.  2026-11-14 14:30 [ZC-CSProject] "Whole project..." + the csproject window.  2026-11-13 [ZC-AlignEq3] = and + columns, [ZC-BlankGroups] blank lines  (04/11 [ZC-StylerPairs]) -->
+<!-- Loaded by ZC_CodeStyle.pb with IncludeBinary + CatchXML() (PB Dialog library, not the IDE's    -->
+<!-- own DialogManager, so it is NOT in the DIALOGS list of MakeWindows.cmd / Makefile).            -->
+<!-- No window ids and gadget names only, so everything is #PB_Any and can't clash with the IDE.    -->
+<dialogs>
+
+	<!-- the options: Preferences > Editor > "Code styler...", and Options... in the window below -->
+	<window name="csopts" text="Code Styler - Options" minwidth="760" minheight="700"
+	        flags="#PB_Window_SystemMenu | #PB_Window_SizeGadget">
+		<vbox expand="no" spacing="8">
+
+			<frame text="Rename to my naming style">
+				<vbox spacing="4">
+					<checkbox name="ChkVars"       text="Variables: the type letter in front + camelCase  (iCount, sName, fSize ...)"/>
+					<checkbox name="ChkUntyped"    text="Variables with no type count as integers  (i)"/>
+					<checkbox name="ChkDollar"     text="name$ strings become sName  (.s is added where it is declared)"/>
+					<gridbox columns="2" colspacing="10" rowspacing="4" colexpand="no">
+						<checkbox name="ChkPtr"    text="Pointers  (*Item becomes *pItem), prefix:"/>
+						<string   name="StrPtr"    width="60"/>
+						<checkbox name="ChkStruct" text="Structured variables  (stPoint), prefix:"/>
+						<string   name="StrStruct" width="60"/>
+						<checkbox name="ChkArray"  text="Arrays  (aNodes), prefix:"/>
+						<string   name="StrArray"  width="60"/>
+						<checkbox name="ChkList"   text="Lists  (liFiles), prefix:"/>
+						<string   name="StrList"   width="60"/>
+						<checkbox name="ChkMap"    text="Maps  (mNames), prefix:"/>
+						<string   name="StrMap"    width="60"/>
+						<checkbox name="ChkGlobal" text="Globals  (giFolder, gliFiles), scope prefix:"/>	<!-- [ZC-CSGlobalPfx] -->
+						<string   name="StrGlobal" width="60"/>	<!-- [ZC-CSGlobalPfx] -->
+					</gridbox>
+					<checkbox name="ChkProcs"      text="Procedures that return a value  (sHexQ(), iCount() ...)"/>
+					<checkbox name="ChkTypeOnce"   text="The type (.i .s ...) only where the variable is declared"/>
+					<checkbox name="ChkPtrType"    text="A *pointer declared without a type gets .Integer  (Protected *pMem.Integer)"/>	<!-- [ZC-CSPtrType] -->
+					<checkbox name="ChkFixWrong"   text="Swap a wrong prefix for the right one  (iName as a string becomes sName)"/>
+					<checkbox name="ChkKeepShort"  text="Leave one-letter names alone  (i, j, x ...)"/>
+					<checkbox name="ChkUnderscore" text="Join words: my_count becomes iMyCount"/>
+				</vbox>
+			</frame>
+
+			<!-- [ZC-CodeStyle2] added -->
+			<frame text="Layout">
+				<vbox spacing="4">
+					<checkbox name="ChkSpaceOps"    text="One space either side of = + - * / &lt; &gt; &lt;&gt; ...  (iA = iB + 1)"/>
+					<checkbox name="ChkSplit"       text="One statement per line: a line is split at its colons  (Case 1 : If x : y() : EndIf  ->  4 lines)"/>	<!-- [ZC-CSSplit] -->
+					<checkbox name="ChkSplitCase"   text="     ... but a Case with one simple statement stays on its line  (Case 1 : x = 2)"/>	<!-- [ZC-CSSplit] -->
+					<checkbox name="ChkSplitShort"  text="     ... and a short block on one line stays  (If x : y = 1 : EndIf)"/>	<!-- [ZC-CSSplit] -->
+					<checkbox name="ChkAlignEq"     text="Line up the first = of the lines in each paragraph (between blank lines), with tabs  (iA ... = 1)"/>	<!-- [ZC-AlignEq] [ZC-AlignEq3] -->
+					<checkbox name="ChkAlignPlus"   text="Line up the + of lines next to each other that start with the same word, with tabs"/>	<!-- [ZC-AlignEq3] -->
+					<hbox expand="no" spacing="8">	<!-- [ZC-CSArgs] -->
+						<checkbox name="ChkAlignArgs" text="Line up the arguments of calls next to each other (same call, same count), with tabs  -  up to column"/>
+						<spin     name="SpnArgsWidth" min="40" max="999" width="70" flags="#PB_Spin_Numeric"/>
+					</hbox>
+					<checkbox name="ChkArgsNum" text="     ... a column of numbers is right-justified, so the commas line up  (spaces in front of the shorter ones)"/>	<!-- [ZC-CSArgsNum] -->
+					<checkbox name="ChkBlankComments" text="A blank line before and after comment lines"/>	<!-- [ZC-BlankGroups] -->
+					<checkbox name="ChkBlankGroups" text="A blank line between groups of different statements (lines using the same name stay together)"/>	<!-- [ZC-BlankGroups] -->
+					<!-- [ZC-StylerPairs] replaces the two blank line checkboxes: for each kind of block, on / off and how many
+					     blank lines go before its first line and after its last line (exactly that many) -->
+					<gridbox columns="6" colspacing="8" rowspacing="3">
+						<text text="Blank lines round each kind of block (ticked = on):"/>
+						<text text="before"/>
+						<text text="after"/>
+						<empty/>
+						<text text="before"/>
+						<text text="after"/>
+						<checkbox name="ChkPair0" text="Procedure ... EndProcedure"/>
+						<spin     name="SpnB0" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="SpnA0" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="ChkPair1" text="If ... EndIf"/>
+						<spin     name="SpnB1" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="SpnA1" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="ChkPair2" text="For / ForEach ... Next"/>
+						<spin     name="SpnB2" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="SpnA2" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="ChkPair3" text="While ... Wend"/>
+						<spin     name="SpnB3" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="SpnA3" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="ChkPair4" text="Repeat ... Until / ForEver"/>
+						<spin     name="SpnB4" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="SpnA4" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="ChkPair5" text="Select ... EndSelect"/>
+						<spin     name="SpnB5" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="SpnA5" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="ChkPair6" text="With ... EndWith"/>
+						<spin     name="SpnB6" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="SpnA6" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="ChkPair7" text="Structure ... EndStructure"/>
+						<spin     name="SpnB7" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="SpnA7" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="ChkPair8" text="Interface ... EndInterface"/>
+						<spin     name="SpnB8" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="SpnA8" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="ChkPair9" text="Enumeration ... EndEnumeration"/>
+						<spin     name="SpnB9" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="SpnA9" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="ChkPair10" text="Macro ... EndMacro"/>
+						<spin     name="SpnB10" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="SpnA10" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="ChkPair11" text="DataSection ... EndDataSection"/>
+						<spin     name="SpnB11" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="SpnA11" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="ChkPair12" text="(Declare)Module ... End(Declare)Module"/>
+						<spin     name="SpnB12" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="SpnA12" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="ChkPair13" text="Import ... EndImport"/>
+						<spin     name="SpnB13" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="SpnA13" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="ChkPair14" text="CompilerIf ... CompilerEndIf"/>
+						<spin     name="SpnB14" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="SpnA14" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="ChkPair15" text="Case / Default (inside Select)"/>	<!-- [ZC-CSCase] before each Case, after the last one (before EndSelect) -->
+						<spin     name="SpnB15" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="SpnA15" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+					</gridbox>
+					<checkbox name="ChkCaseOne" text="One-line Cases  (Case 1 : x = 2)  stay together, with no blank lines between them"/>	<!-- [ZC-CSCase2] -->
+				</vbox>
+			</frame>
+
+			<frame text="When applying">
+				<vbox spacing="4">
+					<checkbox name="ChkNewFile" text="Write the result to Name_styled.pb  (the file itself is left as it is)"/>
+					<checkbox name="ChkNote"    text="Say in the status bar when an opened file isn't in my style"/>
+				</vbox>
+			</frame>
+
+			<hbox expand="item:2" spacing="8">
+				<button name="BtnDefaults" text="Defaults" width="90"/>
+				<empty/>
+				<button name="BtnOk"       text="OK"       width="90"/>
+				<button name="BtnCancel"   text="Cancel"   width="90"/>
+			</hbox>
+
+		</vbox>
+	</window>
+
+	<!-- [ZC-Format] added 2026-11-25 - Edit > Format Code: the layout options only (nothing is renamed) -->
+	<window name="csformat" text="Format Code - Options" minwidth="980" minheight="640"
+	        flags="#PB_Window_SystemMenu | #PB_Window_SizeGadget">
+		<vbox expand="no" spacing="8">
+			<text text="Lays out the code your way without changing a single name: the file or project stays the author's own, only easier on the eye."/>
+			<hbox expand="equal" spacing="10">
+
+				<vbox expand="no" spacing="8">
+					<frame text="Indentation  (every block is re-indented by the IDE's Auto Indent)">
+						<vbox spacing="4">
+							<option name="OptIndIDE"    text="As the IDE's own settings  (Preferences > Editor)"/>
+							<option name="OptIndTabs"   text="Tabs"/>
+							<hbox expand="no" spacing="8">
+								<option name="OptIndSpaces" text="Spaces, this many per level:"/>
+								<spin   name="SpnIndWidth" min="1" max="8" width="55" flags="#PB_Spin_Numeric"/>
+							</hbox>
+						</vbox>
+					</frame>
+
+					<frame text="Statements">
+						<vbox spacing="4">
+							<checkbox name="FChkSplit"      text="One statement per line: a line is split at its colons"/>
+							<checkbox name="FChkSplitCase"  text="     ... but a Case with one simple statement stays  (Case 1 : x = 2)"/>
+							<checkbox name="FChkSplitShort" text="     ... and a short block on one line stays  (If x : y = 1 : EndIf)"/>
+						</vbox>
+					</frame>
+
+					<frame text="Spacing">
+						<vbox spacing="4">
+							<checkbox name="FChkSpaceOps"   text="One space either side of = + - * / &lt; &gt; ...  (a = b + 1)"/>
+							<checkbox name="FChkComma"      text="One space after a comma, none before  (f(a, b, c))"/>
+							<checkbox name="FChkParens"     text="No spaces just inside brackets  (f( a ) -> f(a))"/>
+							<checkbox name="FChkTrimEnd"    text="No spaces or tabs at the ends of lines"/>
+						</vbox>
+					</frame>
+
+					<frame text="When applying">
+						<vbox spacing="4">
+							<checkbox name="FChkNewFile"    text="Write the result to Name_formatted.pb  (the file itself is left as it is)"/>
+						</vbox>
+					</frame>
+				</vbox>
+
+				<vbox expand="no" spacing="8">
+					<frame text="Alignment  (with tabs)">
+						<vbox spacing="4">
+							<checkbox name="FChkAlignEq"    text="The first = of the lines in each paragraph in one column"/>
+							<checkbox name="FChkAlignPlus"  text="The + of lines next to each other that start with the same word"/>
+							<hbox expand="no" spacing="8">
+								<checkbox name="FChkAlignArgs" text="The arguments of calls next to each other  -  up to column"/>
+								<spin     name="FSpnArgsWidth" min="40" max="999" width="70" flags="#PB_Spin_Numeric"/>
+							</hbox>
+							<checkbox name="FChkArgsNum"    text="     ... a column of numbers right-justified"/>
+							<checkbox name="FChkComments"   text="The ; comments at the ends of the lines of a paragraph"/>
+							<checkbox name="FChkCaseColon"  text="The : of one-line Cases next to each other"/>
+						</vbox>
+					</frame>
+
+					<frame text="Blank lines">
+						<vbox spacing="4">
+							<checkbox name="FChkBlankComments" text="A blank line before and after comment lines"/>
+							<checkbox name="FChkBlankGroups"   text="A blank line between groups of different statements"/>
+							<checkbox name="FChkCaseOne"       text="One-line Cases stay together, with no blank lines between them"/>
+							<hbox expand="no" spacing="8">
+								<checkbox name="FChkMaxBlank" text="No more blank lines in a row than"/>
+								<spin     name="FSpnMaxBlank" min="1" max="9" width="55" flags="#PB_Spin_Numeric"/>
+							</hbox>
+						</vbox>
+					</frame>
+				</vbox>
+
+			</hbox>
+
+			<frame text="Blank lines round each kind of block">
+					<gridbox columns="6" colspacing="8" rowspacing="3">
+						<text text="Blank lines round each kind of block (ticked = on):"/>
+						<text text="before"/>
+						<text text="after"/>
+						<empty/>
+						<text text="before"/>
+						<text text="after"/>
+						<checkbox name="FChkPair0" text="Procedure ... EndProcedure"/>
+						<spin     name="FSpnB0" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="FSpnA0" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="FChkPair1" text="If ... EndIf"/>
+						<spin     name="FSpnB1" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="FSpnA1" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="FChkPair2" text="For / ForEach ... Next"/>
+						<spin     name="FSpnB2" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="FSpnA2" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="FChkPair3" text="While ... Wend"/>
+						<spin     name="FSpnB3" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="FSpnA3" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="FChkPair4" text="Repeat ... Until / ForEver"/>
+						<spin     name="FSpnB4" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="FSpnA4" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="FChkPair5" text="Select ... EndSelect"/>
+						<spin     name="FSpnB5" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="FSpnA5" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="FChkPair6" text="With ... EndWith"/>
+						<spin     name="FSpnB6" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="FSpnA6" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="FChkPair7" text="Structure ... EndStructure"/>
+						<spin     name="FSpnB7" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="FSpnA7" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="FChkPair8" text="Interface ... EndInterface"/>
+						<spin     name="FSpnB8" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="FSpnA8" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="FChkPair9" text="Enumeration ... EndEnumeration"/>
+						<spin     name="FSpnB9" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="FSpnA9" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="FChkPair10" text="Macro ... EndMacro"/>
+						<spin     name="FSpnB10" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="FSpnA10" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="FChkPair11" text="DataSection ... EndDataSection"/>
+						<spin     name="FSpnB11" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="FSpnA11" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="FChkPair12" text="(Declare)Module ... End(Declare)Module"/>
+						<spin     name="FSpnB12" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="FSpnA12" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="FChkPair13" text="Import ... EndImport"/>
+						<spin     name="FSpnB13" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="FSpnA13" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="FChkPair14" text="CompilerIf ... CompilerEndIf"/>
+						<spin     name="FSpnB14" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="FSpnA14" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<checkbox name="FChkPair15" text="Case / Default (inside Select)"/>	<!-- [ZC-CSCase] before each Case, after the last one (before EndSelect) -->
+						<spin     name="FSpnB15" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+						<spin     name="FSpnA15" min="0" max="9" width="55" flags="#PB_Spin_Numeric"/>
+					</gridbox>
+			</frame>
+
+			<hbox expand="item:2" spacing="8">
+				<button name="FBtnDefaults" text="Defaults" width="90"/>
+				<empty/>
+				<button name="FBtnOk"       text="OK"       width="90"/>
+				<button name="FBtnCancel"   text="Cancel"   width="90"/>
+			</hbox>
+		</vbox>
+	</window>
+
+	<!-- the preview: every rename with a tick box, before anything is changed -->
+	<window name="csapply" text="Code Styler" minwidth="820" minheight="480"
+	        flags="#PB_Window_SystemMenu | #PB_Window_SizeGadget | #PB_Window_MaximizeGadget">
+		<vbox expand="item:2" spacing="6">
+
+			<text name="TxtInfo" text=""/>
+
+			<listicon name="LstChanges" flags="#PB_ListIcon_CheckBoxes | #PB_ListIcon_FullRowSelect | #PB_ListIcon_GridLines"/>
+
+			<hbox expand="item:5" spacing="8">	<!-- [ZC-CSProject] was item:4 -->
+				<button name="BtnAll"     text="Tick all"          width="90"/>
+				<button name="BtnNone"    text="Untick all"        width="90"/>
+				<button name="BtnDiff"    text="Show differences"  width="130"/>
+				<button name="BtnProject" text="Whole project..."  width="130"/>	<!-- [ZC-CSProject] every file of the project (or with its includes) -->
+				<empty/>
+				<button name="BtnOptions" text="Options..."        width="90"/>
+				<button name="BtnApply"   text="Apply"             width="90"/>
+				<button name="BtnCancel"  text="Cancel"            width="90"/>
+			</hbox>
+
+		</vbox>
+	</window>
+
+	<!-- [ZC-CSProject] the whole project (or the source with its includes): its files, the renames, the syntax check -->
+	<window name="csproject" text="Code Styler - Whole project" minwidth="900" minheight="620"
+	        flags="#PB_Window_SystemMenu | #PB_Window_SizeGadget | #PB_Window_MaximizeGadget">
+		<vbox expand="item:5" spacing="6">
+
+			<text name="TxtInfo" text=""/>
+
+			<text name="TxtFiles" text="Files - untick one to leave it as it is (a name it shares with the other files is then left as it is everywhere):"/>
+			<listicon name="LstFiles" height="170" flags="#PB_ListIcon_CheckBoxes | #PB_ListIcon_FullRowSelect | #PB_ListIcon_GridLines"/>
+
+			<text name="TxtNames" text="Names - every rename, in every file that uses it:"/>
+			<listicon name="LstNames" flags="#PB_ListIcon_CheckBoxes | #PB_ListIcon_FullRowSelect | #PB_ListIcon_GridLines"/>
+
+			<text name="TxtCheck" text=""/>
+			<editor name="EdtCheck" height="90" flags="#PB_Editor_ReadOnly"/>
+
+			<hbox expand="item:5" spacing="8">
+				<button name="BtnAll"     text="Tick all"          width="90"/>
+				<button name="BtnNone"    text="Untick all"        width="90"/>
+				<button name="BtnDiff"    text="Show differences"  width="130"/>
+				<button name="BtnCheck"   text="Syntax check"      width="110"/>
+				<empty/>
+				<button name="BtnOptions" text="Options..."        width="90"/>
+				<button name="BtnApply"   text="Apply"             width="90"/>
+				<button name="BtnCancel"  text="Cancel"            width="90"/>
+			</hbox>
+
+		</vbox>
+	</window>
+
+	<!-- [ZC-FormatNoNames] 25/11/2026 added - the two windows above for Format Code: nothing is renamed there, so the
+	     names list and its Tick all / Untick all aren't shown (they are still made, 0 x 0 and invisible, because the
+	     code that runs both windows uses them) -->
+	<window name="csapplyfmt" text="Format Code" minwidth="820" minheight="130"
+	        flags="#PB_Window_SystemMenu | #PB_Window_SizeGadget">
+		<vbox expand="item:1" spacing="6">
+
+			<text name="TxtInfo" text="" height="48"/>
+
+			<hbox expand="item:3" spacing="8">
+				<button name="BtnDiff"    text="Show differences"  width="130"/>
+				<button name="BtnProject" text="Whole project..."  width="130"/>
+				<empty/>
+				<button name="BtnOptions" text="Options..."        width="90"/>
+				<button name="BtnApply"   text="Apply"             width="90"/>
+				<button name="BtnCancel"  text="Cancel"            width="90"/>
+				<listicon name="LstChanges" width="0" height="0" invisible="yes" flags="#PB_ListIcon_CheckBoxes"/>
+				<button   name="BtnAll"     width="0" height="0" invisible="yes"/>
+				<button   name="BtnNone"    width="0" height="0" invisible="yes"/>
+			</hbox>
+
+		</vbox>
+	</window>
+
+	<window name="csprojectfmt" text="Format Code - Whole project" minwidth="900" minheight="520"
+	        flags="#PB_Window_SystemMenu | #PB_Window_SizeGadget | #PB_Window_MaximizeGadget">
+		<vbox expand="item:3" spacing="6">
+
+			<text name="TxtInfo" text=""/>
+
+			<text name="TxtFiles" text="Files - untick one to leave it as it is:"/>
+			<listicon name="LstFiles" flags="#PB_ListIcon_CheckBoxes | #PB_ListIcon_FullRowSelect | #PB_ListIcon_GridLines"/>
+
+			<text name="TxtCheck" text=""/>
+			<editor name="EdtCheck" height="90" flags="#PB_Editor_ReadOnly"/>
+
+			<hbox expand="item:3" spacing="8">
+				<button name="BtnDiff"    text="Show differences"  width="130"/>
+				<button name="BtnCheck"   text="Syntax check"      width="110"/>
+				<empty/>
+				<button name="BtnOptions" text="Options..."        width="90"/>
+				<button name="BtnApply"   text="Apply"             width="90"/>
+				<button name="BtnCancel"  text="Cancel"            width="90"/>
+				<text     name="TxtNames"   width="0" height="0" invisible="yes"/>
+				<listicon name="LstNames"   width="0" height="0" invisible="yes" flags="#PB_ListIcon_CheckBoxes"/>
+				<button   name="BtnAll"     width="0" height="0" invisible="yes"/>
+				<button   name="BtnNone"    width="0" height="0" invisible="yes"/>
+			</hbox>
+
+		</vbox>
+	</window>
+
+</dialogs>

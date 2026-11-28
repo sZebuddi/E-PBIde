@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- =========================================================================================== -->
+<!--  [ZC-Licence] Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude.          -->
+<!--  Part of an unofficial modified PureBasic IDE. Licensed under the GNU GPL v3 -                -->
+<!--  see LICENSE in the project root. Not made or supported by Fantaisie Software.               -->
+<!--  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.     -->
+<!--  (this header added 26/11/2026 15:54 UK - comments only, nothing else changed)                    -->
+<!-- =========================================================================================== -->
+<!-- [ZC-FileHeaderOpts] New file - Preferences > Editor > "Header options..." window (Zeb & Claude)    -->
+<!-- Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude. GNU GPL v3.             -->
+<!-- Last updated: 2026-11-03 08:40 UK   [ZC-AmendOpts] + the Amendments frame                         -->
+<!-- Loaded by ZC_FileHeader.pb with IncludeBinary + CatchXML() (PB Dialog library, not the IDE's   -->
+<!-- own DialogManager, so it is NOT in the DIALOGS list of MakeWindows.cmd / Makefile).            -->
+<!-- No window id and gadget names only, so everything is #PB_Any and can't clash with the IDE.     -->
+<dialogs>
+	<window name="headeropts" text="New File Header - Options" minwidth="600" minheight="640"
+	        flags="#PB_Window_SystemMenu | #PB_Window_SizeGadget">
+		<vbox expand="item:4" spacing="8">	<!-- [ZC-AmendOpts] item 4 (was 3): the preview, after the new Amendments frame -->
+
+			<frame text="Lines in the header">
+				<gridbox columns="2" colspacing="30" rowspacing="4">
+					<checkbox name="ChkFile"      text="File name"/>
+					<checkbox name="ChkUser"      text="User name"/>
+					<checkbox name="ChkCreated"   text="Created / Amended  (the save history uses it)"/>
+					<checkbox name="ChkComputer"  text="Computer name"/>
+					<checkbox name="ChkPureBasic" text="PureBasic version"/>
+					<checkbox name="ChkOS"        text="OS version"/>
+					<checkbox name="ChkCompiler"  text="Compiler (backend)"/>
+					<checkbox name="ChkNotes"     text="Notes line"/>
+				</gridbox>
+			</frame>
+
+			<frame text="Aliases - always used instead of the real names (leave empty for the real name)">
+				<gridbox columns="3" colspacing="10" rowspacing="4" colexpand="item:2">
+					<text   text="User name alias:"/>
+					<string name="StrAliasUser"/>
+					<text   name="TxtRealUser"  text="" width="180"/>
+					<text   text="Computer name alias:"/>
+					<string name="StrAliasComp"/>
+					<text   name="TxtRealComp"  text="" width="180"/>
+				</gridbox>
+			</frame>
+
+			<!-- [ZC-AmendOpts] added -->
+			<frame text="Amendments - the Amended lines in the Created fold">
+				<vbox spacing="4">
+					<checkbox name="ChkTrackAmend" text="Track amendments automatically (an Amended line when the code has changed and is saved)"/>
+					<gridbox columns="4" colspacing="10" rowspacing="4" colexpand="item:4">
+						<text     name="TxtAmendEvery" text="Add a line:"/>
+						<combobox name="CmbAmendEvery" width="200"/>
+						<text     name="TxtAmendMax"   text="Lines kept:"/>
+						<spin     name="SpnAmendMax"   min="1" max="99" width="70" flags="#PB_Spin_Numeric"/>
+					</gridbox>
+					<checkbox name="ChkAmendWho"   text="Add who saved it  (the user name, or its alias)"/>
+				</vbox>
+			</frame>
+
+			<frame text="Preview">
+				<editor name="EdPreview" flags="#PB_Editor_ReadOnly" height="220"/>
+			</frame>
+
+			<hbox expand="item:2" spacing="8">
+				<button name="BtnDefaults" text="Defaults" width="90"/>
+				<empty/>
+				<button name="BtnOk"       text="OK"       width="90"/>
+				<button name="BtnCancel"   text="Cancel"   width="90"/>
+			</hbox>
+
+		</vbox>
+	</window>
+</dialogs>

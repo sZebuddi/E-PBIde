@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- =========================================================================================== -->
+<!--  [ZC-Licence] Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude.          -->
+<!--  Part of an unofficial modified PureBasic IDE. Licensed under the GNU GPL v3 -                -->
+<!--  see LICENSE in the project root. Not made or supported by Fantaisie Software.               -->
+<!--  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.     -->
+<!--  (this header added 26/11/2026 15:54 UK - comments only, nothing else changed)                    -->
+<!-- =========================================================================================== -->
+<!-- [ZC-FlowChart] New file - Tools > Flow Chart window of the IDE (Zeb & Claude)                     -->
+<!-- Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude. GNU GPL v3.             -->
+<!-- Last updated: 26/11/2026 21:22 UK   [ZC-FlowWeb] + Present button (F11, the Presentation view)  -->
+<!-- Loaded by ZC_FlowChart.pb with IncludeBinary + CatchXML() (PB Dialog library, not the IDE's    -->
+<!-- own DialogManager, so it is NOT in the DIALOGS list of MakeWindows.cmd / Makefile).            -->
+<!-- The window id is the Runtime constant #WINDOW_FlowChart (Common.pb); the gadgets have names    -->
+<!-- only, so they are #PB_Any and can't clash with the IDE's #GADGET_ numbers.                     -->
+<dialogs>
+	<window id="#WINDOW_FlowChart" name="flowchart" text="Flow Chart" minwidth="700" minheight="450"
+	        flags="#PB_Window_SystemMenu | #PB_Window_MinimizeGadget | #PB_Window_MaximizeGadget | #PB_Window_SizeGadget">
+		<vbox expand="item:2" spacing="4">
+
+			<hbox expand="item:11" spacing="4">	<!-- [ZC-FlowWeb] item 11 (+ Present) [ZC-FlowMap] item 8 (was 7): the file name, after the new Map button  [ZC-FlowLegend] item 9 (+ Legend)  [ZC-FlowFollowMode] item 10 (+ Follow) -->
+				<button name="BtnOpen"    text="Open..."  width="80"/>
+				<button name="BtnRefresh" text="Refresh"  width="70"/>
+				<button name="BtnBack"    text="Back"     width="60"/>
+				<button name="BtnFit"     text="Fit"      width="60"/>
+				<button name="BtnZoom100" text="100%"     width="60"/>
+				<button name="BtnTop"     text="Top"      width="60"/>
+				<button name="BtnMap"     text="Map"      width="60"/>	<!-- [ZC-FlowMap] flow chart <-> map -->
+				<button name="BtnLegend"  text="Legend"   width="70"/>	<!-- [ZC-FlowLegend] show / hide the key to the shapes -->
+				<button name="BtnFollow"  text="Follow"   width="70" flags="#PB_Button_Toggle"/>	<!-- [ZC-FlowFollowMode] down = the view slides with the flow, up = still -->
+				<button name="BtnPresent" text="Present"  width="75"/>	<!-- [ZC-FlowWeb] the Presentation view (WebView, F11) -->
+				<text   name="TxtFile"    text=""/>
+			</hbox>
+
+			<splitter name="Split" flags="#PB_Splitter_Vertical | #PB_Splitter_Separator | #PB_Splitter_FirstFixed" firstmin="150" secondmin="300">
+				<tree name="TreeProcs" flags="#PB_Tree_AlwaysShowSelection"/>
+				<container name="ChartPane">
+					<vbox expand="item:1" spacing="0">
+						<hbox expand="item:1" spacing="0">
+							<container name="CanvasHost"/>	<!-- the canvas is created in code inside this -->
+							<scrollbar name="ScrollV" flags="#PB_ScrollBar_Vertical" min="0" max="100" page="10" width="17"/>
+						</hbox>
+						<scrollbar name="ScrollH" min="0" max="100" page="10" height="17"/>
+					</vbox>
+				</container>
+			</splitter>
+
+			<text name="TxtStatus" text="Drag = pan  |  Wheel = scroll  |  Ctrl+Wheel = zoom  |  Double-click = jump  |  Right-click = show in editor  |  F5 = refresh  |  F1 = legend  |  F2 = animation  |  F = follow  |  F11 = present  |  Backspace = back  |  Esc = close"/>
+
+		</vbox>
+	</window>
+</dialogs>

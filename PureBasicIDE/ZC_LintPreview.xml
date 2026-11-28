@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- [ZC-LintPreview] New file - the Linter's "Show the faster way..." window (Zeb & Claude)          -->
+<!-- Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude. GNU GPL v3.             -->
+<!-- Last updated: 26/11/2026 15:44 UK (version 1)                                                  -->
+<!-- Loaded by ZC_LintPreview.pb with IncludeBinary + CatchXML() (PB Dialog library). Gadget names only, -->
+<!-- so everything is #PB_Any and can't clash with the IDE.                                          -->
+<dialogs>
+	<window name="lintpreview" text="Linter - the faster way" minwidth="640" minheight="420"
+	        flags="#PB_Window_SystemMenu | #PB_Window_SizeGadget | #PB_Window_Invisible">
+		<vbox expand="item:2" spacing="6">
+			<text name="TxtNote" text=""/>
+			<vbox expand="equal" spacing="6">
+				<vbox expand="item:2" spacing="2">
+					<text name="TxtNow" text="Now:"/>
+					<editor name="EdNow" flags="#PB_Editor_ReadOnly"/>
+				</vbox>
+				<vbox expand="item:2" spacing="2">
+					<text name="TxtNew" text="Faster:"/>
+					<editor name="EdNew" flags="#PB_Editor_ReadOnly"/>
+				</vbox>
+			</vbox>
+			<text name="TxtInfo" text="" height="36"/>
+			<hbox expand="no" align="right" spacing="6">
+				<button name="BtnApply" text="Apply" width="100"/>
+				<button name="BtnClose" text="Close" width="100"/>
+			</hbox>
+		</vbox>
+	</window>
+</dialogs>

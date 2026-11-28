@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project xmlns="http://www.purebasic.com/namespace" version="1.0" creator="PureBasic 6.50 beta 5 (Windows - x64)">
+  <section name="config">
+    <options closefiles="1" openmode="0" name="FlowChart"/>
+    <comment>Flow Chart tool for Visualization of Code flow through main file to individual procedures</comment>
+  </section>
+  <section name="data">
+    <explorer view="" pattern="8"/>
+    <log show="1"/>
+    <lastopen date="2026-11-10 14:06" user="Test" host="H9PT88G898T8"/>
+  </section>
+  <section name="files">
+    <file name="ZC_FlowChartTool.pb">
+      <config load="0" scan="1" panel="1" warn="1" lastopen="0" sortindex="999" panelstate="+"/>
+      <fingerprint md5="25d5a5f2742e35ce4eeb937a01f79286"/>
+    </file>
+    <file name="FlowChart.ico">
+      <config load="0" scan="0" panel="1" warn="1" lastopen="0" sortindex="999" panelstate="+"/>
+      <fingerprint md5="246b5968f4967cc75c3915b73266a94c"/>
+    </file>
+    <file name="FlowChart.pbp">
+      <config load="0" scan="0" panel="1" warn="1" lastopen="0" sortindex="999" panelstate="+"/>
+      <fingerprint md5="c789ef5aeed45fd8827da2e55346ffae"/>
+    </file>
+    <file name="FlowChart.png">
+      <config load="0" scan="0" panel="1" warn="1" lastopen="0" sortindex="999" panelstate="+"/>
+      <fingerprint md5="3bff4f5b977c0e00de3c9474cfb5ffe3"/>
+    </file>
+    <file name="Module_DarkMode.pbi">
+      <config load="0" scan="1" panel="1" warn="1" lastopen="0" sortindex="999" panelstate="+"/>
+      <fingerprint md5="c3c2474e3f4e1060e3f587da4c3b3781"/>
+    </file>
+    <file name="PureBasicConfigPath.pb">
+      <config load="0" scan="1" panel="1" warn="1" lastopen="0" sortindex="999" panelstate="+"/>
+      <fingerprint md5="8de99841928eb50249ee69b92e22b4cd"/>
+    </file>
+    <file name="ZC_CodeStyleOpts.pbi">
+      <config load="0" scan="1" panel="1" warn="1" lastopen="0" sortindex="999" panelstate="+"/>
+      <fingerprint md5="33e75b92b2f39ecda6c465a0b7519aad"/>
+    </file>
+    <file name="ZC_FlowChart.xml">
+      <config load="0" scan="0" panel="1" warn="1" lastopen="0" sortindex="999" panelstate="+"/>
+      <fingerprint md5="42efe1626ee4315f6b4c4fc7082fc92e"/>
+    </file>
+    <file name="ZC_ToolShim.pbi">
+      <config load="0" scan="1" panel="1" warn="1" lastopen="0" sortindex="999" panelstate="+"/>
+      <fingerprint md5="67e96010f2ea2d3de17fa970a4c73982"/>
+    </file>
+    <file name="ZC_FlowChart.pb">
+      <config load="0" scan="1" panel="1" warn="1" lastopen="0" sortindex="999" panelstate="+"/>
+      <fingerprint md5="e8e965258f0ec5e1c1a7b360f8a80cae"/>
+    </file>
+  </section>
+  <section name="targets">
+    <target name="Default Target" enabled="1" default="1">
+      <inputfile value="ZC_FlowChartTool.pb"/>
+      <outputfile value="FlowChart.exe"/>
+      <compiler version="PureBasic 6.50 beta 5 - C Backend (Windows - x64)"/>
+      <executable value="C:\Users\Test\AppData\Roaming\PureBasic\PB_Tools\FlowChart\FlowChart.exe"/>
+      <options xpskin="1" dpiaware="1" dllprotection="1" shareducrt="1" debug="1" optimizer="1"/>
+      <icon enable="1">FlowChart.ico</icon>
+    </target>
+  </section>
+</project>

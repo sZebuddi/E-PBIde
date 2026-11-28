@@ -1,0 +1,211 @@
+diff -ru /home/claude/zeb_orig/Common.pb /home/claude/zeb/Common.pb
+--- /home/claude/zeb_orig/Common.pb	2026-10-13 01:52:10.004965457 +0000
++++ /home/claude/zeb/Common.pb	2026-10-13 01:52:38.241637708 +0000
+@@ -2610,6 +2610,7 @@
+ Global AutoReload, MemorizeWindow, CurrentLanguage$, EnableColoring, EnableCaseCorrection, EnableKeywordBolding
+ Global AutoSave, AutoSaveAll, Editor_RunOnce, ShowMainToolbar, TabLength, MemorizeCursor, VisualDesigner$
+ Global ToolsPanelMode, ToolsPanelWidth, ToolsPanelSide, SplitterMoving, SplitterCursor, SelectedFilePattern
++Global ToolsPanelFixedSide ; [ZC-PanelSide] side the splitter was created "fixed" for (0 = right, 1 = left)
+ Global FileViewerX, FileViewerY, FileViewerWidth, FileViewerHeight, FileViewerPattern, FileViewerMaximize
+ Global ProcedureBrowserMode, ProcedureBrowserSort, RealTab, EnableFolding, NbFoldStartWords, NbFoldEndWords
+ Global ToolbarItemCount.l, PreferenceToolbarCount.l, ToolbarPreferenceMode, ToolbarPreferenceAction
+diff -ru /home/claude/zeb_orig/Declarations.pb /home/claude/zeb/Declarations.pb
+--- /home/claude/zeb_orig/Declarations.pb	2026-10-13 01:52:10.005121531 +0000
++++ /home/claude/zeb/Declarations.pb	2026-10-13 01:52:38.242134379 +0000
+@@ -708,6 +708,7 @@
+ Declare ToolsPanel_CheckAutoHide()    ; update the autohide state of the toolspanel
+ Declare ToolsPanel_Hide()
+ Declare ToolsPanel_Show()
++Declare ToolsPanel_ApplyWidth(Width)  ; [ZC-PanelWidth] set the tools panel width, measured on the panel gadget itself
+ 
+ ;- HelpTool.pb
+ Declare HelpTool_DisplayPage(Page$)   ; display a help page in the help tool (for F1), opening the tool if needed. Returns #False if the page doesn't exist
+diff -ru /home/claude/zeb_orig/PureBasic.pb /home/claude/zeb/PureBasic.pb
+--- /home/claude/zeb_orig/PureBasic.pb	2026-10-13 01:52:10.005183584 +0000
++++ /home/claude/zeb/PureBasic.pb	2026-10-13 01:52:38.246797624 +0000
+@@ -431,11 +431,13 @@
+ EndIf
+ 
+ If ToolsPanelVisible
+-	If ToolsPanelSide = 0
+-		SetGadgetState(#GADGET_ToolsSplitter, GadgetWidth(#GADGET_ToolsSplitter)-ToolsPanelWidth)
+-	Else
+-		SetGadgetState(#GADGET_ToolsSplitter, ToolsPanelWidth)
+-	EndIf
++	FlushEvents()                          ; [ZC-PanelWidth] let a maximize finish resizing the splitter first
++	ToolsPanel_ApplyWidth(ToolsPanelWidth) ; [ZC-PanelWidth]
++	
++	CompilerIf #PB_Compiler_Debugger
++		Debug "[ZC-PanelWidth] Start-up wanted: " + Str(ToolsPanelWidth) + "  got: " + Str(GadgetWidth(#GADGET_ToolsPanel))
++	CompilerEndIf
++	
+ Else
+ 	ToolsPanelWidth_Hidden = ToolsPanelWidth
+ EndIf
+@@ -767,11 +769,12 @@
+ 	EndIf
+ 	
+ 	If ToolsPanelVisible
+-		If ToolsPanelSide = 0
+-			ToolsPanelWidth = GadgetWidth(#GADGET_ToolsSplitter) - GetGadgetState(#GADGET_ToolsSplitter)
+-		Else
+-			ToolsPanelWidth = GetGadgetState(#GADGET_ToolsSplitter)
+-		EndIf
++		ToolsPanelWidth = GadgetWidth(#GADGET_ToolsPanel) ; [ZC-PanelWidth] save the real panel width
++		
++		CompilerIf #PB_Compiler_Debugger
++			Debug "[ZC-PanelWidth] Saving width: " + Str(ToolsPanelWidth)
++		CompilerEndIf
++		
+ 	Else
+ 		ToolsPanelWidth = ToolsPanelWidth_Hidden
+ 	EndIf
+Only in /home/claude/zeb: ToolsPanel-fixes.diff
+diff -ru /home/claude/zeb_orig/ToolsPanel.pb /home/claude/zeb/ToolsPanel.pb
+--- /home/claude/zeb_orig/ToolsPanel.pb	2026-10-13 01:52:10.005223908 +0000
++++ /home/claude/zeb/ToolsPanel.pb	2026-10-13 01:52:38.245768764 +0000
+@@ -372,6 +372,8 @@
+   EndIf
+   
+   If OldSide <> ToolsPanelSide
++    PanelKeepWidth = GadgetWidth(#GADGET_ToolsPanel) ; [ZC-PanelSide] real width before the swap
++    
+     ; create a dummy gadget for the swap
+     DummyGadget = ContainerGadget(#PB_Any, 0, 0, 0, 0)
+     CloseGadgetList()
+@@ -384,7 +386,10 @@
+     SetGadgetAttribute(#GADGET_ToolsSplitter, #PB_Splitter_FirstGadget, SecondGadget)
+     
+     ; reverse the sizes as well
+-    SetGadgetState(#GADGET_ToolsSplitter, GadgetWidth(#GADGET_ToolsSplitter)-GetGadgetState(#GADGET_ToolsSplitter))
++    ; [ZC-PanelSide] was: SetGadgetState(splitter, GadgetWidth(splitter) - GetGadgetState(splitter)) (mixed units)
++    If ToolsPanelVisible
++      ToolsPanel_ApplyWidth(PanelKeepWidth)
++    EndIf
+     
+     FreeGadget(DummyGadget)
+   EndIf
+@@ -428,10 +433,14 @@
+ 
+       If ToolsPanelSide = 0 ; right side
+         Offset = EditorWindowWidth - MouseX
+-        ToolsPanelWidth = GadgetWidth(#GADGET_ToolsSplitter) - GetGadgetState(#GADGET_ToolsSplitter)
+       Else
+         Offset = MouseX
+-        ToolsPanelWidth = GetGadgetState(#GADGET_ToolsSplitter)
++      EndIf
++      
++      ; [ZC-PanelWidth] measure the real panel width (logical pixels, same as MouseX above)
++      ; instead of splitter-state maths, and only while the panel is actually shown
++      If ToolsPanelVisible
++        ToolsPanelWidth = GadgetWidth(#GADGET_ToolsPanel)
+       EndIf
+       
+       ;Debug "Width: " + Str(ToolsPanelWidth) + ", X: "+Str(Offset)
+@@ -455,6 +464,47 @@
+   EndIf
+ EndProcedure
+ 
++; [ZC-PanelWidth] Set the tools panel to a wanted width (in logical pixels).
++;   The old code mixed GadgetWidth() of the splitter with Get/SetGadgetState() of
++;   the splitter. If those two are not in the same units (DPI scaling) or the
++;   splitter was not at its final size yet, the saved width drifted each session.
++;   Here we set the splitter, then MEASURE the panel gadget itself and nudge the
++;   splitter until the panel really is the wanted width, so the units don't matter.
++;
++Procedure ToolsPanel_ApplyWidth(Width)
++  
++  If Width < 30 ; same as the splitter minimum size
++    Width = 30
++  EndIf
++  
++  If ToolsPanelSide = 0 ; right side
++    SetGadgetState(#GADGET_ToolsSplitter, GadgetWidth(#GADGET_ToolsSplitter) - Width)
++  Else
++    SetGadgetState(#GADGET_ToolsSplitter, Width)
++  EndIf
++  
++  For Try = 1 To 5
++    
++    Diff = GadgetWidth(#GADGET_ToolsPanel) - Width
++    If Diff = 0
++      Break
++    EndIf
++    
++    OldState = GetGadgetState(#GADGET_ToolsSplitter)
++    If ToolsPanelSide = 0
++      SetGadgetState(#GADGET_ToolsSplitter, OldState + Diff)
++    Else
++      SetGadgetState(#GADGET_ToolsSplitter, OldState - Diff)
++    EndIf
++    
++    If GetGadgetState(#GADGET_ToolsSplitter) = OldState ; hit a minimum/maximum, can't get closer
++      Break
++    EndIf
++    
++  Next Try
++  
++EndProcedure
++
+ Procedure ToolsPanel_Hide()
+   
+   CompilerIf #CompileWindows
+@@ -479,11 +529,11 @@
+       SendMessage_(WindowID(#WINDOW_Main), #WM_SETREDRAW, #False, 0)
+     CompilerEndIf
+     
++    ToolsPanelWidth_Hidden = GadgetWidth(#GADGET_ToolsPanel) ; [ZC-PanelWidth] remember the real panel width
++    
+     If ToolsPanelSide = 0
+-      ToolsPanelWidth_Hidden = GadgetWidth(#GADGET_ToolsSplitter) - GetGadgetState(#GADGET_ToolsSplitter)
+       SetGadgetAttribute(#GADGET_ToolsSplitter, #PB_Splitter_FirstGadget, #GADGET_ToolsDummy)
+     Else
+-      ToolsPanelWidth_Hidden = GetGadgetState(#GADGET_ToolsSplitter)
+       SetGadgetAttribute(#GADGET_ToolsSplitter, #PB_Splitter_SecondGadget, #GADGET_ToolsDummy)
+     EndIf
+     
+@@ -525,11 +575,7 @@
+     ResizeMainWindow()
+     
+     ; apply the old state again.
+-    If ToolsPanelSide = 0
+-      SetGadgetState(#GADGET_ToolsSplitter, GadgetWidth(#GADGET_ToolsSplitter)-ToolsPanelWidth_Hidden)
+-    Else
+-      SetGadgetState(#GADGET_ToolsSplitter, ToolsPanelWidth_Hidden)
+-    EndIf
++    ToolsPanel_ApplyWidth(ToolsPanelWidth_Hidden) ; [ZC-PanelWidth]
+     
+     If ErrorLogVisible
+       SetGadgetState(#GADGET_LogSplitter, State)
+diff -ru /home/claude/zeb_orig/UserInterface.pb /home/claude/zeb/UserInterface.pb
+--- /home/claude/zeb_orig/UserInterface.pb	2026-10-13 01:52:10.005266634 +0000
++++ /home/claude/zeb/UserInterface.pb	2026-10-13 01:52:38.243518626 +0000
+@@ -818,6 +818,7 @@
+       Else
+         SplitterGadget(#GADGET_ToolsSplitter, 0, 0, 0, 0, #GADGET_ToolsPanel, #GADGET_LogSplitter, #PB_Splitter_Vertical | #PB_Splitter_FirstFixed)
+       EndIf
++      ToolsPanelFixedSide = ToolsPanelSide ; [ZC-PanelSide] the "fixed" flag can't be changed later, so remember it
+       EnableDebugger
+       
+       ; set a minimum size for all the splitters
+@@ -2443,7 +2444,20 @@
+   ; everything else is resized as a response to the events from this
+   ;
+   If ToolsPanelVisible
++    
++    ; [ZC-PanelSide] if the panel was moved to the other side after start-up, the splitter
++    ; keeps the wrong side "fixed" (PB can't change that flag), so the panel would stretch
++    ; with the window. Keep the panel's width ourselves in that case.
++    If ToolsPanelFixedSide <> ToolsPanelSide
++      PanelKeepWidth = GadgetWidth(#GADGET_ToolsPanel)
++    EndIf
++    
+     ResizeGadget(#GADGET_ToolsSplitter, EditLeft, EditTop, EditWidth, EditHeight)
++    
++    If ToolsPanelFixedSide <> ToolsPanelSide And PanelKeepWidth > 0
++      ToolsPanel_ApplyWidth(PanelKeepWidth)
++    EndIf
++    
+   ElseIf ErrorLogVisible
+     ResizeGadget(#GADGET_LogSplitter, EditLeft, EditTop, EditWidth, EditHeight)
+   Else

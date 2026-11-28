@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+
+<!-- "Please wait" Dialog for the PureBasic IDE when shutting down EditHistory-->
+
+<!-- [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software). -->
+<!--              Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-10-10. -->
+<!--              Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3. -->
+
+<!-- [ZC-Resize] made resizable: flags #PB_Window_SizeGadget + forcesize="yes" (never smaller than its contents) -->
+<window margin="10" width="350" height="100" invisible="yes" id="#WINDOW_EditHistoryShutdown" name="Dialog_HistoryShutdown" lang="History:ShutdownTitle" flags="#PB_Window_SystemMenu|#PB_Window_ScreenCentered|#PB_Window_SizeGadget" forcesize="yes">
+  <vbox expand="item:1" margin="15" padding="10">
+    <text lang="History:ShutdownMessage" flags="#PB_Text_Center"/>
+    <progressbar id="#GADGET_HistoryShutdown_Progress" height="25"/>
+  </vbox>
+</window>
+
+  
+  

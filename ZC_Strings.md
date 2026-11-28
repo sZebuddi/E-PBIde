@@ -1,0 +1,535 @@
+# E-PBIde - our strings and their translations
+
+Written by Zeb & Claude. Last updated: 26/11/2026 07:47 UK
+
+Languages: English (built in, Language.pb), Deutsch, Francais, Italian, Russian, Spanish (Catalogs\<Language>\Editor.catalog, marked [ZC-Lang]).
+
+## Stages
+
+- **Stage 1 - done:** menu, panel, Preferences, Find, Templates and debugger texts in Language.pb (below).
+- **Stage 2 - done:** button / label / title texts in the dialog XML files: the [ZC_Dialogs] group, one line each "English => translation" (ZC_DialogLang.pb swaps them in). The 18 PureBasic keyword texts (If ... EndIf, XIncludeFile, *.pb;*.pbi;*.pbf ...) stay as they are.
+- **Stage 3 - started:** texts written straight into the ZC_*.pb code go through sZC_Tr("text") / sZC_TrF("text %1", s1, ...) (ZC_DialogLang.pb), looked up in the same [ZC_Dialogs] group. Done: Replace in Files, Snippets, Extract Procedure, Spell check (49 texts); the Linter list and its quick-fix menu, the log tab names, Navigate (Go to Definition, References, Rename, Go to Symbol, Peek, Highlight All, use counts) (86 texts). The Linter notes themselves stay English (the quick fixes read them). Still to do: Code Styler, Translate, Flow Chart, Console, Minimap, Variable panel and the rest.
+
+To add a new string: put it in Language.pb under its group (with a [ZC-...] mark), then add the same key to each language's Editor.catalog in the same [Group].
+
+## Stage 1 strings (key = English) - T = translated into all 5 languages
+
+
+### [MenuItem]
+
+- T `DualViewShow` = Show in other view
+- T `DualViewSingle` = Single view
+- T `DualViewClone` = Clone to other view
+- T `DualViewNeedTwo` = Open a second source file first, to show it next to this one.
+- T `FlowChart` = Flow Chart
+- T `FlowChartNothing` = Open a source file or a project first, then use Flow Chart again.
+- T `FlowChartVar` = Flow Chart at Variable
+- T `FlowChartNoLine` = Flow Chart: that variable has no line in a file to go to
+- T `ZCTrace` = Trace (auto step)
+- T `ZCTraceSpeed` = Trace Speed...
+- T `ZCTraceOver` = Trace Over Procedures
+- T `ZCGuide` = E-PBIde Guide (PDF)
+- T `ZCDarkGuide` = DarkMode Reference (PDF)
+- T `ZCTranslate` = Translate Strings and Comments...
+- T `ZCXmlPreview` = Dialog XML Preview
+- T `ZCCallMap` = Call Map
+- T `ZCCleanup` = Garbage Cleaner...
+- T `ZCGotoDef` = Go to Definition
+- T `ZCFindRefs` = Find All References
+- T `ZCRename` = Rename Symbol...
+- T `ZCNavBack` = Go Back
+- T `ZCNavFwd` = Go Forward
+- T `ZCSymbols` = Go to Symbol...
+- T `ZCFormat` = Format Code...
+- T `ZCExtract` = Extract Procedure...
+- T `ZCSnippets` = Edit Snippets...
+- T `ZCSnipInsert` = Insert Snippet
+- T `ZCSnipMenu` = Snippets Menu
+- T `ZCReplFiles` = Replace in Files...
+- T `ZCSpellToggle` = Spell Check Comments
+- T `ZCSnipSave` = Save Selection as Snippet...
+- T `ZCPeekDef` = Peek Definition
+- T `ZCHighlight` = Highlight All
+- T `ZCHighlightOff` = Clear Highlight
+- T `ZCFindWord` = Find in Files
+- T `ZCMore` = More
+- T `ZCFlowWord` = Flow Chart from Here
+- T `ZCStructWord` = Structure Viewer
+- T `ZCAddWatch` = Add to Watchlist
+- T `ZCShowVar` = Show in Variable Panel
+- T `ZCOpenInclude` = Open Included File
+- T `ZCCopyName` = Copy Name
+- T `ZCSearchForum` = Search the PureBasic Forum
+- T `ZCLint` = Run Linter
+- T `ZCOpenExplorer` = Open in Explorer Panel
+- T `ZCExpCopyPath` = Copy Path
+- T `ZCExpInsertPath` = Insert Path at Cursor
+- T `ZCPBNames` = Export PureBasic Names...
+- T `ZCPalette` = Command Palette...
+- T `ZCCodeStyle` = Code Styler...
+
+### [ToolsPanel]
+
+- T `ZCExpSearchTip` = Search file and folder names for this text (case ignored). Wildcards: * = any text, ? = one character, then the whole name must match (e.g. s*.ico). Empty it to see the Explorer again
+- T `ZCExpSearchTipRx` = Search file and folder names with a regular expression (PCRE, case ignored) - empty it to see the Explorer again
+- T `ZCExpRegex` = Regex
+- T `ZCExpRegexTip` = Ticked: the search text is a regular expression (PCRE). Not ticked: plain text, found anywhere in the name, or with * and ? wildcards (e.g. s*.ico)
+- T `ZCExpSubDirs` = Subfolders
+- T `ZCExpSubDirsTip` = Search the subfolders too
+- T `ZCExpName` = Name
+- T `ZCExpFolder` = Folder
+- T `ZCExpSearching` = searching...
+- T `ZCExpFound` = %count% found
+- T `ZCExpLimit` = %count% found (limit reached)
+- T `ZCExpNone` = nothing found
+- T `ZCProcFilterTip` = Show the procedures whose name has this text (case ignored). Wildcards: * = any text, ? = one character, then the whole name must match (e.g. ZC_*Search*)
+- T `ZCProcFilterTipRx` = Show the procedures whose name matches this regular expression (PCRE, case ignored)
+- T `ZCProcRegexTip` = Ticked: the filter is a regular expression (PCRE). Not ticked: plain text, found anywhere in the name, or with * and ? wildcards
+- T `ZCExpBadRegex` = Not a valid regex:
+- T `ZCFlowShort` = Flow
+- T `ZCFlowLong` = Flow Chart (docked)
+
+### [Preferences]
+
+- T `NewFileHeader` = Insert info header in new files
+- T `NewFileHeaderOpts` = Header options...
+- T `FlowChartOpen` = Flow Chart
+- T `CodeStyleOpts` = Code styler...
+- T `ZCModTplOpts` = Module templates...
+- T `ZCLinks` = Underline web links in the code (Ctrl+click opens them in the browser)
+- T `ZCHoverInfo` = Show what a word is when the mouse rests on it (type, parameters, return type)
+- T `ZCLiveCheck` = Live error check while typing (a red wavy line under an error)
+- T `ZCParamHint` = Parameter hints while typing (the current parameter lit)
+- T `ZCChangeBars` = Change marks on changed lines (orange = not saved, green = saved)
+- T `ZCChangeMarkBars` =    ... as a thin bar beside the line (unticked: a tint over the changed text) - files opened from now on
+- T `ZCStructPeek` =    ... and list the fields of a structured variable
+- T `ZCFuzzy` = AutoComplete: offer close matches when nothing starts with the word (OpnWindw -> OpenWindow)
+- T `ZCRules` = Linter: check my code when saving (red / amber / blue arrow and a note under each line)
+- T `ZCSwatches` = Show colour values in their own colour (Ctrl+click picks a new colour)
+- T `ZCMultiCursor` = Multi-cursor editing (Ctrl+click adds a cursor, typing goes into all)
+- T `ZCSticky` = Show the procedure the view is in, in the status bar
+- T `ZCMinimap` = Show the code minimap on the right of the editor (click or drag it to scroll)
+- T `ZCMapNarrow` = Narrow minimap
+- T `ZCMapPreview` = Show the lines under the mouse when hovering over the minimap
+- T `ZCMapNames` = Show procedure names on the minimap
+- T `ZCMapPeekWhole` = Procedures panel preview: show the whole procedure (up to 30 lines)
+- T `FileHistory` = Keep open/save history (hidden NTFS stream)
+- T `FlowChartFont` = Flow chart font
+- T `ZCToolbarLook` = Toolbar place and look
+- T `ZCToolbarTop` = Toolbar at the top
+- T `ZCToolbarBottom` = Toolbar at the bottom
+- T `ZCToolbarLeft` = Toolbar on the left
+- T `ZCToolbarRight` = Toolbar on the right
+- T `ZCToolbarSize16` = Small icons (16)
+- T `ZCToolbarSize24` = Medium icons (24)
+- T `ZCToolbarSize32` = Large icons (32)
+- T `ZCToolbarSize48` = Extra large icons (48)
+- T `ZCToolbarText` = Text under the icons
+- T `ZCVarLeft` = Variable panel on the left side
+- T `ZCVarRight` = Variable panel on the right side
+- T `ZCVarStartLast` = Variable panel at start: as when the IDE was closed
+- T `ZCVarStartShow` = Variable panel at start: always shown
+- T `ZCVarStartHide` = Variable panel at start: always hidden
+- T `ZCLogBottom` = Error log under the editor
+- T `ZCLintFont` = Linter notes font
+- T `ZCVarFont` = Variable panel font
+- T `ZCLogLeft` = Error log on the left side
+- T `ZCLogRight` = Error log on the right side
+
+### [Find]
+
+- T `Regex` = Regular expression (PCRE2)
+- T `RegexValid` = Valid expression
+- T `RegexError` = Regular expression error
+- - `RegexMultiLine` = MultiLine
+- - `RegexAnyNewLine` = AnyNewLine
+- - `RegexDotAll` = DotAll
+- - `RegexExtended` = Extended
+- T `GreedyWarning` = The expression uses .* or .+ which takes as much text as it can.
+- T `GreedyWords` = match(es) go past a single word
+- T `GreedyLines` = of them take the whole line (or more)
+- T `GreedyFirst` = First one, line
+- T `GreedyTip` = Tip: .*? and .+? take as little as possible, \S+ stops at a space.
+- T `GreedyAsk` = Replace anyway?
+- T `Patterns` = Patterns
+- T `PatternChoose` = (choose a ready-made regular expression)
+- T `PatternUser` = ----- your own patterns -----
+- T `PatternAdd` = Add
+- T `PatternRemove` = Remove
+- T `PatternName` = Name for the pattern
+- T `PatternInvalid` = Only a valid regular expression can be added. Tick 'Regular expression' and make the search text green first.
+- T `PatternExists` = This pattern is already in the list
+- T `PatternRemoveAsk` = Remove this pattern from your list?
+- T `Transparent` = See-through when not in use
+- T `ProjectFiles` = Search all project files
+- T `ProjectFilesTip` = Find All looks through every file of the open project and lists the lines in the log panel
+- T `SearchIn` = Search in
+- T `InFile` = Current file
+- T `InSelection` = Selection
+- T `InProject` = Project files
+- T `InFolder` = Folder (Find in files)
+- T `Folder` = Folder
+- T `Types` = File types
+- T `SubFolders` = Sub folders
+- T `SearchInTip` = Find All lists the lines in the log panel; the count shows the total and how long it took
+- T `CountInFolder` = file(s)
+- T `Count` = Count
+- T `FindAll` = Find All
+- T `FindAllLine` = Line
+- T `FindAllHint` = double-click a line to go to it
+- T `CountMatches` = match(es)
+- T `CountInFile` = in entire file
+- T `CountInSelection` = in selection
+- T `CountIn` = in
+- T `CountInProject` = project file(s)
+- T `CountSearched` = searched
+- T `CountSkipped` = skipped in strings/comments
+- T `CountSkippedTip` = Untick 'Don't search in Comments' / 'Don't search in Strings' to include them
+
+### [Compiler]
+
+- T `DarkModeApp` = Dark mode application
+- T `DarkModeMissing` = Dark mode application: the dark mode module was not found at
+- T `DarkModeWithout` = The program is built without dark mode.
+
+### [Templates]
+
+- T `ZCSearchTip` = Search template names, comments and code (Enter = next match)
+- T `ZCRegex` = Regex
+- T `ZCRegexTip` = Search with a regular expression (PCRE, case ignored)
+- T `ZCPrev` = Previous match
+- T `ZCNext` = Next match
+- T `ZCNoMatch` = none
+- T `ZCBadRegex` = bad regex
+- T `ZCSearching` = searching...
+- T `ZCResName` = Template
+- T `ZCResFolder` = Folder
+
+### [Debugger]
+
+- T `ZCTraceOn` = Tracing: one line every %x% ms (Trace again, or Stop, ends it).
+- T `ZCTraceOff` = Trace ended.
+- T `ZCTraceAsk` = Trace speed - milliseconds per line (50 - 5000):
+
+### [StandaloneDebugger]
+
+- T `ZCTrace` = Trace
+- T `ZCTraceTip` = Steps through the program by itself, one line at a time (press again to stop)
+- T `ZCTraceMsTip` = Trace speed: milliseconds per line (50 - 5000)
+- T `ZCFlowChart` = Flow Chart
+- T `ZCFlowChartTip` = Opens the IDE's Flow Chart at the line the program is stopped at
+
+Left in English on purpose (PCRE option names): RegexMultiLine, RegexAnyNewLine, RegexDotAll, RegexExtended.
+
+## Stage 2 strings - [ZC_Dialogs] (the English text is the key)
+
+- T ... a column of numbers is right-justified, so the commas line up (spaces in front of the shorter ones)
+- T ... a column of numbers right-justified
+- T ... and a short block on one line stays (If x : y = 1 : EndIf)
+- T ... but a Case with one simple statement stays (Case 1 : x = 2)
+- T ... but a Case with one simple statement stays on its line (Case 1 : x = 2)
+- T A *pointer declared without a type gets .Integer (Protected *pMem.Integer)
+- T A blank line before and after comment lines
+- T A blank line between groups of different statements
+- T A blank line between groups of different statements (lines using the same name stay together)
+- T Add a line:
+- T Add folder...
+- T Add who saved it (the user name, or its alias)
+- T after
+- T Aliases - always used instead of the real names (leave empty for the real name)
+- T Alignment (with tabs)
+- T Amendments - the Amended lines in the Created fold
+- T Apply
+- T Apply to files
+- T Arrays (aNodes), prefix:
+- T As the IDE's own settings (Preferences > Editor)
+- T Back
+- T before
+- T Blank lines
+- T Blank lines round each kind of block
+- T Blank lines round each kind of block (ticked = on):
+- T Call Map
+- T Cancel
+- T Case / Default (inside Select)
+- T Clear translations
+- T Click Preview to see what the Templates panel will show.
+- T Close
+- T Code Styler
+- T Code Styler - Options
+- T Code Styler - Whole project
+- T Collection:
+- T Colour the Templates tree:
+- T Command
+- T Command Palette
+- T Comments only
+- T Compiler (backend)
+- T Computer name
+- T Computer name alias:
+- T Copy + open browser
+- T Created / Amended (the save history uses it)
+- T DeclareModule inside any .pb / .pbi file
+- T Defaults
+- T Description:
+- T Dialog XML Preview
+- T Drag = pan | Wheel = scroll | Ctrl+Wheel = zoom | Double-click = jump | Right-click = show in editor | F5 = refresh | F1 = legend | F2 = animation | F = follow | Backspace = back | Esc = close
+- T Edit translation...
+- T File name
+- T File name pattern (several allowed, separated by ;)
+- T File:
+- T Files - untick one to leave it as it is (a name it shares with the other files is then left as it is everywhere):
+- T Files - untick one to leave it as it is:
+- T Find
+- T Find modules by
+- T Find shows every line it would change - untick the ones to leave. Double-click a line to go to it.
+- T Find:
+- T Fit
+- T Flow Chart
+- T Folder:
+- T Folders...
+- T Follow
+- T Format Code
+- T Format Code - Options
+- T Format Code - Whole project
+- T From:
+- T Garbage Cleaner
+- T Globals (giFolder, gliFiles), scope prefix:
+- T Go to Symbol
+- T Include subfolders
+- T Indentation (every block is re-indented by the IDE's Auto Indent)
+- T Insert parameter names only (no types or default values)
+- T Join words: my_count becomes iMyCount
+- T Keyword:
+- T Layout
+- T Lays out the code your way without changing a single name: the file or project stays the author's own, only easier on the eye.
+- T Leave one-letter names alone (i, j, x ...)
+- T Legend
+- T Line
+- T Line up the + of lines next to each other that start with the same word, with tabs
+- T Line up the arguments of calls next to each other (same call, same count), with tabs - up to column
+- T Line up the first = of the lines in each paragraph (between blank lines), with tabs (iA ... = 1)
+- T Lines in the header
+- T Lines kept:
+- T Lists (liFiles), prefix:
+- T Map (Flow Chart button)
+- T Maps (mNames), prefix:
+- T Match case
+- T Module folder(s):
+- T Module templates
+- T name$ strings become sName (.s is added where it is declared)
+- T Names - every rename, in every file that uses it:
+- T New File Header - Options
+- T Newest copy of each module only
+- T No more blank lines in a row than
+- T No spaces just inside brackets (f( a ) -> f(a))
+- T No spaces or tabs at the ends of lines
+- T Notes line
+- T OK
+- T One space after a comma, none before (f(a, b, c))
+- T One space either side of = + - * / < > ... (a = b + 1)
+- T One space either side of = + - * / < > <> ... (iA = iB + 1)
+- T One statement per line: a line is split at its colons
+- T One statement per line: a line is split at its colons (Case 1 : If x : y() : EndIf -> 4 lines)
+- T One-line Cases (Case 1 : x = 2) stay together, with no blank lines between them
+- T One-line Cases stay together, with no blank lines between them
+- T Open a Dialog XML file (.xml) in the editor - it is shown as you type.
+- T Open...
+- T Options...
+- T OS version
+- T Paste the result
+- T Pattern:
+- T Pointers (*Item becomes *pItem), prefix:
+- T Preview
+- T Procedures that return a value (sHexQ(), iCount() ...)
+- T Procedures...
+- T PureBasic version
+- T Refresh
+- T Regular expression
+- T Rename to my naming style
+- T Replace in Files
+- T Replace ticked
+- T Replace with:
+- T Root folder name:
+- T Save
+- T Save Selection as Snippet
+- T Say in the status bar when an opened file isn't in my style
+- T Show differences
+- T Show my modules in the Templates panel (a folder per module: XIncludeFile, UseModule and each procedure)
+- T Skip folders named:
+- T Spaces, this many per level:
+- T Spacing
+- T Statements
+- T Strings only
+- T Structured variables (stPoint), prefix:
+- T Subfolders
+- T Swap a wrong prefix for the right one (iName as a string becomes sName)
+- T Syntax check
+- T Tabs
+- T The + of lines next to each other that start with the same word
+- T The : of one-line Cases next to each other
+- T The ; comments at the ends of the lines of a paragraph
+- T The arguments of calls next to each other - up to column
+- T The first = of the lines in each paragraph in one column
+- T The keyword: letters, digits and _ (Ctrl+J after it writes the snippet out). A new collection: type its name.
+- T The program's files
+- T The type (.i .s ...) only where the variable is declared
+- T Tick all
+- T To:
+- T Top
+- T Track amendments automatically (an Amended line when the code has changed and is saved)
+- T Translate Strings and Comments
+- T Translate the ticked lines
+- T Translator:
+- T Type a few letters (spelling can be rough) - Up / Down to choose - Enter runs it - Esc closes
+- T Untick all
+- T User name
+- T User name alias:
+- T Variables with no type count as integers (i)
+- T Variables: the type letter in front + camelCase (iCount, sName, fSize ...)
+- T When a module procedure is inserted, add what the source is missing
+- T When applying
+- T Whole project...
+- T Whole words
+- T Window:
+- T Write into the source
+- T Write the result to Name_formatted.pb (the file itself is left as it is)
+- T Write the result to Name_styled.pb (the file itself is left as it is)
+
+## Stage 3 strings - [ZC_Dialogs] via sZC_Tr() / sZC_TrF()
+
+- T File
+- T Now
+- T Becomes
+- T Replace in Files - the folder
+- T Type what to look for first.
+- T The regular expression isn't right:
+- T %1 line(s) in %2 file(s), of %3 looked at.
+- T (the first %1 only)
+- T Replace the ticked lines?
+- T Open files are changed in their editors (Ctrl+Z there takes it back, they aren't saved).
+- T Files on disk are written, a copy of each kept first as name.bak.
+- T Couldn't write %1
+- T Replaced in %1 line(s), %2 file(s).
+- T %1 line(s) left alone: changed since Find.
+- T Snippets: not in a string or a comment
+- T Snippets: there are none - Edit > Edit Snippets... to make some
+- T Save Selection as Snippet: select the code first
+- T The keyword is letters, digits and _ (not starting with a digit).
+- T There is a snippet %1 already (%2). Put this one in its place?
+- T Snippet %1 saved in %2 - type %1 then Ctrl+J
+- T Could not write %1
+- T line %1 of them is a label (%2)
+- T they have %1 in them (line %2 of them)
+- T their %1 (line %2 of them) ends a block begun above them
+- T their blocks don't match (%1 on line %2 of them)
+- T their %1 (line %2 of them) belongs to a block begun above them
+- T their %1 (line %2 of them) is for a loop outside them
+- T a block (%1) begun in them isn't ended in them
+- T Extract Procedure: select the lines to make into a procedure first
+- T Extract Procedure: the file isn't read yet - try again in a moment
+- T the lines must be inside one procedure (not its Procedure or EndProcedure line)
+- T the lines take in part of a procedure
+- T the lines are inside a With block (their \fields belong to it)
+- T %1() is made in the lines and used after them (an array, list or map can't be given back)
+- T more than one variable given a value in them is used after them (%1) - a procedure gives back one value
+- T %1 (a structure) is given a value in them and used after them - a procedure can't give back a structure
+- T Extract Procedure
+- T These lines can't be made into a procedure as they are:
+- T The new procedure (above line %1):
+- T ... %1 line(s) ...
+- T Lines %1 - %2 become:
+- T No parameters: what the lines use is Global, or made in them.
+- T Ctrl+Z takes it all back in one step. Go ahead?
+- T Extract Procedure: %1() made above line %2 - Ctrl+Z takes it back
+- T (no suggestions)
+- T Add '%1' to my words
+- T Ignore '%1' (until the IDE closes)
+- T The normal menu...
+- T Spell check: %1 added to your words
+
+## Stage 3 part 2 - Linter list, log tabs, Navigate
+
+- T Level
+- T Note
+- T All
+- T Rename %1 to %2 (everywhere it is used)...
+- T Make it Procedure.%1
+- T Indent this line with tabs
+- T Rename %1 (everywhere it is used)...
+- T Comment out the CallDebugger line
+- T Put EnableExplicit at the top of the file
+- T Open the Garbage Cleaner (writes the missing Free lines)...
+- T Fix
+- T Ignore on this line
+- T Go to the line
+- T Fix  (none for this note)
+- T Fix: %1 isn't on line %2 now - check the file again (Ctrl+Alt+L)
+- T Linter - Fix
+- T EnableExplicit goes in after the file's first comment lines.
+- T From then on every variable has to be declared (Define, Protected, Global ...): the compiler will show the ones that aren't.
+- T Put it in?
+- T Show all the notes, or one kind only
+- T no source file shown
+- T no notes for this file (they show when it is saved)
+- T (click a title to sort, double-click a row to go to its line)
+- T Log
+- T Linter
+- T Console
+- T References
+- T Can't open %1
+- T That file isn't open any more
+- T Nothing to go back to
+- T Nothing to go forward to
+- T (Shift+F12 on a name)
+- T Code
+- T %1 place(s) in %2 file(s)
+- T (double-click a row to go there)
+- T Go to Definition: put the cursor on a name first
+- T Go to Definition: where %1 is made wasn't found
+- T Go to Definition: %1  (Alt+Left: back)
+- T References to the local variable %1
+- T References to the variable %1
+- T References to the constant %1
+- T References to the procedure %1
+- T References to %1
+- T Find All References: put the cursor on a name first
+- T Rename Symbol: put the cursor on a name first
+- T Rename Symbol: %1 wasn't found anywhere
+- T Rename Symbol
+- T Rename %1 (%2 place(s)) to:
+- T %1 isn't a name PureBasic takes (letters, digits and _, not starting with a digit).
+- T Rename %1 to %2 in %3 place(s), %4 file(s)?
+- T Not in strings or comments. Files that aren't open are opened (not saved): look them over, Ctrl+Z takes it back in each file.
+- T Rename Symbol: %1 -> %2 in %3 place(s), %4 file(s), %5 skipped. Ctrl+Z in a file takes it back.
+- T %1 match(es), the first %2 shown - type more.
+- T Enter: go there   Esc: close
+- T %1 match(es) of %2 names.
+- T Up / Down: pick
+- T Kind
+- T line %1
+- T (click here to go there, Esc to close)
+- T Peek Definition: where %1 is made wasn't found
+- T Highlight cleared
+- T Highlight All: put the cursor on a word first
+- T Highlight All: %1 x '%2' in this file  (Ctrl+Alt+H again, or the right-click menu, to clear)
+- T Add to Watchlist: only while the program is being debugged
+- T Show in Variable Panel: %1 isn't in the panel (is the program paused?)
+- T Copied: %1
+- T not used
+- T used once
+- T used %1 times
+- T Leak
+- T Risk
+- T Clash
+- T Advisory
+- T Style
+- T Speed
+- T Procedure
+- T Macro
+- T Structure
+- T Interface
+- T Prototype
+- T Module
+- T Constant
+- T Label
+- T Global
+- T Name
