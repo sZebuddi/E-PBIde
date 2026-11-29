@@ -840,7 +840,7 @@ EndProcedure
 ; --------------------------------------------------------------------------------------------
 
 Procedure ZC_TR_LoadSettings()
-	If OpenPreferences(PureBasicConfigPath() + "ZC_Translate.prefs")
+	If OpenPreferences(sZC_SettingsPath() + "ZC_Translate.prefs")	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
 		sZCTrFrom	= ReadPreferenceString("From",		sZCTrFrom)
 		sZCTrTo		= ReadPreferenceString("To",		sZCTrTo)
 		iZCTrSite	= ReadPreferenceInteger("Site",		iZCTrSite)	; [ZC-TrSites] was Address / Model (the local AI)
@@ -849,7 +849,7 @@ Procedure ZC_TR_LoadSettings()
 EndProcedure
 
 Procedure ZC_TR_SaveSettings()
-	If CreatePreferences(PureBasicConfigPath() + "ZC_Translate.prefs")
+	If CreatePreferences(sZC_SettingsPath() + "ZC_Translate.prefs")	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
 		WritePreferenceString("From",		sZCTrFrom)
 		WritePreferenceString("To",			sZCTrTo)
 		WritePreferenceInteger("Site",		iZCTrSite)	; [ZC-TrSites]

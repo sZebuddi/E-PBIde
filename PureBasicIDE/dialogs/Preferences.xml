@@ -3,7 +3,7 @@
 <!-- Preferences Dialog for the PureBasic IDE -->
 
 <!-- [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software). -->
-<!--              Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-21 ([ZC-VarStart] Variable panel start-up option); 2026-11-17 ([ZC-Switches]); 2026-11-11 ([ZC-ModTpl]). -->
+<!--              Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-28 ([ZC-BulbSize] the light bulb size combo box on the Editor page); 2026-11-21 ([ZC-VarStart] Variable panel start-up option); 2026-11-17 ([ZC-Switches]); 2026-11-11 ([ZC-ModTpl]). -->
 <!--              Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3. -->
 
 <!-- [ZC-Resize] made resizable: flags #PB_Window_SizeGadget + forcesize="yes" (never smaller than its contents) -->
@@ -278,6 +278,11 @@
 					<checkbox id="#GADGET_Preferences_ZCStructPeek"	lang="Preferences:ZCStructPeek" />
 					<checkbox id="#GADGET_Preferences_ZCFuzzy"		lang="Preferences:ZCFuzzy" />
 					<checkbox id="#GADGET_Preferences_ZCRules"		lang="Preferences:ZCRules" />
+					<!-- [ZC-BulbSize] added 28/11/2026 - the size of the Linter's light bulbs in the margin -->
+					<hbox expand="no" spacing="8">
+						<text lang="Preferences:ZCBulbSize" />
+						<combobox id="#GADGET_Preferences_ZCBulbSize" width="120" />
+					</hbox>
 					<checkbox id="#GADGET_Preferences_ZCSwatches"		lang="Preferences:ZCSwatches" />
 					<checkbox id="#GADGET_Preferences_ZCMultiCursor"	lang="Preferences:ZCMultiCursor" />
 					<checkbox id="#GADGET_Preferences_ZCSticky"		lang="Preferences:ZCSticky" />

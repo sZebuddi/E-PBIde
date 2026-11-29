@@ -4,13 +4,13 @@ An enhanced build of the [PureBasic](https://www.purebasic.com) IDE, made by **Z
 [PureBasic IDE](https://github.com/fantaisie-software/purebasic): a dark theme and a long list of extras.
 Not made or supported by Fantaisie Software.
 
-**Download (1.2.0 Beta):** [E-PBIde-1.2.0-Beta-install.zip](https://github.com/sZebuddi/E-PBIde/raw/main/downloads/E-PBIde-1.2.0-Beta-install.zip)
+**Download (1.2.1 Beta):** [E-PBIde-1.2.1-Beta-install.zip](https://github.com/sZebuddi/E-PBIde/raw/main/downloads/E-PBIde-1.2.1-Beta-install.zip)
 
 ## Before you start
 
 - **It's a beta - keep backups of your sources.**
 - **Windows only** for the moment.
-- Built with **PureBasic 6.50 beta 8** - safest with that version.
+- Built with **PureBasic 6.50 beta 8**; also tested over the **PureBasic 6.41** release.
 - **Your normal PureBasic settings are safe:** E-PBIde keeps its settings in `%APPDATA%\E-PBIde\`. The first start copies your PureBasic settings in; it never writes to `%APPDATA%\PureBasic\`.
 
 ## Install
@@ -18,7 +18,9 @@ Not made or supported by Fantaisie Software.
 1. Close PureBasic.
 2. In your PureBasic folder, keep a copy of `PureBasic.exe` and `Compilers\PBDebugger.exe` (e.g. rename them to `PureBasic_original.exe` / `PBDebugger_original.exe`).
 3. Unzip everything into your PureBasic folder, with its folders, and let it replace those two files.
-4. Start `PureBasic.exe` - the title bar shows `[E-PBIde 1.2.0 Beta ...]`.
+4. Start `PureBasic.exe` - the title bar shows `[E-PBIde 1.2.1 Beta ...]`.
+
+**Portable:** start it with `PureBasic.exe /PORTABLE` and every setting (PureBasic's and E-PBIde's own) stays in the program folder - nothing goes to `%APPDATA%`.
 
 **Going back:** delete the two files and rename your copies back. Delete `%APPDATA%\E-PBIde\` too if you want it all gone.
 
@@ -32,7 +34,7 @@ Not made or supported by Fantaisie Software.
 - Snippets with tab stops, spell check, Replace in Files, a real console in the log area
 - Menus and Preferences in German, French, Italian, Russian and Spanish
 
-The full list: [E-PBIde-Additions.md](E-PBIde-Additions.md) (with the source). Reports: the E-PBIde thread on the PureBasic forum.
+The full list: [E-PBIde-Additions.md](E-PBIde-Additions.md) (with the source). Reports: the E-PBIde thread on the PureBasic forum - **Help > Report a Problem...** makes a report ready to paste.
 
 ## Licence
 

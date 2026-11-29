@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-Spell] #INDICATOR_ZCSpell, #MENU_ZCSpell...; [ZC-ReplFiles] #MENU_ZCReplFiles; [ZC-SnipGroups] #MENU_ZCSnipMenu; [ZC-SnipSave] #MENU_ZCSnipSave; [ZC-SnipKey] #MENU_ZCSnipInsert, #MENU_ZCSnipFirst - Last; [ZC-Snippets] #MENU_ZCSnippets, #INDICATOR_ZCSnippet; [ZC-Extract] #MENU_ZCExtract; [ZC-LintFix] #MENU_ZCLintFix / Ignore / Go; [ZC-NavNoHelp] #MENU_ZCHelpWord out; [ZC-Format] #MENU_ZCFormat); 2026-11-24 ([ZC-NavMenu] right-click menu items, Highlight indicator, Peek flag; [ZC-Navigate] menu items, References tab gadgets, its event, the right-click position; [ZC-ProcFilter] the Procedure Browser filter's Regex tick box; [ZC-LintList] the Linter list's gadgets; [ZC-LintKey] #MENU_ZCLint, #MENU_ZCCleanup moved into the shortcut items; [ZC-LogTabs] the tabs; [ZC-Console] the console hooked in); 2026-11-23 ([ZC-ExpSearch] Explorer search gadgets, timer, event, global; [ZC-ExpOpen] #MENU_ZCOpenExplorer, giZCExpPopupPos; [ZC-ExpMenu] #MENU_ZCExpCopyPath / InsertPath); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option; [ZC-LintView] Linter notes left of the log); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-TplSearch] Templates search row, [ZC-TplResults] its results list, [ZC-TplThread] search thread, [ZC-TplFast] its timer); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars: switches, timer, indicator, event); 2026-11-17 ([ZC-Switches] Preferences gadgets + globals); 2026-11-16 ([ZC-Palette] #MENU_ZCPalette, [ZC-XmlPreview] #MENU_ZCXmlPreview); 2026-11-15 ([ZC-Swatch] #INDICATOR_ZCSwatch); 2026-11-13 ([ZC-FlowBtn] the debugger's Flow Chart button; 2026-11-11 [ZC-ModTpl]; 2026-11-10 [ZC-Tools] the Code Styler options moved to ZC_CodeStyleOpts.pbi).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-29 ([ZC-Report] #MENU_ZCReport); 2026-11-29 ([ZC-SpeedWorth] #MARKER_LastIssue 9 (was 10): marker 10 is the Linter's teal bulb); 2026-11-28 ([ZC-BulbSize] #GADGET_Preferences_ZCBulbSize, giZCBulbSize; [ZC-QuickFix] #MENU_ZCQuickFix (Ctrl+.), #MENU_ZCQuickFirst - Last / Ignore / Check, #ZC_Event_QuickFix); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-Spell] #INDICATOR_ZCSpell, #MENU_ZCSpell...; [ZC-ReplFiles] #MENU_ZCReplFiles; [ZC-SnipGroups] #MENU_ZCSnipMenu; [ZC-SnipSave] #MENU_ZCSnipSave; [ZC-SnipKey] #MENU_ZCSnipInsert, #MENU_ZCSnipFirst - Last; [ZC-Snippets] #MENU_ZCSnippets, #INDICATOR_ZCSnippet; [ZC-Extract] #MENU_ZCExtract; [ZC-LintFix] #MENU_ZCLintFix / Ignore / Go; [ZC-NavNoHelp] #MENU_ZCHelpWord out; [ZC-Format] #MENU_ZCFormat); 2026-11-24 ([ZC-NavMenu] right-click menu items, Highlight indicator, Peek flag; [ZC-Navigate] menu items, References tab gadgets, its event, the right-click position; [ZC-ProcFilter] the Procedure Browser filter's Regex tick box; [ZC-LintList] the Linter list's gadgets; [ZC-LintKey] #MENU_ZCLint, #MENU_ZCCleanup moved into the shortcut items; [ZC-LogTabs] the tabs; [ZC-Console] the console hooked in); 2026-11-23 ([ZC-ExpSearch] Explorer search gadgets, timer, event, global; [ZC-ExpOpen] #MENU_ZCOpenExplorer, giZCExpPopupPos; [ZC-ExpMenu] #MENU_ZCExpCopyPath / InsertPath); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option; [ZC-LintView] Linter notes left of the log); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-TplSearch] Templates search row, [ZC-TplResults] its results list, [ZC-TplThread] search thread, [ZC-TplFast] its timer); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars: switches, timer, indicator, event); 2026-11-17 ([ZC-Switches] Preferences gadgets + globals); 2026-11-16 ([ZC-Palette] #MENU_ZCPalette, [ZC-XmlPreview] #MENU_ZCXmlPreview); 2026-11-15 ([ZC-Swatch] #INDICATOR_ZCSwatch); 2026-11-13 ([ZC-FlowBtn] the debugger's Flow Chart button; 2026-11-11 [ZC-ModTpl]; 2026-11-10 [ZC-Tools] the Code Styler options moved to ZC_CodeStyleOpts.pbi).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -377,6 +377,7 @@ Runtime Enumeration 1 ; 0 is reserved for uninitialized #PB_Any
 	#GADGET_Preferences_ZCStructPeek	; [ZC-Switches] added - Editor: the hover tip lists a structure's fields
 	#GADGET_Preferences_ZCFuzzy			; [ZC-Switches] added - Editor: AutoComplete offers close matches
 	#GADGET_Preferences_ZCRules			; [ZC-Switches] added - Editor: Zeb's code rules checked on save
+	#GADGET_Preferences_ZCBulbSize		; [ZC-BulbSize] added 28/11/2026 - Editor: the Linter's light bulb size (Small / Medium / Large)
 	#GADGET_Preferences_ZCSwatches		; [ZC-Switches] added - Editor: colour values in their own colour
 	#GADGET_Preferences_ZCMultiCursor	; [ZC-Switches] added - Editor: Ctrl+click adds a cursor
 	#GADGET_Preferences_ZCSticky		; [ZC-Switches] added - Editor: the procedure the view is in, in the status bar
@@ -1210,6 +1211,7 @@ Enumeration 0
 	#MENU_ZCSnipInsert	; [ZC-SnipKey] added 25/11/2026 - Edit > Insert Snippet (Ctrl+J) - after #MENU_ZCExtract, so nothing above moves
 	#MENU_ZCSnipMenu	; [ZC-SnipGroups] added 25/11/2026 - Edit > Snippets Menu (Ctrl+Alt+J) - after #MENU_ZCSnipInsert, so nothing above moves
 	#MENU_ZCReplFiles	; [ZC-ReplFiles] added 25/11/2026 - Edit > Replace in Files (Ctrl+Shift+H) - after #MENU_ZCSnipMenu, so nothing above moves
+	#MENU_ZCQuickFix	; [ZC-QuickFix] added 28/11/2026 - Edit > Quick Fix (Ctrl+.): the light bulb menu - after #MENU_ZCReplFiles, so nothing above moves
 
   #MENU_LastShortcutItemDummy ; to avoid changing #MENU_LastShortcutItem every time
   #MENU_LastShortcutItem = #MENU_LastShortcutItemDummy-1
@@ -1230,6 +1232,7 @@ Enumeration 0
 	#MENU_ZCCopyName	; [ZC-NavMenu] right-click > More: Copy Name
 	#MENU_ZCSearchForum	; [ZC-NavMenu] right-click > More: Search the PureBasic Forum
 	#MENU_ZCDarkGuide	; [ZC-GuideMenu] Help > DarkMode Reference (PDF) (no shortcut)
+	#MENU_ZCReport		; [ZC-Report] added 29/11/2026 - Help > Report a Problem... (no shortcut)
 	#MENU_ZCTranslate	; [ZC-Translate] Tools > Translate Strings and Comments (no shortcut)
 	#MENU_ZCPBNames		; [ZC-PBNames] Tools > Export PureBasic Names... (no shortcut)
 	#MENU_ZCXmlPreview	; [ZC-XmlPreview] added - Tools > Dialog XML Preview (no shortcut)
@@ -1241,6 +1244,10 @@ Enumeration 0
 	#MENU_ZCLintFix			; [ZC-LintFix] added 25/11/2026 - Linter list right-click menu: Fix (no shortcut)
 	#MENU_ZCLintIgnore		; [ZC-LintFix] Linter list right-click menu: Ignore on this line (; lint-ok)
 	#MENU_ZCLintGo			; [ZC-LintFix] Linter list right-click menu: Go to the line
+	#MENU_ZCQuickFirst		; [ZC-QuickFix] added 28/11/2026 - the light bulb menu: a fix for each note on the line (10)
+	#MENU_ZCQuickLast = #MENU_ZCQuickFirst + 9
+	#MENU_ZCQuickIgnore		; [ZC-QuickFix] the light bulb menu: Ignore on this line (; lint-ok)
+	#MENU_ZCQuickCheck		; [ZC-QuickFix] the light bulb menu: Check the file again
 	#MENU_ZCSnippets		; [ZC-Snippets] added 25/11/2026 - Edit > Edit Snippets... (no shortcut)
 	#MENU_ZCSnipSave		; [ZC-SnipSave] added 25/11/2026 - Edit / right-click > Save Selection as Snippet... (no shortcut)
 	#MENU_ZCSnipFirst		; [ZC-SnipKey] added 25/11/2026 - the snippets menu (Ctrl+J with no keyword): one item per snippet
@@ -2115,7 +2122,7 @@ EndStructure
 ; space for ISSUE markers (lower priority than the debugger ones, but above procedure background stuff)
 ; note: leave some speace for future internal use (marker range is only 0-24)
 #MARKER_FirstIssue        = 5
-#MARKER_LastIssue         = 10
+#MARKER_LastIssue         = 9  ; [ZC-SpeedWorth] changed 29/11/2026 (was 10): marker 10 is the Linter's teal bulb ([Speed?], ZC_Rules.pb) - 5 issues can colour their lines
 #MAX_IssueMarkers         = #MARKER_LastIssue - #MARKER_FirstIssue + 1
 
 #MARKER_InlineASM         = 11 ; To detect when we are in an inline ASM block
@@ -2785,6 +2792,7 @@ Global iZCChangeMarkBars.i = 1	; [ZC-ChangeBars3] the look of the change marks: 
 Global iZCStructPeek		= 1	; [ZC-Switches] added - 1 = the hover tip of a structured variable lists its fields (ZC_HoverInfo.pb)
 Global iZCFuzzyComplete	= 1	; [ZC-Switches] moved here from ZC_FuzzyComplete.pb - 1 = AutoComplete offers close matches
 Global iZCRules			= 1	; [ZC-Switches] moved here from ZC_Rules.pb - 1 = Zeb's code rules checked on save
+Global giZCBulbSize.i	= 1	; [ZC-BulbSize] added 28/11/2026 - the Linter's light bulbs: 0 Small, 1 Medium, 2 Large (ZC_Rules.pb)
 Global giZCStatusColour.i	= -1	; [ZC-StatusColour] set just before ChangeStatus(): that message's text colour (BGR) in the status bar, -1 = normal (used once, then -1 again)
 Global iZCSwatches		= 1	; [ZC-Switches] moved here from ScintillaHighlighting.pb - 1 = colour values boxed in their own colour
 Global iZCMultiCursor	= 1	; [ZC-Switches] added - 1 = Ctrl+click adds a cursor, typing goes into all
@@ -2901,6 +2909,7 @@ Global sZCTronMsg.s				; [ZC-FlowTron] "line<Tab>file" sent by the standalone de
 #ZC_Event_LintJump     = #PB_Event_FirstCustomValue + 279	; [ZC-LintView] a Linter notes row double-clicked (EventData() = its row) [ZC-LintList] now its editor line (0 based)
 #ZC_Event_ExpSearchDone = #PB_Event_FirstCustomValue + 280	; [ZC-ExpSearch] an Explorer search thread finished (EventData() = its job)
 #ZC_Event_LogTabs      = #PB_Event_FirstCustomValue + 282	; [ZC-LogTabs3] added 24/11/2026 - the Log / Linter / Console tabs were resized: lay them out
+#ZC_Event_QuickFix     = #PB_Event_FirstCustomValue + 284	; [ZC-QuickFix] added 28/11/2026 - a Linter arrow clicked in the margin: the light bulb menu (EventData() = its line)
 #ZC_Event_NavRef       = #PB_Event_FirstCustomValue + 283	; [ZC-Navigate] added 24/11/2026 - a References row double-clicked (EventData() = its row)
 #ZC_Event_Console      = #PB_Event_FirstCustomValue + 281	; [ZC-Console] added 24/11/2026 - the console: EventType = its shell, EventData = 0 output / 1 ended / 2 start
 #ZC_FlowOpenMagic  = $5A43464F	; [ZC-FlowBtn] "ZCFO": "open the Flow Chart at line<Tab>file" (the same in the debugger)

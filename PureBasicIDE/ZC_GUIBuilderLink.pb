@@ -22,7 +22,7 @@
 Procedure.s sZC_GUILink_Exe(bAskAgain.b = #False)
 	Protected sExe.s, sPattern.s
 
-	If bAskAgain = #False And OpenPreferences(PureBasicConfigPath() + #ZC_GUILink_Prefs$)
+	If bAskAgain = #False And OpenPreferences(sZC_SettingsPath() + #ZC_GUILink_Prefs$)	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
 		sExe = ReadPreferenceString("Exe", "")
 		ClosePreferences()
 	EndIf
@@ -39,7 +39,7 @@ Procedure.s sZC_GUILink_Exe(bAskAgain.b = #False)
 		If FileSize(sPattern) >= 0
 			sExe = sPattern
 
-			If CreatePreferences(PureBasicConfigPath() + #ZC_GUILink_Prefs$)
+			If CreatePreferences(sZC_SettingsPath() + #ZC_GUILink_Prefs$)	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
 				WritePreferenceString("Exe", sExe)
 				ClosePreferences()
 			EndIf
@@ -59,7 +59,7 @@ Procedure.s sZC_GUILink_Exe(bAskAgain.b = #False)
 
 		sExe = OpenFileRequester(sZC_Tr("Where is ZC Studio Designer (ZCStudio_Designer)?"), GetHomeDirectory(), sPattern, 0)
 
-		If sExe <> "" And CreatePreferences(PureBasicConfigPath() + #ZC_GUILink_Prefs$)
+		If sExe <> "" And CreatePreferences(sZC_SettingsPath() + #ZC_GUILink_Prefs$)	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
 			WritePreferenceString("Exe", sExe)
 			ClosePreferences()
 		EndIf

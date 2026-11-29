@@ -1,6 +1,6 @@
 ﻿; ZC_PBNames.txt - the names PureBasic owns (E-PBIde's Code Styler never gives one of them to a variable or procedure)
 ; PureBasic 6.50 beta 8 (Windows - x64)
-; made 28/11/2026 17:03 - 30729 names. Made again by Build Setup ('Then write PureBasic's names for the tools') or E-PBIde's Tools > Export PureBasic Names...
+; made 29/11/2026 15:48 - 30729 names. Made again by Build Setup ('Then write PureBasic's names for the tools') or E-PBIde's Tools > Export PureBasic Names...
 ;
 ; The sections - one name a line, in lower case (PureBasic doesn't care about case), sorted A-Z:
 ;

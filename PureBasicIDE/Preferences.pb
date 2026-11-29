@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-24 ([ZC-LogTabs] ZCLogTab; [ZC-Console] the console hooked in); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-PanelSwap] side swap keeps the panel width); 2026-11-17 ([ZC-Switches] on / off for the new extras); 2026-11-13 ([ZC-AlignEq3] [ZC-BlankGroups] AlignPlus, BlankComments, BlankGroups; [ZC-AlignEq] AlignEquals; [ZC-KeepPrefs] E-PBIde.prefs keeps our settings safe from other IDEs; before: [ZC-ModTpl] v6).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-28 ([ZC-BulbSize] the Linter light bulb size: read, write, the Editor page combo box); 2026-11-24 ([ZC-LogTabs] ZCLogTab; [ZC-Console] the console hooked in); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-PanelSwap] side swap keeps the panel width); 2026-11-17 ([ZC-Switches] on / off for the new extras); 2026-11-13 ([ZC-AlignEq3] [ZC-BlankGroups] AlignPlus, BlankComments, BlankGroups; [ZC-AlignEq] AlignEquals; [ZC-KeepPrefs] E-PBIde.prefs keeps our settings safe from other IDEs; before: [ZC-ModTpl] v6).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -1422,6 +1422,12 @@ Procedure LoadPreferences()
 	iZCStructPeek		= ReadPreferenceLong("ZCStructPeek",	1)	; [ZC-Switches] added - all on unless unticked
 	iZCFuzzyComplete	= ReadPreferenceLong("ZCFuzzy",		1)	; [ZC-Switches]
 	iZCRules			= ReadPreferenceLong("ZCRules",		1)	; [ZC-Switches]
+	giZCBulbSize		= ReadPreferenceLong("ZCBulbSize",	1)	; [ZC-BulbSize] added 28/11/2026 - Medium unless chosen
+
+	If giZCBulbSize < 0 Or giZCBulbSize > 2	; [ZC-BulbSize]
+		giZCBulbSize = 1
+	EndIf
+
 	iZCSwatches			= ReadPreferenceLong("ZCSwatches",		1)	; [ZC-Switches]
 	iZCMultiCursor		= ReadPreferenceLong("ZCMultiCursor",	1)	; [ZC-Switches]
 	iZCSticky			= ReadPreferenceLong("ZCSticky",		1)	; [ZC-Switches]
@@ -2198,6 +2204,7 @@ Procedure SavePreferences()
 		WritePreferenceLong("ZCStructPeek",		iZCStructPeek)		; [ZC-Switches] added
 		WritePreferenceLong("ZCFuzzy",			iZCFuzzyComplete)	; [ZC-Switches]
 		WritePreferenceLong("ZCRules",			iZCRules)			; [ZC-Switches]
+		WritePreferenceLong("ZCBulbSize",		giZCBulbSize)		; [ZC-BulbSize] added 28/11/2026
 		WritePreferenceLong("ZCSwatches",		iZCSwatches)		; [ZC-Switches]
 		WritePreferenceLong("ZCMultiCursor",		iZCMultiCursor)		; [ZC-Switches]
 		WritePreferenceLong("ZCSticky",			iZCSticky)			; [ZC-Switches]
@@ -2383,6 +2390,7 @@ Procedure IsPreferenceChanged()
 	If iZCStructPeek		<> GetGadgetState(#GADGET_Preferences_ZCStructPeek)	: ProcedureReturn 1 : EndIf	; [ZC-Switches] added
 	If iZCFuzzyComplete	<> GetGadgetState(#GADGET_Preferences_ZCFuzzy)		: ProcedureReturn 1 : EndIf	; [ZC-Switches]
 	If iZCRules			<> GetGadgetState(#GADGET_Preferences_ZCRules)		: ProcedureReturn 1 : EndIf	; [ZC-Switches]
+	If giZCBulbSize		<> GetGadgetState(#GADGET_Preferences_ZCBulbSize)	: ProcedureReturn 1 : EndIf	; [ZC-BulbSize] added 28/11/2026
 	If iZCSwatches		<> GetGadgetState(#GADGET_Preferences_ZCSwatches)		: ProcedureReturn 1 : EndIf	; [ZC-Switches]
 	If iZCMultiCursor	<> GetGadgetState(#GADGET_Preferences_ZCMultiCursor)	: ProcedureReturn 1 : EndIf	; [ZC-Switches]
 	If iZCSticky			<> GetGadgetState(#GADGET_Preferences_ZCSticky)		: ProcedureReturn 1 : EndIf	; [ZC-Switches]
@@ -2829,6 +2837,12 @@ Procedure ApplyPreferences()
 	iZCStructPeek		= GetGadgetState(#GADGET_Preferences_ZCStructPeek)	; [ZC-Switches] added
 	iZCFuzzyComplete	= GetGadgetState(#GADGET_Preferences_ZCFuzzy)		; [ZC-Switches]
 	iZCRules			= GetGadgetState(#GADGET_Preferences_ZCRules)		; [ZC-Switches]
+	giZCBulbSize		= GetGadgetState(#GADGET_Preferences_ZCBulbSize)	; [ZC-BulbSize] added 28/11/2026 - the margins and bulbs follow at the next Linter run
+
+	If giZCBulbSize < 0	; [ZC-BulbSize] nothing chosen
+		giZCBulbSize = 1
+	EndIf
+
 	iZCSwatches			= GetGadgetState(#GADGET_Preferences_ZCSwatches)		; [ZC-Switches]
 	iZCMultiCursor		= GetGadgetState(#GADGET_Preferences_ZCMultiCursor)	; [ZC-Switches]
 	iZCSticky			= GetGadgetState(#GADGET_Preferences_ZCSticky)		; [ZC-Switches]
@@ -4012,6 +4026,11 @@ Procedure OpenPreferencesWindow()
 	SetGadgetState(#GADGET_Preferences_ZCStructPeek,	iZCStructPeek)		; [ZC-Switches] added
 	SetGadgetState(#GADGET_Preferences_ZCFuzzy,			iZCFuzzyComplete)	; [ZC-Switches]
 	SetGadgetState(#GADGET_Preferences_ZCRules,			iZCRules)			; [ZC-Switches]
+	ClearGadgetItems(#GADGET_Preferences_ZCBulbSize)						; [ZC-BulbSize] added 28/11/2026 - its three sizes, in the IDE's language
+	AddGadgetItem(#GADGET_Preferences_ZCBulbSize, -1, Language("Preferences", "ZCBulbSmall"))
+	AddGadgetItem(#GADGET_Preferences_ZCBulbSize, -1, Language("Preferences", "ZCBulbMedium"))
+	AddGadgetItem(#GADGET_Preferences_ZCBulbSize, -1, Language("Preferences", "ZCBulbLarge"))
+	SetGadgetState(#GADGET_Preferences_ZCBulbSize,		giZCBulbSize)		; [ZC-BulbSize]
 	SetGadgetState(#GADGET_Preferences_ZCSwatches,		iZCSwatches)		; [ZC-Switches]
 	SetGadgetState(#GADGET_Preferences_ZCMultiCursor,	iZCMultiCursor)		; [ZC-Switches]
 	SetGadgetState(#GADGET_Preferences_ZCSticky,		iZCSticky)			; [ZC-Switches]
@@ -4035,6 +4054,7 @@ Procedure OpenPreferencesWindow()
 	CompilerEndIf
 	CompilerIf #ZC_Rules = 0
 		HideGadget(#GADGET_Preferences_ZCRules, #True)
+		HideGadget(#GADGET_Preferences_ZCBulbSize, #True)	; [ZC-BulbSize]
 	CompilerEndIf
 	CompilerIf #ZC_Swatches = 0
 		HideGadget(#GADGET_Preferences_ZCSwatches, #True)

@@ -4,9 +4,8 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-22 ([ZC-LintView] Linter notes left of the log); 2026-11-15 ([ZC-Rules]); 2026-11-04.
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-28 ([ZC-ReloadLint] a reloaded source is checked by the Linter again); 2026-11-22 ([ZC-LintView] Linter notes left of the log); 2026-11-15 ([ZC-Rules]); 2026-11-04.
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
-;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 
 
@@ -2936,6 +2935,13 @@ Procedure ReloadSource()
         ; we reverted to the disk state, so its no longer modified
         UpdateSourceStatus(#False)
         HistoryEvent(*ActiveSource, #HISTORY_Reload)
+
+        CompilerIf #ZC_Rules	; [ZC-ReloadLint] added 28/11/2026 - reloaded: the editor dropped the Linter's bulbs and notes, so check again
+        If iZCRules
+          ZC_Rules_Check()
+        EndIf
+        ZC_LintView_Refresh(#True)	; (the list never shows notes the editor no longer has)
+        CompilerEndIf
       EndIf
     EndIf
   EndIf
@@ -2999,6 +3005,13 @@ Procedure FileMonitorWindowEvents(EventID)
           ; we reverted to the disk state, so its no longer modified
           UpdateSourceStatus(#False)
           HistoryEvent(*ActiveSource, #HISTORY_Reload)
+
+          CompilerIf #ZC_Rules	; [ZC-ReloadLint] added 28/11/2026 - reloaded: the editor dropped the Linter's bulbs and notes, so check again
+          If iZCRules
+            ZC_Rules_Check()
+          EndIf
+          ZC_LintView_Refresh(#True)	; (the list never shows notes the editor no longer has)
+          CompilerEndIf
           
           ; [ZC-FileHistory] added - the file was changed on disk and reloaded, log it
           ; [ZC-FileHistory] changed - the history fold may have been refreshed, so show the tab as changed

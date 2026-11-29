@@ -3,6 +3,12 @@
 ;  Dual licensed under the GPL and Fantaisie Software licenses.
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
+;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18. Last modified 2026-11-29 ([ZC-HelpPdf]
+;  Help > Help Files: a .pdf / .html / .htm opens in the system's own viewer, not the IDE's file viewer).
+;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
+;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
+; --------------------------------------------------------------------------------------------
 
 
 Procedure AddHelpFiles_Init()
@@ -56,6 +62,22 @@ Procedure AddHelpFiles_Display(MenuID)
     EndIf
   CompilerEndIf
   
+	; [ZC-HelpPdf] added 29/11/2026 - a PDF or a web page in the Help folder (e.g. ZCStudio_Designer_Guide.pdf) opens in the
+	; system's own viewer: the IDE's file viewer can't show them (it showed a PDF as text / hex)
+	Select LCase(GetExtensionPart(File$))
+		Case "pdf", "html", "htm"
+
+			CompilerIf #CompileWindows
+				RunProgram(PureBasicPath$ + #DEFAULT_HelpPath + File$)
+			CompilerElseIf #CompileMac
+				RunProgram("open", #DQUOTE$ + PureBasicPath$ + #DEFAULT_HelpPath + File$ + #DQUOTE$, "")
+			CompilerElse
+				RunProgram("xdg-open", #DQUOTE$ + PureBasicPath$ + #DEFAULT_HelpPath + File$ + #DQUOTE$, "")
+			CompilerEndIf
+
+			ProcedureReturn
+	EndSelect
+
   ; open any external help with the internal file viewer (or external tool if the user configured it like that)
   ;
   FileViewer_OpenFile(PureBasicPath$+#DEFAULT_HelpPath+File$)

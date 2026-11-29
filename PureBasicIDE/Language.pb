@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-LintKey] Run Linter); 2026-11-23 ([ZC-ExpSearch] Explorer search texts; [ZC-ExpOpen] ZCOpenExplorer; [ZC-ExpMenu] ZCExpCopyPath, ZCExpInsertPath); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-TplSearch] Templates search row, [ZC-TplResults] its results list, [ZC-TplThread] search thread, [ZC-Lint] Rules switch text, [ZC-LiveAssist] 3 switches); 2026-11-17 ([ZC-Switches] Preferences texts); 2026-11-16 ([ZC-Palette] ZCPalette, [ZC-XmlPreview] ZCXmlPreview, [ZC-FlowDock] ZCFlowShort / ZCFlowLong); 2026-11-13 ([ZC-FlowBtn] ZCFlowChart, ZCFlowChartTip; before: [ZC-ModTpl]).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-29 ([ZC-Report] the Help menu's Report a Problem...); 2026-11-28 ([ZC-BulbSize] the light bulb size texts; [ZC-QuickFix] "ZCQuickFix" menu text); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-LintKey] Run Linter); 2026-11-23 ([ZC-ExpSearch] Explorer search texts; [ZC-ExpOpen] ZCOpenExplorer; [ZC-ExpMenu] ZCExpCopyPath, ZCExpInsertPath); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-TplSearch] Templates search row, [ZC-TplResults] its results list, [ZC-TplThread] search thread, [ZC-Lint] Rules switch text, [ZC-LiveAssist] 3 switches); 2026-11-17 ([ZC-Switches] Preferences texts); 2026-11-16 ([ZC-Palette] ZCPalette, [ZC-XmlPreview] ZCXmlPreview, [ZC-FlowDock] ZCFlowShort / ZCFlowLong); 2026-11-13 ([ZC-FlowBtn] ZCFlowChart, ZCFlowChartTip; before: [ZC-ModTpl]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -544,6 +544,7 @@ DataSection
 	Data$ "ZCTraceOver",		"Trace Over Pro&cedures"	; [ZC-Trace]
 	Data$ "ZCGuide",			"E-PBIde &Guide (PDF)"	; [ZC-GuideMenu] Help menu
 	Data$ "ZCDarkGuide",		"&DarkMode Reference (PDF)"	; [ZC-GuideMenu] Help menu: Module_DarkMode.pbi / the DarkMode user library
+	Data$ "ZCReport",			"&Report a Problem..."	; [ZC-Report] added 29/11/2026 - Help menu
 	Data$ "ZCTranslate",		"&Translate Strings and Comments..."	; [ZC-Translate] Tools menu
 	Data$ "ZCXmlPreview",		"&Dialog XML Preview"		; [ZC-XmlPreview] added - Tools menu
 	Data$ "ZCCallMap",			"Call &Map"					; [ZC-CallMap] added - Tools menu
@@ -561,6 +562,7 @@ DataSection
 	Data$ "ZCSnipInsert",		"Insert Sni&ppet"			; [ZC-SnipKey] added 25/11/2026 - Edit menu: Ctrl+J
 	Data$ "ZCSnipMenu",			"Snippets &Menu"			; [ZC-SnipGroups] added 25/11/2026 - Edit menu: Ctrl+Alt+J
 	Data$ "ZCReplFiles",		"Replace in F&iles..."		; [ZC-ReplFiles] added 25/11/2026 - Edit menu: Ctrl+Shift+H
+	Data$ "ZCQuickFix",		"&Quick Fix (light bulb)"	; [ZC-QuickFix] added 28/11/2026 - Edit menu: Ctrl+.
 	Data$ "ZCSpellToggle",		"Spell Check Co&mments"		; [ZC-Spell] added 25/11/2026 - Edit menu: on / off
 	Data$ "ZCSnipSave",			"Save Selection as Snippet..."	; [ZC-SnipSave] added 25/11/2026 - Edit / right-click menu
 	Data$ "ZCPeekDef",			"&Peek Definition"			; [ZC-NavMenu] added 24/11/2026 - Edit menu / right-click
@@ -901,6 +903,10 @@ DataSection
 	Data$ "ZCStructPeek",	"   ... and list the fields of a structured variable"								; [ZC-Switches] added - Editor page
 	Data$ "ZCFuzzy",		"AutoComplete: offer close matches when nothing starts with the word (OpnWindw -> OpenWindow)"	; [ZC-Switches] added
 	Data$ "ZCRules",		"Linter: check my code when saving (red / amber / blue arrow and a note under each line)"	; [ZC-Switches] added [ZC-Lint] text: named Linter, the three levels (was "Check my code rules ... an orange arrow ...")
+	Data$ "ZCBulbSize",		"   ... light bulb size in the margin:"	; [ZC-BulbSize] added 28/11/2026 - Editor page, with the combo box below
+	Data$ "ZCBulbSmall",	"Small"			; [ZC-BulbSize]
+	Data$ "ZCBulbMedium",	"Medium"		; [ZC-BulbSize]
+	Data$ "ZCBulbLarge",	"Large"			; [ZC-BulbSize]
 	Data$ "ZCSwatches",	"Show colour values in their own colour (Ctrl+click picks a new colour)"						; [ZC-Switches] added
 	Data$ "ZCMultiCursor",	"Multi-cursor editing (Ctrl+click adds a cursor, typing goes into all)"							; [ZC-Switches] added
 	Data$ "ZCSticky",		"Show the procedure the view is in, in the status bar"											; [ZC-Switches] added

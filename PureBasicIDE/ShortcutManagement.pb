@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit edb9c0e of 2026-10-08. Last modified 2026-11-24 ([ZC-LintKey] Run Linter Ctrl+Alt+L, Garbage Cleaner Ctrl+Alt+G); 2026-11-16 ([ZC-Palette]); 2026-11-04.
+;  Based on fantaisie-software/purebasic, branch devel, commit edb9c0e of 2026-10-08. Last modified 2026-11-28 ([ZC-QuickFix] #SHORTCUT_ZCQuickFix (Ctrl+.)); 2026-11-24 ([ZC-LintKey] Run Linter Ctrl+Alt+L, Garbage Cleaner Ctrl+Alt+G); 2026-11-16 ([ZC-Palette]); 2026-11-04.
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -539,6 +539,11 @@ CompilerIf #CompileLinux | #CompileWindows
 	#SHORTCUT_ZCSnipInsert		= #PB_Shortcut_Control | #PB_Shortcut_J							; [ZC-SnipKey] added 25/11/2026 - Insert Snippet
 	#SHORTCUT_ZCSnipMenu		= #PB_Shortcut_Control | #PB_Shortcut_Alt | #PB_Shortcut_J		; [ZC-SnipGroups] added 25/11/2026 - Snippets Menu
 	#SHORTCUT_ZCReplFiles		= #PB_Shortcut_Control | #PB_Shortcut_Shift | #PB_Shortcut_H	; [ZC-ReplFiles] added 25/11/2026 - Replace in Files
+	CompilerIf #CompileWindows	; [ZC-QuickFix] added 28/11/2026 - Quick Fix (Ctrl+.), the light bulb
+		#SHORTCUT_ZCQuickFix	= #PB_Shortcut_Control | #VK_OEM_PERIOD
+	CompilerElse
+		#SHORTCUT_ZCQuickFix	= #PB_Shortcut_Control | '.'
+	CompilerEndIf
   #SHORTCUT_ToggleFolds        = #PB_Shortcut_Control | #PB_Shortcut_F4
   #SHORTCUT_ToggleThisFold     = #PB_Shortcut_F4
   #SHORTCUT_Stop               = #PB_Shortcut_F6
@@ -632,6 +637,7 @@ CompilerElse
 	#SHORTCUT_ZCSnipInsert		= #PB_Shortcut_Command | #PB_Shortcut_J						; [ZC-SnipKey] added
 	#SHORTCUT_ZCSnipMenu		= #PB_Shortcut_Command | #PB_Shortcut_Alt | #PB_Shortcut_J	; [ZC-SnipGroups] added
 	#SHORTCUT_ZCReplFiles		= #PB_Shortcut_Command | #PB_Shortcut_Shift | #PB_Shortcut_H	; [ZC-ReplFiles] added
+	#SHORTCUT_ZCQuickFix		= #PB_Shortcut_Command | '.'								; [ZC-QuickFix] added 28/11/2026
   #SHORTCUT_ToggleFolds        = #PB_Shortcut_Command | #PB_Shortcut_Shift | #PB_Shortcut_T
   #SHORTCUT_ToggleThisFold     = #PB_Shortcut_Command | #PB_Shortcut_T
   #SHORTCUT_Stop               = #PB_Shortcut_F6
@@ -817,6 +823,7 @@ DataSection
 	Data$ "Edit", "ZCSnipInsert":	Data.l #SHORTCUT_ZCSnipInsert	; [ZC-SnipKey] added 25/11/2026 - same place as #MENU_ZCSnipInsert in Common.pb
 	Data$ "Edit", "ZCSnipMenu":		Data.l #SHORTCUT_ZCSnipMenu		; [ZC-SnipGroups] added 25/11/2026 - same place as #MENU_ZCSnipMenu in Common.pb
 	Data$ "Edit", "ZCReplFiles":	Data.l #SHORTCUT_ZCReplFiles	; [ZC-ReplFiles] added 25/11/2026 - same place as #MENU_ZCReplFiles in Common.pb
+	Data$ "Edit", "ZCQuickFix":	Data.l #SHORTCUT_ZCQuickFix		; [ZC-QuickFix] added 28/11/2026 - same place as #MENU_ZCQuickFix in Common.pb
   
   ; This is a list of shortcuts used by the OS or Windowmanager. Trying to use these
   ; will output an error

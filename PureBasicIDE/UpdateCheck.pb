@@ -3,6 +3,11 @@
 ;  Dual licensed under the GPL and Fantaisie Software licenses.
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
+;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18. Last modified 2026-11-29 ([ZC-EPBUpdate] the update check also looks for a newer E-PBIde on GitHub; [ZC-EPBUpdate2] only a real version number counts).
+;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
+;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
+; --------------------------------------------------------------------------------------------
 
 ; The URL that contains the update check file
 ;
@@ -36,6 +41,12 @@
 ;
 
 #UPDATE_CHECK_URL = #ProductWebSite$ + "/versions.xml"
+
+; [ZC-EPBUpdate] added 29/11/2026 - E-PBIde's own newest version: one line, "1.2.1 Beta", in version.txt in its GitHub repository
+#ZC_EPBIde_VersionURL$	= "https://raw.githubusercontent.com/sZebuddi/E-PBIde/main/version.txt"
+#ZC_EPBIde_Page$		= "https://github.com/sZebuddi/E-PBIde"
+Global gsZCEPBLatest.s		; [ZC-EPBUpdate] what version.txt said ("" = not read)
+Global gsZCEPBSeen.s		; [ZC-EPBUpdate] the newer version already shown this session (asked once)
 
 
 ; info about an available version
@@ -84,6 +95,42 @@ Procedure VisitDownloadSite()
   
   OpenWebBrowser(Url$)
   
+EndProcedure
+
+; [ZC-EPBUpdate] added 29/11/2026 - "1.2.1 Beta" as a number to compare: 1002001 (major, minor, patch); 0 = not a version
+Procedure.i iZC_EPBVersionKey(sVer.s)
+	Protected sNum.s = StringField(Trim(sVer), 1, " "), iPos.i
+
+	; [ZC-EPBUpdate2] changed 29/11/2026 - only digits and dots, with at least one dot ("1.2.1"): GitHub's
+	; "404: Not Found" page started with a digit and was taken as version 404
+	If sNum = "" Or FindString(sNum, ".") = 0 Or CountString(sNum, ".") > 2 Or Left(sNum, 1) = "." Or Right(sNum, 1) = "."
+		ProcedureReturn 0
+	EndIf
+
+	For iPos = 1 To Len(sNum)
+
+		If FindString("0123456789.", Mid(sNum, iPos, 1)) = 0
+			ProcedureReturn 0
+		EndIf
+
+	Next
+
+	ProcedureReturn Val(StringField(sNum, 1, ".")) * 1000000 + Val(StringField(sNum, 2, ".")) * 1000 + Val(StringField(sNum, 3, "."))
+EndProcedure
+
+; [ZC-EPBUpdate] added 29/11/2026 - a newer E-PBIde on GitHub: ask once whether to open its page
+Procedure ZC_EPBUpdateCheck()
+	Protected iLatest.i = iZC_EPBVersionKey(gsZCEPBLatest)
+
+	If iLatest > iZC_EPBVersionKey(#ZC_EPBIdeVersion$) And (gsZCEPBLatest <> gsZCEPBSeen Or UpdateCheck_ShowNoUpdates)
+		gsZCEPBSeen = gsZCEPBLatest
+
+		If MessageRequester("E-PBIde", "E-PBIde " + gsZCEPBLatest + " is out - you have " + #ZC_EPBIdeVersion$ + "." + #LF$ + #LF$ + "Open its download page?", #PB_MessageRequester_YesNo | #PB_MessageRequester_Info) = #PB_MessageRequester_Yes
+			OpenWebBrowser(#ZC_EPBIde_Page$)
+		EndIf
+
+	EndIf
+
 EndProcedure
 
 Procedure UpdateWindowEvents(EventID)
@@ -196,6 +243,8 @@ Procedure UpdateCheckTimer()
   
   ; kill the timer
   RemoveWindowTimer(#WINDOW_Main, #TIMER_UpdateCheck)
+
+	ZC_EPBUpdateCheck()		; [ZC-EPBUpdate] E-PBIde's own version first (read by the same download thread)
   
   If Not UpdateCheck_DownloadResult
     ; download failed
@@ -352,6 +401,17 @@ Procedure UpdateCheck_Download(Dummy)
   ;UpdateCheck_DownloadResult = CopyFile("b:\versions.xml", UpdateCheckFile$ + "_new")
   
   UpdateCheck_DownloadResult = ReceiveHTTPFile(#UPDATE_CHECK_URL, UpdateCheckFile$ + "_new")
+
+	; [ZC-EPBUpdate] added 29/11/2026 - and E-PBIde's newest version (its first line only)
+	Protected *ZCBuf = ReceiveHTTPMemory(#ZC_EPBIde_VersionURL$)
+
+	If *ZCBuf
+		gsZCEPBLatest = Trim(StringField(ReplaceString(PeekS(*ZCBuf, MemorySize(*ZCBuf), #PB_UTF8 | #PB_ByteLength), #CR$, ""), 1, #LF$))
+		FreeMemory(*ZCBuf)
+	Else
+		gsZCEPBLatest = ""
+	EndIf
+
   UpdateCheck_DownloadComplete = #True
   
 EndProcedure

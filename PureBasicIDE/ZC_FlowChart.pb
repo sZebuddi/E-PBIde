@@ -5,7 +5,16 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ; [ZC-FlowChart] New file - not part of the official PureBasic source. Added by Zeb & Claude.
-; Last updated:	26/11/2026 21:22 UK   ([ZC-FlowWeb] version 13 the Presentation view: the chart as a glowing, animated SVG in a WebView
+; Last updated:	29/11/2026 14:45 UK   ([ZC-FlowQuarterArrows] version 19 half as many direction arrows again: #ChevronGap 360, the trace every 160);
+;				29/11/2026 (earlier)   ([ZC-FlowHalfArrows] version 18 half as many direction arrows: along the lines (#ChevronGap 180) and
+;				along the trace and its trail (every 80 units), in the Web view too);  29/11/2026 14:00 UK   ([ZC-FlowZoomPct] version 17 the zoom % at the bottom right, as in the Web view);  29/11/2026 13:05 UK   ([ZC-FlowStillAll] version 16 the whole chart in view: the view stays still while tracing (canvas and Web
+;				view, Follow too); the web pages' chart box fixed (its left part was cut off));  29/11/2026 12:30 UK   ([ZC-FlowTrace] version 15 stage 2 of the WebView Flow Chart: the debugger's trace in the Web view - the shape
+;				it is on lit up and drawn bigger, the way it came (green / red / cyan, the older steps fading), a statement box's "2/4"
+;				step circle, the view sliding only when the shape is near an edge; the Web button is remembered (ZC_FlowChart.prefs));
+;				28/11/2026 22:38 UK   ([ZC-FlowWebView] version 14 stage 1 of the WebView Flow Chart: the Web button draws the chart in this window
+;				with the Presentation page in a calm "work" mode (SVG: smooth zoom / pan, sharp at any size, click = show in editor,
+;				double-click = go into, Fit / 100% / Top / Legend / F5 / F11 / Backspace / Esc work there too); the canvas stays
+;				for the map, the debugger's trace and when the button is up);  26/11/2026 21:22 UK   ([ZC-FlowWeb] version 13 the Presentation view: the chart as a glowing, animated SVG in a WebView
 ;				window - zoom, pan, Tour, Clean mode, Save SVG / PNG 4K - the Present button / F11; page ZC_FlowPresent.html);
 ;				25/11/2026 09:14 UK   ([ZC-DlgLang] version 12 the window's texts in the IDE's language);  2026-11-20 15:40 UK   (version 11) [ZC-FlowStepLine2] the lit-up statement in amber, outlined, with a bigger
 ;				arrow (the blue band was hard to see on the blue box).  2026-11-20 15:20 UK   (version 10) [ZC-FlowStepLine] while the debugger steps through a statement box,
@@ -105,7 +114,7 @@
 
 DeclareModule ZCFlow
 	#Untitled$ = "<untitled>"										; name used for a source never saved
-	#Version$	= "13"												; [ZC-FlowWeb] 13 the Presentation view (WebView);												; [ZC-DlgLang] 12 the window texts in the IDE language; [ZC-VerTitle] Flow Chart's version (+ 1 each change): 1 the first, 2 [ZC-FlowAutoOpen2] 03/11,
+	#Version$	= "19"												; [ZC-FlowQuarterArrows] 19 half as many arrows again; [ZC-FlowHalfArrows] 18 half as many direction arrows; [ZC-FlowZoomPct] 17 the zoom %; [ZC-FlowStillAll] 16 still while the whole chart is in view; [ZC-FlowTrace] 15 the debugger's trace in the Web view, the Web button remembered; [ZC-FlowWebView] 14 the chart drawn by a WebView in the window (Web button); [ZC-FlowWeb] 13 the Presentation view (WebView);												; [ZC-DlgLang] 12 the window texts in the IDE language; [ZC-VerTitle] Flow Chart's version (+ 1 each change): 1 the first, 2 [ZC-FlowAutoOpen2] 03/11,
 																	; 3 [ZC-Audit] / [ZC-Tools] 10/11, 4 [ZC-FlowWord] 13/11, 5 the version in the title,
 																	; 6 [ZC-FlowSpeed] 14/11 the editor's text split in one pass,
 																	; 7 [ZC-FlowAlignEq] 15/11 the = of a box's lines lined up,
@@ -134,6 +143,7 @@ DeclareModule ZCFlow
 	Declare		FollowFile(sFile.s, iLine.i)								; [ZC-FlowFollow] the editor shows this file: show its chart
 	Declare.b	bShowProc(sName.s)									; [ZC-FlowWord] show the chart of the procedure with this name
 	Declare		FreeAll()											; [ZC-FlowFree] a program that is ending: frees everything (the standalone tool)
+	Declare		SetPrefsFile(sFile.s)								; [ZC-FlowTrace] where the Web button is remembered ("" = not kept: the standalone tool)
 EndDeclareModule
 
 Module ZCFlow
@@ -145,6 +155,7 @@ Module ZCFlow
 	#MenuLegend		= 997	; [ZC-FlowLegend] F1 = show / hide the legend
 	#MenuPulse		= 996	; [ZC-FlowPulse] F2 = pulse on the flow line on / off  [ZC-FlowGlide] and the glide + arrival ring
 	#MenuPresent	= 994	; [ZC-FlowWeb] F11 = the Presentation view
+	#MenuBack		= 993	; [ZC-FlowWebView] Backspace in the WebView view = Back
 	#MenuFollow		= 995	; [ZC-FlowFollowMode] the F key = Follow (the view slides with the flow) / Still (the chart keeps still)
 	#FollowTau		= 700.0	; [ZC-FlowFollowMode] Follow: how softly the view catches up with the traced shape (ms)
 	#EntryMs		= 3000	; [ZC-FlowFollowMode] how long the "came in from there" arrow shows after a change of chart
@@ -196,7 +207,7 @@ Module ZCFlow
 	#MaxBoxLines	= 10
 	#MaxChars		= 64
 	#LineW			= 1.3
-	#ChevronGap		= 90		; [ZC-FlowChevrons] distance between the small direction arrows along a line
+	#ChevronGap		= 360		; [ZC-FlowChevrons] distance between the small direction arrows along a line  [ZC-FlowHalfArrows] 180: half as many (was 90)  [ZC-FlowQuarterArrows] 360: half again
 	#ChevronMin		= 70		; [ZC-FlowChevrons] a shorter line gets none (its end arrow is enough)
 	#ChevronEnd		= 34		; [ZC-FlowChevrons] kept clear of each end (and of the end arrow head)
 
@@ -378,6 +389,14 @@ Module ZCFlow
 	Global bFollowGlide.b				; [ZC-FlowFollowMode] the view is catching up with the traced shape
 	Global qFollowTick.q				; [ZC-FlowFollowMode] the last catch-up step
 	Global iBtnFollow.i					; [ZC-FlowFollowMode] the Follow toggle button
+	Global giWorkWeb.i					; [ZC-FlowWebView] added 28/11/2026 (up here: BuildChart, SetMapMode and OnTimer use them) - the WebView drawing the chart in the Flow Chart window (0 = not made yet)
+	Global gbWorkWeb.b					; [ZC-FlowWebView] #True = the Web button is down (kept while the IDE runs)
+	Global gbWorkShown.b				; [ZC-FlowWebView] #True = the WebView is showing now (not on the map, not without a chart)
+	Global gsWorkLast.s					; [ZC-FlowWebView] the drawing it shows (the same one is not loaded again)
+	Global giBtnWeb.i					; [ZC-FlowWebView] the Web button
+	Global gsWorkTrace.s				; [ZC-FlowTrace] added 29/11/2026 - the trace last sent to the Web view (the same one is not sent again)
+	Global gbWorkReady.b				; [ZC-FlowTrace] the Web view's page has loaded (zcPres("ready")) - a script sent before is lost
+	Global gsFlowPrefs.s				; [ZC-FlowTrace] the file the Web button is kept in ("" = not kept)
 	Global bEntry.b						; [ZC-FlowFollowMode] the "came in from there" arrow is shown
 	Global qEntry.q						; [ZC-FlowFollowMode] when the chart changed
 	Global fEntryX.f, fEntryY.f			; [ZC-FlowFollowMode] where on the screen the shape left behind was
@@ -1877,7 +1896,7 @@ Module ZCFlow
 			fSeg = Sqr((fX - fLX) * (fX - fLX) + (fY - fLY) * (fY - fLY))
 			fRun + fSeg
 
-			If fRun >= 40 * fK And iStep < iSteps - 4		; every 40 units, not right at the end (the big head is there)  [ZC-FlowCurBig] * fK  [ZC-FlowArrow2] 40 (was 20)
+			If fRun >= 160 * fK And iStep < iSteps - 4		; every 160 units ([ZC-FlowQuarterArrows] was 80), not right at the end (the big head is there)  [ZC-FlowCurBig] * fK  [ZC-FlowArrow2] 40 (was 20)  [ZC-FlowHalfArrows] 80: half as many (was 40)
 				TronHead(fLX, fLY, fX, fY, 14 * fK)			; [ZC-FlowArrow2] 14 (was 7)
 				fRun = 0
 			EndIf
@@ -2027,7 +2046,7 @@ Module ZCFlow
 					fY		= fU * fU * fU * stG\fY1 + 3 * fU * fU * fT * stG\fC1Y + 3 * fU * fT * fT * stG\fC2Y + fT * fT * fT * stG\fY2
 					fRun	+ Sqr((fX - fLX) * (fX - fLX) + (fY - fLY) * (fY - fLY))
 
-					If fRun >= 40 * fBoost()								; [ZC-FlowArrow2] 40 (was 20)
+					If fRun >= 160 * fBoost()								; [ZC-FlowArrow2] 40 (was 20)  [ZC-FlowHalfArrows] 80: half as many (was 40)  [ZC-FlowQuarterArrows] 160: half again
 						TronHead(fLX, fLY, fX, fY, 12 * fBoost(), iColor)	; [ZC-FlowArrow2] 12 (was 6)
 						fRun = 0
 					EndIf
@@ -2717,6 +2736,9 @@ Module ZCFlow
 	Declare ShowNodeInfo(iNode.i)	; [ZC-FlowVar] further down
 	Declare RequestRedraw()			; [ZC-FlowVar] further down (used by FocusPendingLine)
 	Declare PresentRefresh(bForce.b)	; [ZC-FlowWeb] further down (used by BuildChart)
+	Declare WorkShow(bOn.b)			; [ZC-FlowWebView] further down: the WebView view shown / hidden (BuildChart, SetMapMode)
+	Declare WorkLayout()				; [ZC-FlowWebView] further down: its size follows the chart pane (OnTimer)
+	Declare WorkTraceSync()				; [ZC-FlowTrace] further down: the debugger's trace into the Web view (Redraw)
 
 	; [ZC-FlowVar] picks out the shape of the line asked for and brings it into view (the shapes
 	; only have their places once the chart has been drawn, so Redraw() calls this)
@@ -2725,6 +2747,7 @@ Module ZCFlow
 		Protected fM.f, fSL.f, fSR.f, fST.f, fSB.f, bInView.b	; [ZC-FlowStill]
 		Protected fMX.f, fMY.f, fS.f, bOutX.b, bOutY.b			; [ZC-FlowScroll]
 		Protected fRefX.f, fRefY.f, bWasGlide.b					; [ZC-FlowSlow2]
+		Protected bWhole.b										; [ZC-FlowStillAll] the whole chart is in view
 
 		For iN = 0 To iNodeCount - 1
 
@@ -2753,11 +2776,18 @@ Module ZCFlow
 
 			iSel	= iBest
 
+			; [ZC-FlowStillAll] added 29/11/2026 - the whole chart in view (same chart): the view stays still, in Follow mode
+			; too - only the trace moves (it slid with the shapes near an edge, and Follow always centred them)
+			bWhole = Bool(iCurProc = iGlideProc And fPanX - fChartL * fZoom >= -1 And fPanX + fChartR * fZoom <= iCanvasW + 1 And fPanY >= -1 And fPanY + fChartH * fZoom <= iCanvasH + 1)
+
 			; [ZC-FlowGlide] changed - in the same chart the view slides there (and a ring swells out round the
 			; shape); in a new chart, or with the animations off (F2), it jumps there as before
 			; [ZC-FlowFollowMode] added - Follow: the view keeps the traced shape in the middle, catching up softly
 			; (it carries on smoothly across trace steps); Still: the [ZC-FlowStill] rules below
-			If bFollow
+			If bWhole											; [ZC-FlowStillAll]
+				bFollowGlide	= #False
+				bGlide			= #False
+			ElseIf bFollow
 				fGlideToX	= iCanvasW / 2 - aNodes(iBest)\fX * fZoom		; the traced shape across the middle, a third of the way down
 				fGlideToY	= iCanvasH / 3 - aNodes(iBest)\fY * fZoom
 
@@ -3112,6 +3142,27 @@ Module ZCFlow
 
 	EndProcedure
 
+	; [ZC-FlowZoomPct] added 29/11/2026 - the zoom in a small box at the bottom right, as the Web view shows it (100% = one
+	; chart unit to one screen pixel at the Windows scaling: fZoom / fDpi), so the two views can be compared
+	Procedure DrawZoomPct()
+		Protected sPct.s = Str(Round(fZoom / fDpi * 100, #PB_Round_Nearest)) + "%"
+		Protected fTW.f, fTH.f, fPX.f = DesktopScaledX(12), fPY.f = DesktopScaledY(6), fX.f, fY.f
+
+		VectorFont(FontID(iFontChart), DesktopScaledY(13))
+		fTW	= VectorTextWidth(sPct)
+		fTH	= VectorTextHeight(sPct)
+		fX	= iCanvasW - fTW - 2 * fPX - DesktopScaledX(16)
+		fY	= iCanvasH - fTH - 2 * fPY - DesktopScaledY(14)
+		ShapeRound(fX, fY, fTW + 2 * fPX, fTH + 2 * fPY, DesktopScaledX(8))
+		VectorSourceColor(RGBA(22, 28, 44, 225))
+		FillPath(#PB_Path_Preserve)
+		VectorSourceColor(RGBA(90, 110, 150, 160))
+		StrokePath(1)
+		MovePathCursor(fX + fPX, fY + fPY)
+		VectorSourceColor(RGBA(215, 225, 245, 255))
+		DrawVectorText(sPct)
+	EndProcedure
+
 	Procedure Redraw()
 		bPulseShown = #False				; [ZC-FlowPulse] TronPulse() sets it again when a flow line is drawn
 
@@ -3150,10 +3201,20 @@ Module ZCFlow
 				DrawLegend()
 			EndIf
 
+			If bMapMode Or iRoot >= 0							; [ZC-FlowZoomPct] the zoom, bottom right, as in the Web view
+				ResetCoordinates()
+				DrawZoomPct()
+			EndIf
+
 			StopVectorDrawing()
 		EndIf
 
 		If iPendingLine > 0 And bMapMode = #False And iRoot >= 0 : FocusPendingLine() : EndIf	; [ZC-FlowVar]
+
+		If gbWorkShown		; [ZC-FlowTrace] the Web view shows the trace too
+			WorkTraceSync()
+		EndIf
+
 		UpdateScrollBars()
 	EndProcedure
 
@@ -3486,6 +3547,7 @@ Module ZCFlow
 		ViewTop()
 		; [ZC-FlowScroll] the [ZC-FlowCurBig] zoom-out to fit a big chart was taken out again (too far out)
 		PresentRefresh(#False)		; [ZC-FlowWeb] the Presentation window (when open) shows the new chart too
+		WorkShow(gbWorkWeb)			; [ZC-FlowWebView] and the WebView view in this window (when the Web button is down)
 	EndProcedure
 
 	Procedure ShowNodeInfo(iNode.i)
@@ -4410,6 +4472,7 @@ Module ZCFlow
 			SetGadgetText(iBtnMap, "Flow")
 			ShowFileTitle(sFilePath)		; [ZC-FlowTitle] the map: the main / project file
 			MapSelect(iMapSel)
+			WorkShow(gbWorkWeb)				; [ZC-FlowWebView] the map is drawn on the canvas (a later stage brings it to the WebView)
 		Else
 			fMapZoom = fZoom : fMapPanX = fPanX : fMapPanY = fPanY
 			bMapMode = #False
@@ -4425,6 +4488,7 @@ Module ZCFlow
 
 			SetGadgetText(iTxtStatus, "")
 			RequestRedraw()
+			WorkShow(gbWorkWeb)				; [ZC-FlowWebView] back to the chart: the WebView view again when the Web button is down
 		EndIf
 
 	EndProcedure
@@ -4681,9 +4745,11 @@ Module ZCFlow
 			; they come back when it stops
 			If Bool(iTronCur >= 0 And ElapsedMilliseconds() - qTraceLast < 3000) <> bBarsHidden
 				bBarsHidden = Bool(bBarsHidden = #False)
-				HideGadget(iScrollV, bBarsHidden)
-				HideGadget(iScrollH, bBarsHidden)
+				HideGadget(iScrollV, Bool(bBarsHidden Or gbWorkShown))	; [ZC-FlowWebView] still hidden while the WebView shows the chart
+				HideGadget(iScrollH, Bool(bBarsHidden Or gbWorkShown))
 			EndIf
+
+			WorkLayout()		; [ZC-FlowWebView] the WebView view follows the chart pane's size
 
 			iW = GadgetWidth(iCanvasHost)
 			iH = GadgetHeight(iCanvasHost)
@@ -4797,6 +4863,7 @@ Module ZCFlow
 		#PresShow
 		#PresJump
 		#PresClose
+		#PresReady				; [ZC-FlowTrace] the Web view's page has loaded
 	EndEnumeration
 
 	Global giPresWin.i		= -1		; [ZC-FlowWeb] the Presentation window, -1 = closed
@@ -5177,7 +5244,7 @@ Module ZCFlow
 	EndProcedure
 
 	; the whole page for the chart now in aNodes() ("" = no chart, or the same as last time when bForce is #False)
-	Procedure.s sPresHtml(bForce.b)
+	Procedure.s sPresHtml(bForce.b, sMode.s = "")	; [ZC-FlowWebView] + sMode: "work" = the WebView view in the Flow Chart window, "" = the Presentation window
 		Protected sEdges.s, sNodes.s, sHtml.s, sName.s, sFont.s
 		Protected fFont.f = #FontPx * iFontSize / 10.0
 
@@ -5191,16 +5258,27 @@ Module ZCFlow
 		ClearList(gll_PresEdge())			; done with the parts
 		ClearList(gll_PresNode())
 
-		If bForce = #False And sEdges + sNodes = gsPresLast	; nothing has changed
-			ProcedureReturn ""
+		If sMode = "work"									; [ZC-FlowWebView] each view keeps its own "last shown"
+
+			If bForce = #False And sEdges + sNodes = gsWorkLast
+				ProcedureReturn ""
+			EndIf
+
+			gsWorkLast = sEdges + sNodes
+		Else
+
+			If bForce = #False And sEdges + sNodes = gsPresLast	; nothing has changed
+				ProcedureReturn ""
+			EndIf
+
+			gsPresLast = sEdges + sNodes
 		EndIf
 
-		gsPresLast	= sEdges + sNodes
 		sName		= sPresProcName()
 		If sName = "" : sName = "Flow Chart" : EndIf
 		sFont		= ReplaceString(sFontName, "'", "")
 		sHtml		= PeekS(?PresHtmlStart, ?PresHtmlEnd - ?PresHtmlStart, #PB_UTF8 | #PB_ByteLength)
-		sHtml		= ReplaceString(sHtml, "{{VB}}",	sPresNum(fChartL - #Margin) + " " + sPresNum(-#Margin) + " " + sPresNum(fChartR - fChartL + 2 * #Margin) + " " + sPresNum(fChartH + 2 * #Margin))
+		sHtml		= ReplaceString(sHtml, "{{VB}}",	sPresNum(-fChartL - #Margin) + " " + sPresNum(-#Margin) + " " + sPresNum(fChartL + fChartR + 2 * #Margin) + " " + sPresNum(fChartH + 2 * #Margin))	; [ZC-FlowStillAll] fixed: the chart runs from -fChartL to fChartR (fChartL is how far it reaches left) - was fChartL - #Margin and fChartR - fChartL, so its left part was cut off
 		sHtml		= ReplaceString(sHtml, "{{FONT}}",	sPresEsc(sFont))
 		sHtml		= ReplaceString(sHtml, "{{FS}}",	StrF(fFont, 2))
 		sHtml		= ReplaceString(sHtml, "{{BIG}}",	StrF(fFont * #StartScale, 2))
@@ -5209,6 +5287,7 @@ Module ZCFlow
 		sHtml		= ReplaceString(sHtml, "{{VER}}",	#Version$)
 		sHtml		= ReplaceString(sHtml, "{{EDGES}}",	sEdges)
 		sHtml		= ReplaceString(sHtml, "{{NODES}}",	sNodes)
+		sHtml		= ReplaceString(sHtml, "{{MODE}}",	sMode)		; [ZC-FlowWebView] the page's body class
 		ProcedureReturn sHtml
 	EndProcedure
 
@@ -5244,8 +5323,10 @@ Module ZCFlow
 	EndProcedure
 
 	; the page's zcPres(action, ...) - nothing modal in here: it is posted to the event loop
-	Procedure.i iPresCallback(sJsonParameters.s)
-		Protected iJson.i, iArgs.i, iCount.i, sAction.s
+	; [ZC-FlowWebView] changed 28/11/2026 - for either page: iTarget = the window it posts to (the Presentation window or the
+	; Flow Chart window); "key" (the work view only) = one of the Flow Chart window's keys, posted as its menu event
+	Procedure.i iPresCallbackFor(sJsonParameters.s, iTarget.i)
+		Protected iJson.i, iArgs.i, iCount.i, sAction.s, sKey.s, iMenu.i
 
 		iJson = ParseJSON(#PB_Any, sJsonParameters)
 		If iJson = 0 : ProcedureReturn 0 : EndIf
@@ -5264,21 +5345,42 @@ Module ZCFlow
 						If iCount >= 3 And JSONType(GetJSONElement(iArgs, 1)) = #PB_JSON_String And JSONType(GetJSONElement(iArgs, 2)) = #PB_JSON_String
 							gsPresKind = GetJSONString(GetJSONElement(iArgs, 1))
 							gsPresData = GetJSONString(GetJSONElement(iArgs, 2))
-							PostEvent(#ZC_Event_FlowPres, giPresWin, 0, #PresSave, 0)
+							PostEvent(#ZC_Event_FlowPres, iTarget, 0, #PresSave, 0)
 						EndIf
 
 					Case "show", "jump"
 
 						If iCount >= 2 And JSONType(GetJSONElement(iArgs, 1)) = #PB_JSON_Number
 							If sAction = "show"
-								PostEvent(#ZC_Event_FlowPres, giPresWin, 0, #PresShow, GetJSONInteger(GetJSONElement(iArgs, 1)))
+								PostEvent(#ZC_Event_FlowPres, iTarget, 0, #PresShow, GetJSONInteger(GetJSONElement(iArgs, 1)))
 							Else
-								PostEvent(#ZC_Event_FlowPres, giPresWin, 0, #PresJump, GetJSONInteger(GetJSONElement(iArgs, 1)))
+								PostEvent(#ZC_Event_FlowPres, iTarget, 0, #PresJump, GetJSONInteger(GetJSONElement(iArgs, 1)))
 							EndIf
 						EndIf
 
 					Case "close"
-						PostEvent(#ZC_Event_FlowPres, giPresWin, 0, #PresClose, 0)
+						PostEvent(#ZC_Event_FlowPres, iTarget, 0, #PresClose, 0)
+
+					Case "ready"	; [ZC-FlowTrace] the Web view's page has loaded: the trace can be sent
+						PostEvent(#ZC_Event_FlowPres, iTarget, 0, #PresReady, 0)
+
+					Case "key"		; [ZC-FlowWebView] F5 / F11 / Esc / Backspace pressed in the work view
+
+						If iCount >= 2 And JSONType(GetJSONElement(iArgs, 1)) = #PB_JSON_String
+							sKey = GetJSONString(GetJSONElement(iArgs, 1))
+
+							Select sKey
+								Case "f5"	: iMenu = #MenuRefresh
+								Case "f11"	: iMenu = #MenuPresent
+								Case "esc"	: iMenu = #MenuEscape
+								Case "back"	: iMenu = #MenuBack
+							EndSelect
+
+							If iMenu And iTarget >= 0 And IsWindow(iTarget)
+								PostEvent(#PB_Event_Menu, iTarget, iMenu)
+							EndIf
+
+						EndIf
 
 				EndSelect
 
@@ -5288,6 +5390,14 @@ Module ZCFlow
 
 		FreeJSON(iJson)
 		ProcedureReturn 0
+	EndProcedure
+
+	Procedure.i iPresCallback(sJsonParameters.s)		; [ZC-FlowWebView] the Presentation window's page
+		ProcedureReturn iPresCallbackFor(sJsonParameters, giPresWin)
+	EndProcedure
+
+	Procedure.i iWorkCallback(sJsonParameters.s)		; [ZC-FlowWebView] added 28/11/2026 - the work view's page in the Flow Chart window
+		ProcedureReturn iPresCallbackFor(sJsonParameters, iWin)
 	EndProcedure
 
 	; Save SVG / Save PNG: the page made the picture (SVG text or PNG as Base64), this writes it
@@ -5364,6 +5474,10 @@ Module ZCFlow
 			WebViewExecuteScript(giPresWeb, "zcSaved(" + sPresJs(sMsg) + ")")
 		EndIf
 
+		If gbWorkShown And giWorkWeb And IsGadget(giWorkWeb)	; [ZC-FlowWebView] the work view saves too
+			WebViewExecuteScript(giWorkWeb, "zcSaved(" + sPresJs(sMsg) + ")")
+		EndIf
+
 	EndProcedure
 
 	Procedure PresOnSize()
@@ -5388,6 +5502,10 @@ Module ZCFlow
 				If iNode >= 0 And iNode < iNodeCount And bIsOpen() : JumpFromNode(iNode) : EndIf
 			Case #PresClose
 				PresentClose()
+			Case #PresReady				; [ZC-FlowTrace] the page is there: the trace now
+				gbWorkReady = #True
+				gsWorkTrace = ""
+				WorkTraceSync()
 		EndSelect
 
 	EndProcedure
@@ -5441,8 +5559,180 @@ Module ZCFlow
 		SetActiveGadget(giPresWeb)
 	EndProcedure
 
+	; ----------------------------------------------------------------------
+	; [ZC-FlowWebView] added 28/11/2026 - stage 1 of the WebView Flow Chart: with the Web button down, the chart is drawn by a
+	; WebView in this window - the Presentation page (the same SVG, PresSeq() / sPresHtml()) in a calm "work" mode. The canvas
+	; stays underneath (hidden) and comes back for the map, when there is no chart, and when the button is up. Stage 2: the map
+	; and the debugger's trace; stage 3: the canvas drawing goes.
+	; ----------------------------------------------------------------------
+
+	; the WebView as big as the chart pane (the Dialog only lays out its own gadgets)
+	Procedure WorkLayout()
+		Static iLastW.i, iLastH.i
+		Protected iW.i, iH.i
+
+		If gbWorkShown = #False Or giWorkWeb = 0 Or IsGadget(giWorkWeb) = 0 : ProcedureReturn : EndIf
+		iW = GadgetWidth(iChartPane)
+		iH = GadgetHeight(iChartPane)
+
+		If iW <> iLastW Or iH <> iLastH
+			ResizeGadget(giWorkWeb, 0, 0, iW, iH)
+			iLastW = iW
+			iLastH = iH
+		EndIf
+
+	EndProcedure
+
+	; the chart now in aNodes() into the WebView (bForce: even if it is the same as last time)
+	Procedure WorkRefresh(bForce.b)
+		Protected sHtml.s
+
+		If gbWorkShown = #False Or giWorkWeb = 0 Or IsGadget(giWorkWeb) = 0 : ProcedureReturn : EndIf
+		sHtml = sPresHtml(bForce, "work")
+
+		If sHtml <> ""
+			gbWorkReady = #False		; [ZC-FlowTrace] the trace waits for the new page's "ready"
+			SetGadgetItemText(giWorkWeb, #PB_WebView_HtmlCode, sHtml)
+		EndIf
+
+	EndProcedure
+
+	; [ZC-FlowTrace] added 29/11/2026 - one trace step as an SVG path (the same curve the canvas draws, TronGeom())
+	Procedure.s sWorkTracePath(iFrom.i, iTo.i)
+		Protected stG.stGeom
+
+		TronGeom(iFrom, iTo, @stG)
+		ProcedureReturn "M" + sPresNum(stG\fX1) + " " + sPresNum(stG\fY1) + " C" + sPresNum(stG\fC1X) + " " + sPresNum(stG\fC1Y) + " " + sPresNum(stG\fC2X) + " " + sPresNum(stG\fC2Y) + " " + sPresNum(stG\fX2) + " " + sPresNum(stG\fY2)
+	EndProcedure
+
+	; [ZC-FlowTrace] added 29/11/2026 - the trace as the page's zcTrace() wants it: {"c": the shape it is on, "st": "2/4",
+	; "p": [[path, outcome, opacity], ...]} - the step just taken first (bright; not when it was a plain connector, which the
+	; chart already shows), then the older steps, each fainter (a step taken again in a loop only once). "null" = no trace
+	Procedure.s sWorkTraceJson()
+		Protected sOut.s, sSteps.s, iK.i, sSeen.s = "|", sKey.s, fAlpha.f
+
+		If iTronCur < 0 Or iTronCur >= iNodeCount
+			ProcedureReturn "null"
+		EndIf
+
+		If aNodes(iTronCur)\iType = #NT_Process And aNodes(iTronCur)\iSteps > 1
+			sSteps = Str(iStepNow(iTronCur)) + "/" + Str(aNodes(iTronCur)\iSteps)
+		EndIf
+
+		If iTronPrev >= 0 And iTronPrev < iNodeCount And iTronPrev <> iTronCur
+			sSeen + Str(iTronPrev) + ">" + Str(iTronCur) + "|"
+
+			If Not (aNodes(iTronPrev)\iNext = iTronCur And aNodes(iTronPrev)\iFalls And aNodes(iTronPrev)\fH = aNodes(iTronPrev)\fBH)	; (the test DrawTronPath() uses)
+				sOut + ",[" + #DQUOTE$ + sWorkTracePath(iTronPrev, iTronCur) + #DQUOTE$ + "," + Str(iTronOutcome) + ",1]"
+			EndIf
+
+		EndIf
+
+		For iK = 0 To iTrailCount - 1
+
+			With aTrail(iK)
+
+				If \iFrom < 0 Or \iTo < 0 Or \iFrom >= iNodeCount Or \iTo >= iNodeCount Or \iFrom = \iTo
+					Continue
+				EndIf
+
+				sKey = Str(\iFrom) + ">" + Str(\iTo)
+
+				If FindString(sSeen, "|" + sKey + "|")
+					Continue
+				EndIf
+
+				sSeen	+ sKey + "|"
+				fAlpha	= 0.75 - 0.6 * iK / #TrailMax
+				sOut	+ ",[" + #DQUOTE$ + sWorkTracePath(\iFrom, \iTo) + #DQUOTE$ + "," + Str(\iOutcome) + "," + StrF(fAlpha, 2) + "]"
+			EndWith
+
+		Next
+
+		ProcedureReturn "{" + #DQUOTE$ + "c" + #DQUOTE$ + ":" + Str(iTronCur) + "," + #DQUOTE$ + "st" + #DQUOTE$ + ":" + #DQUOTE$ + sSteps + #DQUOTE$ + "," + #DQUOTE$ + "p" + #DQUOTE$ + ":[" + Mid(sOut, 2) + "]}"
+	EndProcedure
+
+	; [ZC-FlowTrace] added 29/11/2026 - the trace into the Web view when it has changed (called after each drawing; the page
+	; must have loaded - #PresReady sends it then)
+	Procedure WorkTraceSync()
+		Protected sJson.s
+
+		If gbWorkShown = #False Or gbWorkReady = #False Or giWorkWeb = 0 Or IsGadget(giWorkWeb) = 0 : ProcedureReturn : EndIf
+		sJson = sWorkTraceJson()
+
+		If sJson <> gsWorkTrace
+			gsWorkTrace = sJson
+			WebViewExecuteScript(giWorkWeb, "zcTrace(" + sJson + ")")
+		EndIf
+
+	EndProcedure
+
+	; [ZC-FlowTrace] added 29/11/2026 - the Web button kept between runs of the IDE
+	Procedure SetPrefsFile(sFile.s)
+		gsFlowPrefs = sFile
+	EndProcedure
+
+	Procedure WorkPrefsSave()
+
+		If gsFlowPrefs <> "" And CreatePreferences(gsFlowPrefs)
+			WritePreferenceInteger("WebView", gbWorkWeb)
+			ClosePreferences()
+		EndIf
+
+	EndProcedure
+
+	; the WebView view on (bOn: the Web button is down) or off - it shows only with a chart and not on the map
+	Procedure WorkShow(bOn.b)
+		Protected bShow.b = Bool(bOn And bMapMode = #False And iRoot >= 0), bWas.b = gbWorkShown
+
+		If iWin < 0 Or IsWindow(iWin) = 0 : ProcedureReturn : EndIf
+
+		If bShow And giWorkWeb = 0						; made the first time it is needed
+			OpenGadgetList(iChartPane)
+			giWorkWeb = WebViewGadget(#PB_Any, 0, 0, GadgetWidth(iChartPane), GadgetHeight(iChartPane))
+			CloseGadgetList()
+
+			If giWorkWeb = 0
+				gbWorkWeb	= #False
+				bShow		= #False
+				SetGadgetState(giBtnWeb, #False)
+				SetGadgetText(iTxtStatus, "The Web view needs a WebView (WebView2 on Windows, WebKitGTK on Linux) - the canvas is used")
+			Else
+				BindWebViewCallback(giWorkWeb, "zcPres", @iWorkCallback())
+			EndIf
+
+		EndIf
+
+		gbWorkShown = bShow
+
+		If giWorkWeb And IsGadget(giWorkWeb)
+			HideGadget(giWorkWeb, Bool(bShow = #False))
+		EndIf
+
+		HideGadget(iCanvasHost,	bShow)
+		HideGadget(iScrollV,	Bool(bShow Or bBarsHidden))
+		HideGadget(iScrollH,	Bool(bShow Or bBarsHidden))
+
+		If bShow
+			WorkLayout()
+			WorkRefresh(Bool(bWas = #False))			; just shown: the chart now, even if it was loaded before
+			SetGadgetText(iTxtStatus, "Web view: drag = pan  |  wheel = zoom  |  click = show in editor  |  double-click = go into  |  F1 = key  |  F5 = refresh  |  F11 = present  |  Backspace = back  |  Esc = close")
+		ElseIf bWas
+			gsWorkLast	= ""							; shown again later: loaded again
+			gsWorkTrace	= ""							; [ZC-FlowTrace] and its trace sent again
+			gbWorkReady	= #False
+			SetGadgetText(iTxtStatus, "")
+			RequestRedraw()
+		EndIf
+
+	EndProcedure
+
 	Procedure Close()
 		PresentClose()				; [ZC-FlowWeb] the Presentation window goes with it
+		UnbindEvent(#ZC_Event_FlowPres, @PresOnEvent(), iWin)	; [ZC-FlowWebView] the work view's events
+		giWorkWeb	= 0				; [ZC-FlowWebView] freed with the window (FreeDialog below)
+		gbWorkShown	= #False
+		gsWorkLast	= ""
 
 		If iWin < 0 Or IsWindow(iWin) = 0 : iWin = -1 : ProcedureReturn : EndIf
 
@@ -5586,6 +5876,19 @@ Module ZCFlow
 		iBtnFollow	= DialogGadget(iDlg, "BtnFollow")	; [ZC-FlowFollowMode]
 		SetGadgetState(iBtnFollow, bFollow)
 		giBtnPresent	= DialogGadget(iDlg, "BtnPresent")	; [ZC-FlowWeb]
+		giBtnWeb		= DialogGadget(iDlg, "BtnWeb")		; [ZC-FlowWebView]
+
+		If gsFlowPrefs <> "" And OpenPreferences(gsFlowPrefs)	; [ZC-FlowTrace] the Web button as it was left
+			gbWorkWeb = Bool(ReadPreferenceInteger("WebView", gbWorkWeb))
+			ClosePreferences()
+		EndIf
+
+		SetGadgetState(giBtnWeb, gbWorkWeb)
+		gsWorkTrace		= ""		; [ZC-FlowTrace]
+		gbWorkReady		= #False
+		giWorkWeb		= 0
+		gbWorkShown		= #False
+		gsWorkLast		= ""
 		iTxtFile	= DialogGadget(iDlg, "TxtFile")
 		iSplit		= DialogGadget(iDlg, "Split")
 		iTreeProcs	= DialogGadget(iDlg, "TreeProcs")
@@ -5614,6 +5917,7 @@ Module ZCFlow
 		GadgetToolTip(iBtnMap, "The whole project as a map of files, procedures and calls")	; [ZC-FlowMap]
 		GadgetToolTip(iBtnRefresh, "Chart the code again after you have changed it (F5)")
 		GadgetToolTip(iBtnLegend, "Show / hide the key to the shapes and colours (F1)")	; [ZC-FlowLegend]
+		GadgetToolTip(giBtnWeb, "Down: the chart drawn by a WebView in this window - smooth zoom, sharp at any size, the debugger's trace shown in it (the map still uses the canvas) - remembered")	; [ZC-FlowWebView]  [ZC-FlowTrace] + the trace, remembered
 		GadgetToolTip(giBtnPresent, "The chart full screen in a WebView: glowing, animated, Tour, Save SVG / 4K PNG (F11)")	; [ZC-FlowWeb]
 		GadgetToolTip(iBtnFollow, "Down: the view slides with the flow.  Up: the chart keeps still and only the trace moves (F key)")	; [ZC-FlowFollowMode]
 
@@ -5641,6 +5945,7 @@ Module ZCFlow
 		BindEvent(#PB_Event_Timer, @OnTimer(), iWin)
 		BindGadgetEvent(iScrollV, @OnScroll())
 		BindGadgetEvent(iScrollH, @OnScroll())
+		BindEvent(#ZC_Event_FlowPres, @PresOnEvent(), iWin)	; [ZC-FlowWebView] the work view's clicks (show / go into / save)
 		FitListPane()
 		UpdateCanvasSize()
 		ProcedureReturn #True
@@ -5900,11 +6205,16 @@ Module ZCFlow
 					Close()
 				ElseIf iItem = #MenuRefresh
 					Refresh()
+				ElseIf iItem = #MenuLegend And gbWorkShown	; [ZC-FlowWebView] the work view: its own key
+					WebViewExecuteScript(giWorkWeb, "toggleKey()")
 				ElseIf iItem = #MenuLegend					; [ZC-FlowLegend]
 					bLegend = Bool(bLegend = #False)
 					Redraw()
 				ElseIf iItem = #MenuPresent					; [ZC-FlowWeb] F11
 					PresentOpen()
+				ElseIf iItem = #MenuBack					; [ZC-FlowWebView] Backspace in the work view = the Back button
+					SetMapMode(#False)
+					GoBack()
 				ElseIf iItem = #MenuFollow					; [ZC-FlowFollowMode] the F key = the Follow button
 					bFollow = Bool(bFollow = #False)
 					SetGadgetState(iBtnFollow, bFollow)
@@ -5940,11 +6250,23 @@ Module ZCFlow
 					SetActiveGadget(iCanvas)
 				ElseIf iGad = giBtnPresent					; [ZC-FlowWeb] the Presentation view
 					PresentOpen()
+				ElseIf iGad = giBtnWeb						; [ZC-FlowWebView] the WebView view on / off
+					gbWorkWeb = GetGadgetState(giBtnWeb)
+					WorkShow(gbWorkWeb)
+					WorkPrefsSave()							; [ZC-FlowTrace] remembered
+				ElseIf iGad = iBtnLegend And gbWorkShown	; [ZC-FlowWebView] the work view: its own key
+					WebViewExecuteScript(giWorkWeb, "toggleKey()")
 				ElseIf iGad = iBtnLegend					; [ZC-FlowLegend] show / hide the legend
 					bLegend = Bool(bLegend = #False)
 					Redraw()
 				ElseIf iGad = iBtnMap						; [ZC-FlowMap] flow chart <-> map
 					SetMapMode(Bool(bMapMode = #False))
+				ElseIf iGad = iBtnFit And gbWorkShown		; [ZC-FlowWebView] Fit / 100% / Top in the work view
+					WebViewExecuteScript(giWorkWeb, "fitAll()")
+				ElseIf iGad = iBtnZoom100 And gbWorkShown
+					WebViewExecuteScript(giWorkWeb, "oneToOne()")
+				ElseIf iGad = iBtnTop And gbWorkShown
+					WebViewExecuteScript(giWorkWeb, "fitWidth()")
 				ElseIf iGad = iBtnFit
 					FitView()
 				ElseIf iGad = iBtnZoom100
@@ -6225,6 +6547,7 @@ Procedure ZC_FlowChartOpen(sAtFile.s = "", iAtLine.i = 0)	; [ZC-FlowVar] + sAtFi
 		qStart = ElapsedMilliseconds()
 		ZCFlow::SetFont(sZC_FlowFontName(), iZC_FlowFontSize())	; [ZC-FlowFont] the font chosen in Preferences
 		ZCFlow::SetVarPick(@ZC_VarPickFromText())	; [ZC-VarPick] a clicked shape picks its variable in the Variable Viewer panel
+		ZCFlow::SetPrefsFile(sZC_SettingsPath() + "ZC_FlowChart.prefs")	; [ZC-FlowTrace] the Web button kept there	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
 		ZCFlow::SetSelColor(RGB(9, 83, 2))	; [ZC-FlowSelColor] [ZC-FlowSelDark] Zeb's dark green $095302 (was the Tools panel's front colour)
 		ZCFlow::Show(sMain, sFiles(), sOpen(), sRoot, sCursorFile, iCursorLine, #WINDOW_Main, @iZC_FlowGetText(), @ZC_FlowJump())	; [ZC-FlowTree] + sOpen(), sRoot
 		CompilerIf Defined(ZC_DebugTime, #PB_Procedure)	; [ZC-FlowMerge] only in copies that have [ZC-DebugLog] (Common.pb)

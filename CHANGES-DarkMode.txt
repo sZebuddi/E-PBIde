@@ -3511,3 +3511,178 @@ ZC_ExpSearch.pb, UserInterface.pb, Common.pb, Language.pb, Declarations.pb.
 paths in quotes at the editor's caret, several as "a", "b"; greyed when there is no source). The menu is made once
 (#PB_Any) and freed at shutdown. ZC_ExpSearch.pb, Explorer.pb, Common.pb (#MENU_ZCExpCopyPath / InsertPath),
 Language.pb, UserInterface.pb, Declarations.pb, ZC_Version.pbi (ExpSearch 2).
+
+[ZC-QuickFix] (28/11/2026) The light bulb, as in Visual Studio / VS Code: the Linter's quick fixes from the editor.
+Ctrl+. (Edit > Quick Fix, #MENU_ZCQuickFix, a shortcut item after #MENU_ZCReplFiles) opens a menu at the cursor with a
+fix for each Linter note on the line (#MENU_ZCQuickFirst - Last, up to 10; a note with no fix is shown greyed), then
+Ignore on this line (; lint-ok) and Check the file again. A Linter arrow clicked in the margin posts #ZC_Event_QuickFix
+(+284) and the same menu comes at the mouse; on a fold line (Procedure, If ...) a plain click still folds, Shift+click
+gives the menu. When the cursor goes onto a noted line the status bar shows a light bulb and how many notes (checked
+only when the line changes: one SCI_MARKERGET). The fixes are the Linter list's (ZC_LintFix_Do()); a fix that changes
+one line now shows the line before and after and asks first (bZC_LintFix_AskSetLine()), from the list too. New
+ZC_QuickFix.pb; ZC_LintView.pb (v13), Common.pb, ShortcutManagement.pb (Ctrl+. - #VK_OEM_PERIOD on Windows, '.'
+elsewhere, Cmd+. on macOS), Language.pb, UserInterface.pb, ScintillaHighlighting.pb, PureBasic.pb, ZC_Version.pbi
+(+ QuickFix 1).
+[ZC-DebugStr] (28/11/2026) Linter rule 15 (v20): Debug "text" + (a / b) - maths in brackets joined to the text - is a
+[Style] note, "-> consider Str(a / b)" (Zeb's rule). Not noted when the bracket holds a string, a $ name, an s / gs
+name, a constant or an address. Fix (list or light bulb): "Str" put in front of the bracket. ZC_Rules.pb
+(sZC_Rules_DebugMaths()), ZC_LintView.pb (#ZC_LintFix_DebugStr).
+[ZC-OwnFile] (28/11/2026) Linter v21: a file was taken for the IDE's own source - only its [ZC-...] lines checked -
+whenever more of its lines were indented with spaces than tabs, so downloaded examples and forum code got no notes at
+all. Now only a file in a PureBasicIDE folder or with "Copyright (c) Fantaisie Software" in its first 12 lines can be
+the IDE's (and only when indented mostly with spaces, as before); every other file is checked in full, its space
+indents noted (rule 4, fixable with the light bulb). ZC_Rules.pb, ZC_Version.pbi (Rules 21).
+[ZC-DebugRisk] (28/11/2026) Rule 15 is a [Risk] (red, underlined), not a [Style]: PureBasic refuses a bracket joined
+to a string ("Parenthesis '(' are not allowed in string operations"). The note: "PureBasic won't compile this - a
+bracket can't be joined to the text: (a / 2) -> consider Str(a / 2)"; its Str() fix moved to the "risk" notes.
+ZC_Rules.pb, ZC_LintView.pb (v14), ZC_Version.pbi (LintView 14).
+[ZC-TabsAll] (28/11/2026) Linter v22 / LintView v15: a file with more than 5 lines indented with spaces
+(#ZC_Rules_SpaceMany) gets one note, on the first of them - "[Style] 168 lines are indented with spaces - use tabs" -
+instead of one on every line (they buried the real notes). Its fix (list or light bulb): "Indent the whole file with
+tabs...", asked first, every space-indented line in one undo step, then checked again. 5 or fewer: a note each, as
+before. ZC_Rules.pb, ZC_LintView.pb, ZC_Version.pbi.
+[ZC-NoPeekS] (28/11/2026) Linter v23: rule 11 ([Speed] Peek / Poke in a loop) no longer notes PeekS() / PokeS() - they
+read or write a whole string in one call (PeekS(*p, -1) up to the null), so a typed pointer has nothing to save; the
+"faster way" window tried to make pointer code for them anyway (garbled text, Apply greyed). Its pattern is
+(Peek|Poke)[ABCWULQIFD] (was ...FDS). LintPreview v2 says why for a PeekS / PokeS note. ZC_Rules.pb, ZC_LintPreview.pb,
+ZC_Version.pbi.
+[ZC-Bulb] (28/11/2026) Linter v24: the margin marks are light bulbs (were Scintilla's short arrows): a round glass in
+the level's colour (red Leak / Risk, amber Clash / Advisory / Style, blue Speed) with a light spot, on a grey screw base.
+ZC_Rules_BulbDefine() draws it as an RGBA image marker sized to the symbol margin and the line height (smoothed edge),
+each time the Linter shows its marks. Note: the minimap's jump arrow shares marker 14 (as before), so a [Speed] bulb
+can show as the yellow arrow until the next Linter run. ZC_Rules.pb, ZC_Version.pbi.
+[ZC-BulbSize] (28/11/2026) Linter v25: the light bulbs were tiny - the symbol margin is a fixed 15 pixels. Preferences >
+Editor, under the Linter tick: "... light bulb size in the margin: Small / Medium / Large" (70 / 85 / 100 % of the line
+height; Medium to start with; saved as ZCBulbSize). The symbol margin is widened to the bulb + 4 pixels (never under 15)
+when the editor's settings are applied and at each Linter run, so it follows the editor's zoom at the next run.
+ZC_Rules.pb (iZC_Rules_BulbPixels(), iZC_Rules_MarginWidth()), ScintillaHighlighting.pb, Preferences.pb,
+dialogs/Preferences.xml, Common.pb, Language.pb, PureBasic.pb, ZC_Version.pbi.
+[ZC-ClashName] (28/11/2026) LintView v16: the fix for a [Clash] note said "Rename serverID (everywhere it is used)..."
+with no hint what to. It now offers a name in Zeb's naming - a $ name -> sName, a pointer -> *pName, a constant ->
+#MyName, anything else -> iName: "Rename serverID to iServerID (everywhere it is used)...". Rename Symbol opens with it
+filled in and can still be changed there. sZC_LintFix_ClashName() in ZC_LintView.pb, ZC_Version.pbi.
+[ZC-BulbMargin] (28/11/2026) Linter v26 / Quick Fix v2: on a fold line (Procedure, If ...) the fold box was drawn over
+the light bulb in margin 1, so no bulb showed. The bulbs now have their own margin (2 - the IDE folds in margin 1 and
+left 2 unused), between the symbols and the code, as wide as the bulb; margin 1 is back to the IDE's 15 pixels and no
+longer shows markers 12 - 14. A plain click in the bulbs' margin opens the light bulb menu (no Shift needed).
+ZC_Rules_SetupMargin() in ZC_Rules.pb (from ZC_Rules_BulbDefine() and when the editor settings are applied);
+ScintillaHighlighting.pb, PureBasic.pb, ZC_QuickFix.pb (header), ZC_Version.pbi.
+[ZC-FoldNotes] (28/11/2026) Linter v27 / Quick Fix v3: notes inside a folded block (Procedure, Macro, ;{ ...) were
+hidden with their lines. A fold line with shown notes anywhere in its block (SCI_GETFOLDPARENT up from each note) gets a
+grey bulb (marker 24, #ZC_Rules_MarkerInside) when it has no note of its own. Ctrl+. / a click on a fold line lists its
+own fixes and then the notes inside ("Line 45: [Leak] ... -> go there"); chosen, ChangeActiveLine() unfolds the block
+and goes to it. The status bar says "n Linter note(s) inside this block - Ctrl+. lists them". ZC_Rules.pb,
+ZC_QuickFix.pb (iZC_QF_AddLine(), garr_ZCQFLine(), giZCQFOwn), ZC_Version.pbi.
+[ZC-KeepDollar] (28/11/2026) LintView v17: the [Clash] rename for a $ name offered sName without the $ - Rename Symbol
+writes the same name everywhere, so the parameter / variable would have become an untyped Integer and the code broken.
+It offers sName$ now (httpRequest$ -> sHttpRequest$), still a string everywhere. ZC_LintView.pb, ZC_Version.pbi.
+[ZC-ParsePos] (28/11/2026) A bug in the original SourceParser.pb: in "Global NewMap Name.Type()" (and NewList, Dim, and
+Map / List / Array parameters) the item for the name was given the position of the NewMap keyword, with the name's
+length - so it covered "NewMap Custo..." instead of the name. Seen as the Globals gold colour stopping part-way through
+the name (CustomRestRequest coloured only to "CustomRest" - 7 short, the length of "NewMap "), and the cursor on such a
+name not finding it, so Rename Symbol (and the Linter's rename fix) missed the declaration. ItemPosition is now set to
+the name after the keyword. SourceParser.pb (first ZC change: MODIFIED FILE header added). Worth a pull request
+upstream.
+[ZC-LiveLen] (28/11/2026) Navigate v12: after a rename made a Global's name longer (gmCustomTagPattern ->
+gmp_CustomTagPattern) its gold colour stopped at the old length - ZC_Scope_Mark() used the parser's item length, which
+is from the parser's last scan of that line. It now colours the word as it is in the editor (SCI_WORDENDPOSITION from
+the name's start; the parser's length only if that fails). ZC_Navigate.pb, ZC_Version.pbi.
+[ZC-LiveLen2] (28/11/2026) Navigate v13: a Global ending in $ (gmp_RestParam$) was gold up to the $ only - Scintilla's
+word end stops before a $. The $ straight after the name is coloured too. ZC_Navigate.pb, ZC_Version.pbi.
+[ZC-SBFix] (28/11/2026) LintPreview v3 - the "faster way" for "sOut is built up with + in a loop" was wrong three ways:
+the variable's name was read from the note as if it still had its "[Speed] " tag (Mid(sNote, 9)), giving "built" -
+so the plan declared iSBBuilt for a variable called built and changed none of the sOut + ... lines; and it wrote
+CreateStringBuilder(0), whose first parameter is the builder's number, so iSB was not its number and
+FreeStringBuilder() crashed (invalid memory access). Now the tag is taken off only when there, and #PB_Any is used
+(in the example too). Found with the StringBuild_Speed.pb test. ZC_LintPreview.pb, ZC_Version.pbi.
+[ZC-ReloadLint] (28/11/2026) Reloading a source (File > Reload, or "changed on disk - reload?") replaces the editor's
+text, and Scintilla drops the Linter's bulbs and notes with it - the Linter list still showed the old rows. Both
+reload paths now check the file again (when the on-save check is on) and refresh the list. SourceManagement.pb.
+[ZC-FlowWebView] (28/11/2026) Flow Chart v14 - stage 1 of moving the Flow Chart to a WebView. A new Web toggle button
+(ZC_FlowChart.xml): down, the chart is drawn in the Flow Chart window by a WebView with the Presentation page
+(ZC_FlowPresent.html) in a calm "work" mode (body class "work": no moving background, draw-in, glow or flow lights to
+start with; no Tour / Clean / Close; the key on F1). The SVG comes from the same laid-out nodes (PresSeq(), sPresHtml(bForce,
+"work") - each view keeps its own "last shown"). Click = show in editor, double-click = go into (posted to the Flow Chart
+window, #ZC_Event_FlowPres); F5 / F11 / Esc / Backspace in the page are sent back as the window's menu events (the page
+would reload on F5), new #MenuBack. Fit / 100% / Top / Legend drive the page. The canvas stays (hidden) and is shown for
+the map, with no chart, and with the button up; the debugger's trace is still drawn on the canvas only (stage 2), the
+canvas drawing goes in stage 3. iPresCallbackFor() serves both pages; WorkShow() / WorkLayout() / WorkRefresh().
+ZC_FlowChart.pb, ZC_FlowChart.xml, ZC_FlowPresent.html.
+[ZC-SpeedWorth] (29/11/2026) Linter v28, LintView v18, LintPreview v4, Quick Fix v4 - a [Speed] note only where it can
+matter. Building a string with + (and Peek / Poke, DialogGadget()) costs nothing in a short loop, so each loop's likely
+size is judged from the line that opens it (iZC_Rules_LoopClass()): a For to a fixed number up to 1000 - no note; a For
+to a string's length, a variable or a constant, and a While / Repeat that reads nothing - "can't tell": the note is
+[Speed?] in teal with a teal bulb ("unsure: worth it only if Len(sName) can get big"); ForEach, a For to ListSize() /
+Lof() ..., a While / Repeat that reads a file, walks a list, a database, a folder, a pack, regex matches (Eof(),
+ReadString(), NextElement() ... on its own line or a line inside it), and a loop inside a loop - [Speed] as before.
+The notes wait until the loops end (ZC_Rules_SpeedNote() / ZC_Rules_SpeedFlush()), and the same rule and name in the
+same loops is one note, on the first line, "(2 places)" (was a note on every line). The Linter needed a fifth margin
+marker and all 32 are taken, so the issue markers are 5 - 9 now (Common.pb #MARKER_LastIssue 9, was 10: 5 issues can
+colour their code lines, Preferences says so) and 10 is the teal bulb; #ZC_Rules_MaskNotes is the bulbs' mask (Quick
+Fix, the Linter list, the margin), style 246 the teal note text. The Linter list and the light bulb offer the faster
+way for [Speed?] too; the minimap's hover preview shows teal. LintPreview: the Peek / Poke rewrite read the call's name
+with Mid(sNote, 9) though the note comes without its tag ("PokeB() in a loop" gave "a loop ...") - any tag is taken off
+first now. ZC_Rules.pb, ZC_LintView.pb, ZC_LintPreview.pb, ZC_QuickFix.pb, ZC_Minimap.pb, Common.pb, ZC_Version.pbi.
+[ZC-FlowTrace] (29/11/2026) Flow Chart v15 - stage 2 of the WebView Flow Chart: the debugger's trace in the Web view. After
+each drawing (Redraw) the trace goes to the page as zcTrace({c, st, p}) when it has changed (WorkTraceSync(),
+sWorkTraceJson()): the shape the debugger is on gets class "cur" (lit up green and drawn 12% bigger, on top of its
+neighbours), the step just taken and the older ones (the trail, fading, each step once) are drawn under the shapes as the
+same curves the canvas uses (TronGeom() -> sWorkTracePath()), green / red / cyan with arrow heads, and a statement box
+shows its "2/4" step circle. The view slides only when the shape is near an edge. The page says zcPres("ready") when
+it has loaded (#PresReady) - a script sent while it loads is lost - and the trace is sent then. Saved pictures leave
+the trace out. The Web button is kept in ZC_FlowChart.prefs (PureBasicConfigPath(), ZCFlow::SetPrefsFile(); the
+standalone tool doesn't keep it). ZC_FlowChart.pb, ZC_FlowPresent.html.
+[ZC-FlowStillAll] (29/11/2026) Flow Chart v16 - with the whole chart in view the view stays still while tracing, on the
+canvas (FocusPendingLine(): Follow mode too - it always centred the traced shape - and the edge rule, which slid when a
+shape was within 30 px of an edge) and in the Web view (zcTrace()); only the trace moves. Also fixed: the web pages' chart
+box (viewBox) took fChartL as a position, but it is how far the chart reaches left of its axis (the chart runs from
+-fChartL to fChartR), so the box started too far right and the chart's left part was cut off at Fit.
+ZC_FlowChart.pb, ZC_FlowPresent.html.
+[ZC-FlowTrace2] (29/11/2026) Flow Chart Web view: the trace as easy to follow as on the canvas - each shape the trace
+reaches grows 25% (was 12%, animated) and shrinks back when the next one is reached; the trace lines are thicker (the
+step just taken 5, the older ones 1.5 - 3.5) with small arrow heads along them showing the way (traceArrows()), and a
+light runs along the step just taken (traceRun(), SVG animateMotion). ZC_FlowPresent.html.
+[ZC-FlowZoomPct] (29/11/2026) Flow Chart v17 - the canvas shows its zoom at the bottom right (DrawZoomPct()), as the Web
+view does, worked out the same way (fZoom / fDpi: 100% = one chart unit to one screen pixel at the Windows scaling), so
+the two views can be compared. ZC_FlowChart.pb.
+[ZC-FlowBoost] (29/11/2026) Flow Chart Web view: zoomed out, the trace grows as it does on the canvas (fBoost(): 1 / zoom,
+at most 3) - the trace lines, their arrow heads, the running light and the step circle x boost, and the shape the
+debugger is on 1.2 x boost (at most 4x, never under the 25%) with its text in bold; drawn again when the zoom changes
+(traceRezoom() from apply(), without moving the view). Compared at 38%, the Web view's trace was hard to see.
+ZC_FlowPresent.html.
+[ZC-FlowHalfArrows] (29/11/2026) Flow Chart v18 - half as many direction arrows: the small arrows along the lines
+(#ChevronGap 180, was 90) and along the trace and its trail (every 80 units, was 40), and in the Web view's trace
+(every 68 / 120 units, was 34 / 60). ZC_FlowChart.pb, ZC_FlowPresent.html.
+[ZC-FlowCanvasLook] (29/11/2026) Flow Chart Web view drawn like the canvas: its dark palette (SetPalette(): background
+30,31,34, flat shapes in the canvas colours, no gloss, the edge and text colours), grey lines 1.3 wide with grey end heads
+18 x 9, and small arrows along each straight piece as Chevrons() places them (every 180, 34 from the ends, one in the
+middle of a shorter piece, none under 70, none on the bars) - heads and arrows up to 2x bigger zoomed out, redrawn when
+the zoom changes (canvasArrows()). The Presentation window keeps its own look. ZC_FlowPresent.html.
+[ZC-HelpPdf] (29/11/2026) Help > Help Files: a .pdf / .html / .htm in PureBasic's Help folder (E-PBIde-Guide.pdf,
+Module_DarkMode.pdf, ZCStudio_Designer_Guide.pdf ...) opens in the system's own viewer (RunProgram; open on macOS,
+xdg-open on Linux) - the IDE's file viewer showed a PDF as text / hex. AddHelpFiles.pb (MODIFIED FILE header added).
+[ZC-Report] (29/11/2026) Help > Report a Problem... - a window with a report ready to paste on the forum: E-PBIde
+version + build date, the PureBasic compiler, OS, screens (size + DPI), memory / CPU, language, dark mode, folders,
+the version of every part (Flow Chart, Linter, ...) and the last crash, if any; with "What happened" lines to fill in.
+Copy (to the clipboard), Open Settings Folder, Close / Esc. Modal like the Command Palette. New: ZC_Report.pb v1,
+ZC_Report.xml. Hooks: Common.pb (#MENU_ZCReport), Language.pb ("ZCReport"), UserInterface.pb (Help menu item + its
+Case), PureBasic.pb (Declare ZC_ReportOpen(), XIncludeFile "ZC_Report.pb"), ZC_Version.pbi (#ZC_Ver_Report$ = "1").
+[ZC-CrashLog] (29/11/2026) When the IDE crashes, the error text is also added to E-PBIde-Crash.txt in the settings
+folder (a "---- date  version" line before each one), so the report can show the last crash. ErrorHandler.pb
+(MODIFIED FILE header added).
+[ZC-EPBUpdate] (29/11/2026) The update check (Preferences > General, or Help > Check for Updates) also reads
+version.txt from github.com/sZebuddi/E-PBIde (one line, e.g. "1.2.1 Beta"); when it is newer than this E-PBIde it
+asks once per session whether to open the E-PBIde page. Read in the same download thread; nothing shown if the file
+can't be read. UpdateCheck.pb (MODIFIED FILE header added): iZC_EPBVersionKey(), ZC_EPBUpdateCheck().
+[ZC-EPBUpdate2] (29/11/2026) Fix: with no version.txt on GitHub yet, its "404: Not Found" page was read as version 404
+("E-PBIde 404: Not Found is out"). Now only digits and dots with at least one dot count as a version. UpdateCheck.pb.
+[ZC-Release121] (29/11/2026) E-PBIde 1.2.1 Beta: #ZC_EPBIdeVersion$ in ZC_Version.pbi (was 1.2.0 Beta).
+[ZC-FlowQuarterArrows] (29/11/2026) Flow Chart v19 - half as many direction arrows again: along the lines every 360
+(#ChevronGap, was 180), along the trace / its trail every 160 (was 80); the Web view the same (canvasArrows() GAP 360,
+traceArrows() 136 / 240). ZC_FlowChart.pb, ZC_FlowPresent.html.
+[ZC-Portable] (29/11/2026) Portable mode: with /PORTABLE (or /LOCAL, or -p "file") E-PBIde already kept PureBasic's own
+settings in the program folder, but six additions still wrote to %APPDATA%\E-PBIde\: snippets, the spell list + its
+settings, Translate, Code Format, the Flow Chart's Web button and the ZC Studio Designer link. They now go beside the
+preferences file - new sZC_SettingsPath() in PureBasicConfigPath.pb (falls back to PureBasicConfigPath() in the
+standalone tools). Normal installs: no change (same folder). ZC_CodeFormat.pb, ZC_GUIBuilderLink.pb, ZC_Snippets.pb,
+ZC_Spell.pb, ZC_Translate.pb, ZC_FlowChart.pb, PureBasicConfigPath.pb. (Asked for by Michael Vogel on the forum.)

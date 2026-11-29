@@ -43,7 +43,7 @@ Procedure ZC_Spell_Prefs()
 
 	gbZCSpellPrefsRead = #True
 
-	If OpenPreferences(PureBasicConfigPath() + #ZC_Spell_Prefs$)
+	If OpenPreferences(sZC_SettingsPath() + #ZC_Spell_Prefs$)	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
 		gbZCSpellOn = Bool(ReadPreferenceInteger("On", 1) <> 0)
 		ClosePreferences()
 	EndIf
@@ -81,7 +81,7 @@ Procedure ZC_Spell_Load()
 		gbZCSpell(StringField(sOwn, iFile, ",")) = #True
 	Next
 
-	iFile = ReadFile(#PB_Any, PureBasicConfigPath() + #ZC_Spell_File$)
+	iFile = ReadFile(#PB_Any, sZC_SettingsPath() + #ZC_Spell_File$)	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
 
 	If iFile
 		ReadStringFormat(iFile)
@@ -512,10 +512,10 @@ Procedure ZC_Spell_Menu(iMenu.i)
 			sWord = LCase(gsZCSpellWord)
 			gbZCSpellOwn(sWord) = #True
 
-			If FileSize(PureBasicConfigPath() + #ZC_Spell_File$) >= 0
-				iFile = OpenFile(#PB_Any, PureBasicConfigPath() + #ZC_Spell_File$, #PB_File_Append | #PB_UTF8)
+			If FileSize(sZC_SettingsPath() + #ZC_Spell_File$) >= 0	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
+				iFile = OpenFile(#PB_Any, sZC_SettingsPath() + #ZC_Spell_File$, #PB_File_Append | #PB_UTF8)	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
 			Else
-				iFile = CreateFile(#PB_Any, PureBasicConfigPath() + #ZC_Spell_File$, #PB_UTF8)
+				iFile = CreateFile(#PB_Any, sZC_SettingsPath() + #ZC_Spell_File$, #PB_UTF8)	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
 			EndIf
 
 			If iFile
@@ -551,7 +551,7 @@ Procedure ZC_Spell_Toggle()
 	gbZCSpellOn		= Bool(gbZCSpellOn = #False)
 	gsZCSpellSeen	= ""
 
-	If CreatePreferences(PureBasicConfigPath() + #ZC_Spell_Prefs$)
+	If CreatePreferences(sZC_SettingsPath() + #ZC_Spell_Prefs$)	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
 		WritePreferenceInteger("On", gbZCSpellOn)
 		ClosePreferences()
 	EndIf

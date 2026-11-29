@@ -1,7 +1,7 @@
 # E-PBIde - the additions (quick lookup)
 
 Written by Zeb & Claude. Kept up to date with every change.
-Last updated: 28/11/2026 15:27 UK  (E-PBIde 1.2.0 Beta)
+Last updated: 29/11/2026 15:05 UK  (E-PBIde 1.2.1 Beta)
 
 Each line gives: what it is - where to find it / its key - its file - its version.
 
@@ -26,8 +26,8 @@ Each line gives: what it is - where to find it / its key - its file - its versio
 
 ## Navigation (right-click the word under the mouse)
 
-- **Go to Definition** - Ctrl+F12 - ZC_Navigate.pb - v11
-- **Globals in gold** - global variables coloured gold wherever they are used (not where a procedure has its own of the name; Shared ones are) - ZC_Navigate.pb
+- **Go to Definition** - Ctrl+F12 - ZC_Navigate.pb - v13
+- **Globals in gold** - global variables coloured gold wherever they are used (not where a procedure has its own of the name; Shared ones are) - ZC_Navigate.pb (to the end of the name as written now, renamed names and the $ too - v13)
 - **Use counts** - "used 5 times" / "not used" in grey at the end of each Procedure line, counted in all the program's files - on save and Ctrl+Alt+L - ZC_Navigate.pb
 - **Peek Definition** - Alt+F12: the definition in a tip; click the tip to go there, Esc closes it - ZC_Navigate.pb
 - **Find All References** - Shift+F12, results in the References tab - ZC_Navigate.pb
@@ -47,15 +47,20 @@ Each line gives: what it is - where to find it / its key - its file - its versio
 - **Replace in Files** - Ctrl+Shift+H, Edit menu: across the program's files or a folder (subfolders, *.pb;*.pbi;*.pbf), match case / whole words / regex; a ticked preview of every line (now / becomes), double-click to go; open files changed in their editor (Undo), disk files written with a .bak copy - ZC_ReplaceFiles.pb + .xml - v4
 - **Code Styler** - Ctrl+Shift+Y: renames to your naming style plus layout (one file or the whole project) - ZC_CodeStyle.pb / ZC_CodeStyleProject.pbi / ZC_CodeStyle.xml - v44
 - **Format Code** - Ctrl+Alt+F, Edit menu: layout only, nothing renamed, its own options and profile (ZC_CodeFormat.prefs), its own windows without the names list - ZC_CodeFormat.pb - v2
-- **Linter / Rules checker** - Ctrl+Alt+L: tags Leak / Risk / Clash / Advisory / Style / Speed, each with its own colour and underline; unused code greyed out (a variable never used, a whole procedure never called) - ZC_Rules.pb; a constant PureBasic already has: Advisory "constant already defined in the residents" ; lists / arrays / maps named by their kind (gll_ ll_, garr_ arr_, gmp_ mp_) - v19
+- **Linter / Rules checker** - Ctrl+Alt+L: tags Leak / Risk / Clash / Advisory / Style / Speed, each with its own colour and underline; unused code greyed out (a variable never used, a whole procedure never called) - ZC_Rules.pb; a constant PureBasic already has: Advisory "constant already defined in the residents" ; lists / arrays / maps named by their kind (gll_ ll_, garr_ arr_, gmp_ mp_) ; Debug "text" + (maths) -> a [Risk], it won't compile -> consider Str() (rule 15); every file checked in full except the IDE's own source (was: files indented with spaces skipped); more than 5 space-indented lines: one note for the file; PeekS / PokeS not flagged as slow; light bulbs in the margin (red / amber / blue), their size Small / Medium / Large in Preferences > Editor, in their own margin beside the code; a grey bulb on a fold line with notes inside its block; Speed notes only where they can matter - the loop's likely size decides (a For to a fixed number up to 1000: no note; a string's length / a variable: **[Speed?] teal "unsure"**; files / lists / databases / folders / loops inside loops: Speed), one note per name per loop "(n places)"; the issues colour 5 lines now (marker 10 is the teal bulb) - v28
 - **Linter list** - a sortable list with a filter, in the Linter tab, double-click to go - ZC_LintView.pb - v12
-- **Linter quick fixes** - right-click a note: Fix it (prefix rename, return type, tabs, CallDebugger, EnableExplicit, Garbage Cleaner, clash rename) / Ignore on this line (; lint-ok) / Go to the line - ZC_LintView.pb - v11
-- **Show the faster way** - right-click a [Speed] note in the Linter list: the loop now and the faster way side by side (Peek/Poke -> a typed pointer, DialogGadget() looked up once, string + -> the StringBuilder), Apply writes it in as one undo step; when it can't be done safely it says why and shows an example - ZC_LintPreview.pb / .xml - v1
+- **Linter quick fixes** - right-click a note: Fix it (prefix rename, return type, tabs, CallDebugger, Debug maths -> Str(), EnableExplicit, Garbage Cleaner, clash rename) / Ignore on this line (; lint-ok) / Go to the line - ZC_LintView.pb ; a one-line fix shows the line before and after first; Indent the whole file with tabs (one undo step); a name clash offers a new name (serverID -> iServerID, httpRequest$ -> sHttpRequest$) - v17
+- **Light bulb (Quick Fix)** - Ctrl+. (Edit > Quick Fix) on a line with a Linter note: its fixes at the cursor, Ignore on this line, Check again; click a Linter arrow in the margin for the same menu (their own margin, so a plain click on any line); the status bar shows a light bulb when the cursor is on a noted line - ZC_QuickFix.pb - v3; on a fold line it also lists the notes inside (Line n ... -> go there, unfolded) ; the teal [Speed?] bulb too - v4
+- **Show the faster way** - right-click a [Speed] note in the Linter list: the loop now and the faster way side by side (Peek/Poke -> a typed pointer, DialogGadget() looked up once, string + -> the StringBuilder), Apply writes it in as one undo step; when it can't be done safely it says why and shows an example - ZC_LintPreview.pb / .xml; not for PeekS / PokeS; the StringBuilder rewrite fixed - v4 ([Speed?] notes too; the Peek / Poke rewrite reads the name right)
 - **Garbage Cleaner** - Ctrl+Alt+G: writes the missing Free...() lines the Linter finds, after showing them - ZC_Cleanup.pb - v3
 - **Translate Strings and Comments** - Tools menu, with a File filter, timers, 2000 rows at a time (◀ ▶) - ZC_Translate.pb + ZC_Translate.xml - v10
-- **Flow Chart** - Ctrl+Shift+G; Flow Chart at Variable Ctrl+Shift+J; follows the debugger - ZC_FlowChart.pb - v13
+- **Flow Chart** - Ctrl+Shift+G; Flow Chart at Variable Ctrl+Shift+J; follows the debugger - ZC_FlowChart.pb - v19 (v16 the view stays still while the whole chart is in view; v17 the zoom %; v18 / v19 fewer direction arrows - a quarter of before)
+- **Flow Chart Web view** - the Web button in the Flow Chart window: the chart drawn by a WebView (SVG) - smooth zoom / pan, sharp at any size, click = show in editor, double-click = go into; Fit / 100% / Top / Legend / F5 / F11 / Backspace / Esc work there; the map and the debugger trace still use the canvas (stage 1 of 3) - ZC_FlowChart.pb + ZC_FlowPresent.html - v14 ; v15: the debugger's trace shown in it (the shape lit up and bigger, the way it came green / red / cyan, older steps fading, the "2/4" step circle) and the Web button remembered
 - **Flow Chart Presentation view** - Present button / F11 in the Flow Chart: the chart as a glowing, animated SVG in a full-screen WebView (zoom, pan, Tour, Clean mode for a background, Save SVG / 4K PNG; click = show in editor, double-click = go into) - ZC_FlowChart.pb + ZC_FlowPresent.html - v13
 - **Flow Chart docked** in the Tools panel - ZC_FlowDock.pb - v2
+- **Help Files open PDFs** - Help > Help Files: a .pdf / .html in PureBasic's Help folder (E-PBIde-Guide.pdf, ZCStudio_Designer_Guide.pdf ...) opens in your PDF reader / browser (was the IDE's file viewer) - AddHelpFiles.pb [ZC-HelpPdf]
+- **Report a Problem** - Help > Report a Problem...: a report ready to paste (versions, OS, screens, folders, last crash) - Copy / Open Settings Folder - ZC_Report.pb + .xml [ZC-Report] [ZC-CrashLog] - v1
+- **E-PBIde update check** - the PureBasic update check also looks at version.txt on github.com/sZebuddi/E-PBIde and offers the download page - UpdateCheck.pb [ZC-EPBUpdate]
 - **Call Map** - ZC_CallMap.pb + ZC_CallMap.xml - v3
 - **Command Palette** - Ctrl+Shift+P - ZC_Palette.pb - v4
 - **Dialog XML Preview** - ZC_XmlPreview.pb - v3
@@ -77,6 +82,7 @@ Each line gives: what it is - where to find it / its key - its file - its versio
 
 ## Settings
 
+- **Portable mode** - start E-PBIde with /PORTABLE: all its settings (PureBasic's and the additions' own files) stay in the program folder, nothing in %APPDATA% - sZC_SettingsPath() in PureBasicConfigPath.pb [ZC-Portable]
 - **Its own settings folder** - %APPDATA%\E-PBIde\ (Linux / Mac: ~/.e-pbide/), so it never changes a normal PureBasic IDE's settings; the first start copies the PureBasic settings folder in - PureBasicConfigPath.pb - [ZC-OwnSettings], 28/11/2026
 - **E-PBIde.prefs** - a safety copy of E-PBIde's settings beside PureBasic.prefs - Preferences.pb - [ZC-KeepPrefs]
 

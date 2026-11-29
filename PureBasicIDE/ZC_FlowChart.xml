@@ -8,7 +8,8 @@
 <!-- =========================================================================================== -->
 <!-- [ZC-FlowChart] New file - Tools > Flow Chart window of the IDE (Zeb & Claude)                     -->
 <!-- Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude. GNU GPL v3.             -->
-<!-- Last updated: 26/11/2026 21:22 UK   [ZC-FlowWeb] + Present button (F11, the Presentation view)  -->
+<!-- Last updated: 28/11/2026 22:38 UK   [ZC-FlowWebView] + Web button (the chart drawn by a WebView)        -->
+<!--               26/11/2026 21:22 UK   [ZC-FlowWeb] + Present button (F11, the Presentation view)  -->
 <!-- Loaded by ZC_FlowChart.pb with IncludeBinary + CatchXML() (PB Dialog library, not the IDE's    -->
 <!-- own DialogManager, so it is NOT in the DIALOGS list of MakeWindows.cmd / Makefile).            -->
 <!-- The window id is the Runtime constant #WINDOW_FlowChart (Common.pb); the gadgets have names    -->
@@ -18,7 +19,7 @@
 	        flags="#PB_Window_SystemMenu | #PB_Window_MinimizeGadget | #PB_Window_MaximizeGadget | #PB_Window_SizeGadget">
 		<vbox expand="item:2" spacing="4">
 
-			<hbox expand="item:11" spacing="4">	<!-- [ZC-FlowWeb] item 11 (+ Present) [ZC-FlowMap] item 8 (was 7): the file name, after the new Map button  [ZC-FlowLegend] item 9 (+ Legend)  [ZC-FlowFollowMode] item 10 (+ Follow) -->
+			<hbox expand="item:12" spacing="4">	<!-- [ZC-FlowWebView] item 12 (+ Web) -->	<!-- [ZC-FlowWeb] item 11 (+ Present) [ZC-FlowMap] item 8 (was 7): the file name, after the new Map button  [ZC-FlowLegend] item 9 (+ Legend)  [ZC-FlowFollowMode] item 10 (+ Follow) -->
 				<button name="BtnOpen"    text="Open..."  width="80"/>
 				<button name="BtnRefresh" text="Refresh"  width="70"/>
 				<button name="BtnBack"    text="Back"     width="60"/>
@@ -29,6 +30,7 @@
 				<button name="BtnLegend"  text="Legend"   width="70"/>	<!-- [ZC-FlowLegend] show / hide the key to the shapes -->
 				<button name="BtnFollow"  text="Follow"   width="70" flags="#PB_Button_Toggle"/>	<!-- [ZC-FlowFollowMode] down = the view slides with the flow, up = still -->
 				<button name="BtnPresent" text="Present"  width="75"/>	<!-- [ZC-FlowWeb] the Presentation view (WebView, F11) -->
+				<button name="BtnWeb"     text="Web"      width="60" flags="#PB_Button_Toggle"/>	<!-- [ZC-FlowWebView] down = the chart drawn by a WebView in this window, up = the canvas -->
 				<text   name="TxtFile"    text=""/>
 			</hbox>
 

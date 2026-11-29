@@ -75,7 +75,7 @@ EndProcedure
 
 ; ZC_CodeFormat.prefs: read (bSave = #False) or written
 Procedure ZC_Fmt_Prefs(bSave.b)
-	Protected sFile.s = PureBasicConfigPath() + "ZC_CodeFormat.prefs", iPair.i, sKey.s
+	Protected sFile.s = sZC_SettingsPath() + "ZC_CodeFormat.prefs", iPair.i, sKey.s	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
 
 	If bSave
 

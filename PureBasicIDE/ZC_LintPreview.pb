@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-LintPreview] New file - added by Zeb & Claude, 26/11/2026
-;  Last updated : 26/11/2026 15:44 UK   (version 1)
+;  Last updated : 29/11/2026 00:55 UK   (version 4 [ZC-SpeedWorth] [Speed?] notes too; the Peek / Poke rewrite reads the call's name right when the note comes without its tag);  28/11/2026 22:23 UK   (version 3 [ZC-SBFix] the StringBuilder rewrite: the variable's name read right (was "built", so no line was changed), CreateStringBuilder(#PB_Any) (was (0) - the first parameter is the builder's number: FreeStringBuilder() crashed));  28/11/2026 19:38 UK   (version 2 [ZC-NoPeekS] a PeekS() / PokeS() note (from an older Linter) gets no pointer rewrite);  26/11/2026 15:44 UK   (version 1)
 ;
 ;  The Linter's [Speed] notes, shown the faster way - as Visual Studio's light bulb does: right-click a [Speed] note in
 ;  the Linter list > "Show the faster way...". A window shows the loop as it is now and as it would be, the changed and
@@ -301,7 +301,15 @@ Procedure ZC_LP_PlanPointer(iLine.i, sNote.s)
 	Protected sAddr.s, sValue.s, sBase.s, sIndex.s, sMult.s, iLoop.i, iEnd.i, sLoop.s, sVar.s, sStart.s, sPtr.s
 	Protected sIndent.s, sNew.s, iAtBody.i, sBody.s, bHaveDecl.b, bHaveStep.b, bPoke.b
 
-	sCall	= Trim(StringField(Mid(sNote, 9), 1, "("))			; "[Speed] PokeB() in a loop ..." -> PokeB
+	; [ZC-SpeedWorth] changed 29/11/2026 - the note comes without its tag from the list and the light bulb (Mid(sNote, 9) cut
+	; "PokeB() in a loop" to "a loop ..."), and may be [Speed?] now: any tag taken off first
+	sNote = Trim(sNote)
+
+	If Left(sNote, 1) = "[" And FindString(sNote, "]")
+		sNote = Trim(Mid(sNote, FindString(sNote, "]") + 1))
+	EndIf
+
+	sCall	= Trim(StringField(sNote, 1, "("))						; "PokeB() in a loop ..." -> PokeB (was StringField(Mid(sNote, 9), 1, "("))
 	sLetter	= UCase(Right(sCall, 1))
 	bPoke	= Bool(LCase(Left(sCall, 4)) = "poke")
 
@@ -592,14 +600,23 @@ Procedure ZC_LP_PlanString(iLine.i, sNote.s)
 	Protected sDecl.s, sWord.s
 
 	gsZCLPNeeds		= sZC_Tr("Needs PureBasic 6.40 or newer (the StringBuilder library). Worth it for big loops - a few passes gain nothing.")
-	gsZCLPExample	= "Protected iSB.i = CreateStringBuilder(0)	; before the loop" + #LF$ + #LF$	+
+	gsZCLPExample	= "Protected iSB.i = CreateStringBuilder(#PB_Any)	; before the loop" + #LF$ + #LF$	+
 					  "For iIndex = 0 To iCount - 1" + #LF$												+
 					  #TAB$ + "AppendStringBuilderString(iSB, sPart(iIndex))	; was sText + sPart(iIndex)" + #LF$ +
 					  "Next" + #LF$ + #LF$																+
 					  "sText = GetStringBuilderString(iSB)	; once, after the loop" + #LF$				+
 					  "FreeStringBuilder(iSB)"
 
-	sVar = Trim(StringField(Mid(sNote, 9), 1, " "))		; "[Speed] sText is built up ..." -> sText
+	; [ZC-SBFix] changed 28/11/2026 - the note may come with or without its "[Speed] " tag (the Linter list and the light bulb
+	; pass it without): Mid(sNote, 9) cut "sOut is built ..." to "built", so the plan used a variable called built and
+	; changed none of the loop's lines
+	sNote = Trim(sNote)
+
+	If Left(sNote, 1) = "[" And FindString(sNote, "]")		; [ZC-SpeedWorth] any tag ([Speed?] too - was only "[Speed]")
+		sNote = Trim(Mid(sNote, FindString(sNote, "]") + 1))
+	EndIf
+
+	sVar = Trim(StringField(sNote, 1, " "))		; "sText is built up ..." -> sText (was StringField(Mid(sNote, 9), 1, " "))
 
 	If sVar = ""
 		ProcedureReturn
@@ -691,7 +708,7 @@ Procedure ZC_LP_PlanString(iLine.i, sNote.s)
 	EndIf
 
 	sIndent	= sZC_LP_Indent(GetLine(iLoop))
-	sDecl	= sIndent + sZC_LP_Declare(iLine) + sSB + ".i = CreateStringBuilder(0)" + #TAB$ + "; [ZC-LintPreview] " + sVar + " built in one go" + #LF$ +
+	sDecl	= sIndent + sZC_LP_Declare(iLine) + sSB + ".i = CreateStringBuilder(#PB_Any)" + #TAB$ + "; [ZC-LintPreview] " + sVar + " built in one go" + #LF$ +
 			  sIndent + "AppendStringBuilderString(" + sSB + ", " + sVar + ")" + #TAB$ + "; what it held before the loop"
 	ZC_LP_Add(iLoop, #ZC_LP_Before, sDecl)
 	ZC_LP_Add(iEnd, #ZC_LP_After, sIndent + sVar + " = GetStringBuilderString(" + sSB + ")" + #LF$ + sIndent + "FreeStringBuilder(" + sSB + ")")
@@ -832,6 +849,8 @@ Procedure ZC_LintPreview_Open(iLine.i, sNote.s)
 		ZC_LP_PlanDialogGadget(iLine)
 	ElseIf FindString(sNote, " is built up with + in a loop")
 		ZC_LP_PlanString(iLine, sNote)
+	ElseIf FindString(LCase(sNote), "peeks(") Or FindString(LCase(sNote), "pokes(")	; [ZC-NoPeekS] added 28/11/2026 - a whole string in one call
+		gsZCLPWhy = sZC_Tr("PeekS() / PokeS() read or write the whole string in one call - there is nothing to make faster")
 	ElseIf FindString(LCase(sNote), "peek") Or FindString(LCase(sNote), "poke")
 		ZC_LP_PlanPointer(iLine, sNote)
 	Else

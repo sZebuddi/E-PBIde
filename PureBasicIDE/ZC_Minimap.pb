@@ -5,7 +5,8 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ; [ZC-Minimap] New file - not part of the official PureBasic source. Added by Zeb & Claude.
-; Last updated:	2026-11-24 23:49 UK   (version 20) [ZC-NavMenu] Highlight All's marks shown too (orange, on the left edge).
+; Last updated:	2026-11-29 00:55 UK   (version 21) [ZC-SpeedWorth] the Linter's teal [Speed?] bulb and notes in the preview.
+;				2026-11-24 23:49 UK   (version 20) [ZC-NavMenu] Highlight All's marks shown too (orange, on the left edge).
 ;				2026-11-24 17:29 UK   (version 19) [ZC-LintColours] the hover preview: each Linter tag in its own colour (its own copies of the colours: it is included before ZC_Rules.pb).
 ;				2026-11-24 16:56 UK   (version 18) [ZC-LintTags] the hover preview colours the Linter's new tags ([Leak] / [Risk] red, [Clash] / [Advisory] / [Style] amber).
 ;				2026-11-23 UK         [ZC-ScrollProf] temporary timing logs in ZC_MapDraw (debug mode only, version unchanged).
@@ -1091,6 +1092,8 @@ EndProcedure
 #ZC_MapLintOrange	= $288CFF		; [ZC-LintColours] = #ZC_Rules_TagOrange [Clash]
 #ZC_MapLintYellow	= $3CD2F0		; [ZC-LintColours] = #ZC_Rules_TagYellow [Advisory]
 #ZC_MapLintGreen	= $78C86E		; [ZC-LintColours] = #ZC_Rules_TagGreen [Style]
+#ZC_MapLintMaybe	= 10			; [ZC-SpeedWorth] = #ZC_Rules_MarkerMaybe	[Speed?] teal
+#ZC_MapLintTeal		= $B0BE38		; [ZC-SpeedWorth] = #ZC_Rules_Teal
 #ZC_MapPeekNoteMax	= 4				; the Linter's note lines shown under one line, at most
 
 ; [ZC-Minimap17] the colour of the Linter's arrow on line iLine (the most serious note), -1 = none
@@ -1103,6 +1106,8 @@ Procedure.i iZC_MapPeekLint(iGadget.i, iLine.i)
 		ProcedureReturn #ZC_MapLintAmber
 	ElseIf iMask & (1 << #ZC_MapLintSpeed) And Not (iGadget = giZCMapArrowGadget And iLine = giZCMapArrowLine)	; (14 is also the jump arrow's marker)
 		ProcedureReturn #ZC_MapLintBlue
+	ElseIf iMask & (1 << #ZC_MapLintMaybe)		; [ZC-SpeedWorth]
+		ProcedureReturn #ZC_MapLintTeal
 	EndIf
 
 	ProcedureReturn -1
@@ -1351,6 +1356,7 @@ Procedure ZC_MapPeekPaint(iGadget.i, iLine.i, iFirst.i, iCount.i, iAnchorX.i, iA
 							Case "[Clash"			: iNoteCol = #ZC_MapLintOrange
 							Case "[Advisory"		: iNoteCol = #ZC_MapLintYellow
 							Case "[Style"			: iNoteCol = #ZC_MapLintGreen
+							Case "[Speed?"			: iNoteCol = #ZC_MapLintTeal	; [ZC-SpeedWorth]
 							Default					: iNoteCol = #ZC_MapLintBlue
 						EndSelect
 

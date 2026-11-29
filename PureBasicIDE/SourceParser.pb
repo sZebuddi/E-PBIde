@@ -3,6 +3,11 @@
 ;  Dual licensed under the GPL and Fantaisie Software licenses.
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
+;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial E-PBIde fork, not by Fantaisie Software).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20). Last modified 2026-11-28 ([ZC-ParsePos] a NewList / NewMap / Dim item's position is its name, not the keyword).
+;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
+;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
+; --------------------------------------------------------------------------------------------
 
 
 ;
@@ -1157,6 +1162,9 @@ Procedure Parser_GetVariables(*pCursor.PTR, DefaultType$, Scope, Mode)
       If Keyword = #KEYWORD_NewList Or Keyword = #KEYWORD_Dim Or Keyword = #KEYWORD_NewMap Or (Mode = 1 And (Keyword = #KEYWORD_Array Or Keyword = #KEYWORD_List Or Keyword = #KEYWORD_Map))
         Parser_SkipSpace(*Cursor)
         *Start = *Cursor
+        ItemPosition = *Start - *Parser_LineStart	; [ZC-ParsePos] added 28/11/2026 - the name's place (it was left at the NewList / NewMap / Dim
+        											; keyword, so the item - Name$ long - covered "NewMap Custo...": Globals coloured short, the cursor
+        											; on the name not finding it, Rename Symbol skipping the declaration)
         Word$ = Parser_GetWord(@*Cursor)
         
         If Word$

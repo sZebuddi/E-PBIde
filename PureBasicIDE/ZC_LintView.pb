@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-LintView] New file - added by Zeb & Claude, 2026-11-22
-;  Last updated : 26/11/2026 15:44 UK   (version 12 [ZC-LintPreview] a [Speed] note: "Show the faster way..." (ZC_LintPreview.pb));  26/11/2026 14:46 UK   (version 11 [ZC-ConstRes] Fix: comment out a constant already defined in the residents);  26/11/2026 07:46 UK   (version 10 [ZC-Lang4] its texts in the IDE's language);  25/11/2026 07:40 UK   (version 9 [ZC-LintFix2] a rename fix looks for the name in the code only, not
+;  Last updated : 29/11/2026 00:55 UK   (version 18 [ZC-SpeedWorth] [Speed?] notes listed (teal) with the faster-way fix);  28/11/2026 20:50 UK   (version 17 [ZC-KeepDollar] a $ name clash offers sName$ - the $ kept, so it stays a string (sName alone would become an Integer));  28/11/2026 20:15 UK   (version 16 [ZC-ClashName] a name clash offers a new name in Zeb's naming - Rename serverID to iServerID, httpRequest$ to sHttpRequest (was the same name, no hint));  28/11/2026 19:25 UK   (version 15 [ZC-TabsAll] Fix: indent the whole file with tabs (the one note for many space-indented lines), one undo step);  28/11/2026 19:18 UK   (version 14 [ZC-DebugRisk] the Str() fix is for the [Risk] note now (rule 15 became a [Risk]));  28/11/2026 18:44 UK   (version 13 [ZC-QuickFix] a fix that changes one line shows it before and after first (bZC_LintFix_AskSetLine()); [ZC-DebugStr] Fix: Debug maths in brackets -> Str(); the fixes are also on the editor's light bulb (ZC_QuickFix.pb));  26/11/2026 15:44 UK   (version 12 [ZC-LintPreview] a [Speed] note: "Show the faster way..." (ZC_LintPreview.pb));  26/11/2026 14:46 UK   (version 11 [ZC-ConstRes] Fix: comment out a constant already defined in the residents);  26/11/2026 07:46 UK   (version 10 [ZC-Lang4] its texts in the IDE's language);  25/11/2026 07:40 UK   (version 9 [ZC-LintFix2] a rename fix looks for the name in the code only, not
 ;                 in a string or the comment on the line);  25/11/2026 01:30 UK   (version 8 [ZC-LintFix] quick fixes: right-click a note -> Fix it (rename to the prefix asked
 ;                 for, the return type, tabs for the indent, a CallDebugger commented out, EnableExplicit, the Garbage Cleaner for
 ;                 a leak, Rename for a clash) / Ignore on this line (; lint-ok) / Go to the line; the file is checked again after);
@@ -334,6 +334,8 @@ EndProcedure
 #ZC_LintFix_Cleaner		= 6
 #ZC_LintFix_Speed		= 8		; [ZC-LintPreview] added 26/11/2026 - a [Speed] note: the faster way shown (ZC_LintPreview.pb)
 #ZC_LintFix_ConstRes	= 7		; [ZC-ConstRes] added 26/11/2026 - the line of a constant PureBasic already has, commented out
+#ZC_LintFix_TabsAll	= 10	; [ZC-TabsAll] added 28/11/2026 - every space-indented line of the file indented with tabs
+#ZC_LintFix_DebugStr	= 9		; [ZC-DebugStr] added 28/11/2026 - Debug "x" + (a / b) -> Debug "x" + Str(a / b)
 
 Global giZCLintFixMenu.i			; the right-click menu (#PB_Any, made once)
 Global giZCLintFixRe.i				; finds the names in a note (#PB_Any, made once)
@@ -373,6 +375,30 @@ Procedure.s sZC_LintFix_Name(sPart.s)
 	EndIf
 
 	ProcedureReturn sName
+EndProcedure
+
+; [ZC-ClashName] added 28/11/2026 - a name for one that clashes with PureBasic's, in Zeb's naming: a $ name -> sName$,
+; a pointer -> *pName, a constant -> #MyName, anything else -> iName (Rename Symbol still asks: it can be changed there)
+; [ZC-KeepDollar] changed 28/11/2026 - a $ name keeps its $ (was sName): Rename Symbol writes the same name everywhere,
+; so httpRequest$ -> sHttpRequest would leave the parameter untyped - an Integer - and the code broken. sHttpRequest$ is
+; still a string everywhere; to make it sHttpRequest.s the declaration has to change by hand
+Procedure.s sZC_LintFix_ClashName(sOld.s)
+	Protected sBare.s
+
+	Select Left(sOld, 1)
+		Case "#"
+			ProcedureReturn "#My" + UCase(Mid(sOld, 2, 1)) + Mid(sOld, 3)
+		Case "*"
+			sBare = Mid(sOld, 2)
+			ProcedureReturn "*p" + UCase(Left(sBare, 1)) + Mid(sBare, 2)
+	EndSelect
+
+	If Right(sOld, 1) = "$"
+		sBare = Left(sOld, Len(sOld) - 1)
+		ProcedureReturn "s" + UCase(Left(sBare, 1)) + Mid(sBare, 2) + "$"	; [ZC-KeepDollar] the $ kept (was dropped)
+	EndIf
+
+	ProcedureReturn "i" + UCase(Left(sOld, 1)) + Mid(sOld, 2)
 EndProcedure
 
 ; what the note can be fixed with: the kind (and the names) in the globals, the menu text back ("" = no fix)
@@ -416,9 +442,27 @@ Procedure.s sZC_LintFix_Work(sTag.s, sText.s)
 					ProcedureReturn sZC_TrF("Make it Procedure.%1", gsZCLintFixOld)	; [ZC-Lang4] in the IDE's language
 				EndIf
 
+			ElseIf FindString(sText, " lines are indented with spaces")	; [ZC-TabsAll] added 28/11/2026 - the one note for the file
+				giZCLintFixKind = #ZC_LintFix_TabsAll
+				ProcedureReturn sZC_Tr("Indent the whole file with tabs...")
+
 			ElseIf FindString(sText, "indented with spaces")
 				giZCLintFixKind = #ZC_LintFix_Tabs
 				ProcedureReturn sZC_Tr("Indent this line with tabs")	; [ZC-Lang4] in the IDE's language
+			EndIf
+
+		Case "risk"		; [ZC-DebugRisk] added 28/11/2026 - rule 15 (was under "style"): a bracket joined to the text -> Str()
+			sPart = "a bracket can't be joined to the text: "
+
+			If FindString(sText, sPart) And FindString(sText, " -> consider Str(")
+				iAt				= FindString(sText, sPart) + Len(sPart)
+				gsZCLintFixOld	= Mid(sText, iAt, FindString(sText, " -> consider Str(") - iAt)
+
+				If Left(gsZCLintFixOld, 1) = "(" And Right(gsZCLintFixOld, 1) = ")"
+					giZCLintFixKind = #ZC_LintFix_DebugStr
+					ProcedureReturn sZC_TrF("Make it Str%1", gsZCLintFixOld)
+				EndIf
+
 			EndIf
 
 		Case "clash"
@@ -431,9 +475,9 @@ Procedure.s sZC_LintFix_Work(sTag.s, sText.s)
 			CompilerIf #ZC_Navigate
 
 				If gsZCLintFixOld <> ""
-					gsZCLintFixNew	= gsZCLintFixOld
+					gsZCLintFixNew	= sZC_LintFix_ClashName(gsZCLintFixOld)	; [ZC-ClashName] a new name offered (was the same name: no hint what to)
 					giZCLintFixKind	= #ZC_LintFix_Rename
-					ProcedureReturn sZC_TrF("Rename %1 (everywhere it is used)...", gsZCLintFixOld)	; [ZC-Lang4] in the IDE's language
+					ProcedureReturn sZC_TrF("Rename %1 to %2 (everywhere it is used)...", gsZCLintFixOld, gsZCLintFixNew)	; [ZC-ClashName] (was "Rename %1 (everywhere it is used)...")
 				EndIf
 
 			CompilerEndIf
@@ -459,7 +503,7 @@ Procedure.s sZC_LintFix_Work(sTag.s, sText.s)
 				ProcedureReturn sZC_Tr("Comment out this line")
 			EndIf
 
-		Case "speed"	; [ZC-LintPreview] added 26/11/2026
+		Case "speed", "speed?"	; [ZC-LintPreview] added 26/11/2026  [ZC-SpeedWorth] + "speed?" (unsure it's worth it - the same fix)
 			giZCLintFixKind = #ZC_LintFix_Speed
 			ProcedureReturn sZC_Tr("Show the faster way...")
 
@@ -526,6 +570,26 @@ Procedure ZC_LintFix_SetLine(iLine.i, sNew.s)
 		FreeMemory(*pText)	; cleanup
 	EndIf
 
+EndProcedure
+
+; [ZC-QuickFix] added 28/11/2026 - a one-line fix shown before and after first (tabs shown as 4 spaces); #True = it was made
+Procedure.b bZC_LintFix_AskSetLine(iLine.i, sNew.s)
+	Protected sOld.s = GetLine(iLine), sAsk.s
+
+	If sNew = sOld
+		ProcedureReturn #False
+	EndIf
+
+	sAsk = sZC_TrF("Line %1 now:", Str(iLine + 1)) + #LF$ + "    " + Trim(ReplaceString(sOld, #TAB$, "    ")) + #LF$ + #LF$
+	sAsk + sZC_Tr("After the fix:") + #LF$ + "    " + Trim(ReplaceString(sNew, #TAB$, "    ")) + #LF$ + #LF$
+	sAsk + sZC_Tr("Make the change?  (Ctrl+Z takes it back)")
+
+	If MessageRequester(sZC_Tr("Linter - Fix"), sAsk, #PB_MessageRequester_YesNo | #PB_MessageRequester_Info) <> #PB_MessageRequester_Yes
+		ProcedureReturn #False
+	EndIf
+
+	ZC_LintFix_SetLine(iLine, sNew)
+	ProcedureReturn #True
 EndProcedure
 
 ; the indent of a line as tabs (spaces and tabs mixed counted to their columns; spaces left over stay)
@@ -631,8 +695,7 @@ Procedure ZC_LintFix_Do(iMenu.i)
 			ZC_LintView_Jump(iLine)
 
 		Case #MENU_ZCLintIgnore
-			ZC_LintFix_SetLine(iLine, RTrim(sLine) + #TAB$ + "; lint-ok")
-			bCheck = #True
+			bCheck = bZC_LintFix_AskSetLine(iLine, RTrim(sLine) + #TAB$ + "; lint-ok")	; [ZC-QuickFix] shown first (was ZC_LintFix_SetLine)
 
 		Case #MENU_ZCLintFix
 
@@ -666,22 +729,58 @@ Procedure ZC_LintFix_Do(iMenu.i)
 						Wend
 
 						If Mid(sLine, iCol, 1) = " " Or Mid(sLine, iCol, 1) = #TAB$
-							ZC_LintFix_SetLine(iLine, Left(sLine, iCol - 1) + "." + LCase(gsZCLintFixOld) + Mid(sLine, iCol))
-							bCheck = #True
+							bCheck = bZC_LintFix_AskSetLine(iLine, Left(sLine, iCol - 1) + "." + LCase(gsZCLintFixOld) + Mid(sLine, iCol))	; [ZC-QuickFix] shown first
 						EndIf
 
 					EndIf
 
+				Case #ZC_LintFix_TabsAll	; [ZC-TabsAll] added 28/11/2026 - every space-indented line, asked first, one undo step
+					iLines = SendEditorMessage(#SCI_GETLINECOUNT)
+					iAt = 0
+
+					For iTop = 0 To iLines - 1
+						sTop = GetLine(iTop)
+
+						If Left(sTop, 1) = " " And Trim(sTop) <> ""
+							iAt + 1
+						EndIf
+
+					Next
+
+					If iAt And MessageRequester(sZC_Tr("Linter - Fix"), sZC_TrF("%1 lines are indented with spaces.", Str(iAt)) + #LF$ + #LF$ + sZC_Tr("Indent them all with tabs (the tab length in the Preferences; spaces left over stay)?") + #LF$ + #LF$ + sZC_Tr("One Ctrl+Z takes it all back."), #PB_MessageRequester_YesNo | #PB_MessageRequester_Info) = #PB_MessageRequester_Yes
+						SendEditorMessage(#SCI_BEGINUNDOACTION)		; all the lines in one undo step (the one-line changes inside nest in it)
+
+						For iTop = 0 To iLines - 1
+							sTop = GetLine(iTop)
+
+							If Left(sTop, 1) = " " And Trim(sTop) <> ""
+								ZC_LintFix_SetLine(iTop, sZC_LintFix_TabIndent(sTop))
+							EndIf
+
+						Next
+
+						SendEditorMessage(#SCI_ENDUNDOACTION)
+						ChangeStatus(sZC_TrF("Linter - Fix: %1 lines indented with tabs (Ctrl+Z takes it back)", Str(iAt)), 5000)
+						bCheck = #True
+					EndIf
+
 				Case #ZC_LintFix_Tabs
-					ZC_LintFix_SetLine(iLine, sZC_LintFix_TabIndent(sLine))
-					bCheck = #True
+					bCheck = bZC_LintFix_AskSetLine(iLine, sZC_LintFix_TabIndent(sLine))	; [ZC-QuickFix] shown first
 
 				Case #ZC_LintFix_Debugger
 					iAt = FindString(LCase(sLine), "calldebugger")
 
 					If iAt
-						ZC_LintFix_SetLine(iLine, Left(sLine, iAt - 1) + ";" + Mid(sLine, iAt))
-						bCheck = #True
+						bCheck = bZC_LintFix_AskSetLine(iLine, Left(sLine, iAt - 1) + ";" + Mid(sLine, iAt))	; [ZC-QuickFix] shown first
+					EndIf
+
+				Case #ZC_LintFix_DebugStr	; [ZC-DebugStr] added 28/11/2026 - "Str" put in front of the bracket (found in the code, not in a string)
+					iAt = FindString(sZC_LintFix_Blank(sLine), gsZCLintFixOld)
+
+					If iAt
+						bCheck = bZC_LintFix_AskSetLine(iLine, Left(sLine, iAt - 1) + "Str" + Mid(sLine, iAt))
+					Else
+						ChangeStatus(sZC_TrF("Fix: %1 isn't on line %2 now - check the file again (Ctrl+Alt+L)", gsZCLintFixOld, Str(iLine + 1)), 5000)
 					EndIf
 
 				Case #ZC_LintFix_Speed		; [ZC-LintPreview] added 26/11/2026 - the window: the loop now / the faster way, Apply
@@ -695,8 +794,7 @@ Procedure ZC_LintFix_Do(iMenu.i)
 					Wend
 
 					If Left(Trim(Trim(sLine), #TAB$), 1) <> ";" And Trim(Trim(sLine), #TAB$) <> ""
-						ZC_LintFix_SetLine(iLine, Left(sLine, iAt) + ";" + Mid(sLine, iAt + 1))
-						bCheck = #True
+						bCheck = bZC_LintFix_AskSetLine(iLine, Left(sLine, iAt) + ";" + Mid(sLine, iAt + 1))	; [ZC-QuickFix] shown first
 					EndIf
 
 				Case #ZC_LintFix_Explicit
@@ -799,7 +897,7 @@ Procedure ZC_LintView_Refresh(bForce.b = #False)
 	Next
 
 	If iGadget <> -1 And IsGadget(iGadget)
-		iMask	= (1 << #ZC_Rules_Marker) | (1 << #ZC_Rules_MarkerStyle) | (1 << #ZC_Rules_MarkerSpeed)
+		iMask	= #ZC_Rules_MaskNotes	; [ZC-SpeedWorth] + the teal bulb (was the three markers)
 		iLine	= ScintillaSendMessage(iGadget, #SCI_MARKERNEXT, 0, iMask)
 
 		While iLine >= 0

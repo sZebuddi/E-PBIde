@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-LogTabs] ZC_LogTabs.pb, #ZC_LogTabs / #ZC_LogUnit / tab numbers; [ZC-Console] ZC_Console.pb included; 2026-11-23 [ZC-ShellMenu] ZC_ExpShellMenu.pb included; [ZC-ExpSearch] ZC_ExpSearch.pb included, freed at shutdown); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-11 ([ZC-ModTpl], [ZC-Versions]).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-29 ([ZC-Report] ZC_Report.pb included); 2026-11-28 ([ZC-BulbMargin] Declare ZC_Rules_SetupMargin() (was iZC_Rules_MarginWidth()); [ZC-QuickFix] ZC_QuickFix.pb included, its Declares, ZC_QF_Free() at shutdown); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-LogTabs] ZC_LogTabs.pb, #ZC_LogTabs / #ZC_LogUnit / tab numbers; [ZC-Console] ZC_Console.pb included; 2026-11-23 [ZC-ShellMenu] ZC_ExpShellMenu.pb included; [ZC-ExpSearch] ZC_ExpSearch.pb included, freed at shutdown); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-11 ([ZC-ModTpl], [ZC-Versions]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ; --------------------------------------------------------------------------------------------
 
@@ -129,6 +129,7 @@ XIncludeFile "ZC_FileHeader.pb" ; [ZC-FileHeader] added - must be before SourceM
 CompilerIf #ZC_Rules	; [ZC-Features]
 	Declare ZC_Rules_Check()	; [ZC-Rules] added - called by SaveSourceFile(), it is in ZC_Rules.pb (included near the end)
 	Declare ZC_Rules_RunNow()	; [ZC-LintKey] added - Tools > Run Linter (MainMenuEvent)
+	Declare ZC_Rules_SetupMargin()	; [ZC-BulbMargin] added 28/11/2026 - the light bulbs' own margin (ScintillaHighlighting.pb) - was Declare iZC_Rules_MarginWidth() [ZC-BulbSize]
 	; [ZC-LintView] added - the Linter notes beside the log, in ZC_LintView.pb (included after ZC_Rules.pb)
 	; [ZC-LintList] ZC_LintView_Callback() / ZC_LintView_Setup() went (no Scintilla now: a list)
 	Declare		ZC_LintView_Create()								; [ZC-LintList] once, in its tab (CreateGUI)
@@ -140,6 +141,12 @@ CompilerIf #ZC_Rules	; [ZC-Features]
 	Declare		ZC_LintView_Free()								; at shutdown
 	Declare		ZC_LintPreview_Open(iLine.i, sNote.s)			; [ZC-LintPreview] added 26/11/2026 - a [Speed] note: the faster way shown (ZC_LintPreview.pb)
 	Declare		ZC_LintFix_Do(iMenu.i)							; [ZC-LintFix] added 25/11/2026 - the Linter list's right-click menu chosen (MainMenuEvent)
+	; [ZC-QuickFix] added 28/11/2026 - the light bulb (ZC_QuickFix.pb, included after ZC_LintView.pb)
+	Declare		ZC_QF_Open(iLine.i, bAtCaret.b)					; Ctrl+. / a margin arrow clicked: the menu
+	Declare		ZC_QF_Do(iMenu.i)								; an item chosen from it (MainMenuEvent)
+	Declare.b	bZC_QF_MarginClick(iGadget.i, iLine.i, iModifiers.i)	; SCN_MARGINCLICK
+	Declare		ZC_QF_CaretHint(iGadget.i)						; SCN_UPDATEUI: the status bar light bulb
+	Declare		ZC_QF_Free()									; at shutdown
 CompilerEndIf
 CompilerIf #ZC_LogTabs	; [ZC-LogTabs] added 24/11/2026 - the tabs Log | Linter | Console, in ZC_LogTabs.pb (included near the end)
 	Declare		ZC_LogTabs_Setup()						; once, after the tabs are made (CreateGUI)
@@ -219,6 +226,7 @@ CompilerEndIf
 CompilerIf #ZC_XmlPreview	; [ZC-Features]
 	Declare ZC_XmlPreviewOpen()	; [ZC-XmlPreview] added - called by MainMenuEvent() (UserInterface.pb), it is in ZC_XmlPreview.pb (included near the end)
 CompilerEndIf
+Declare ZC_ReportOpen()	; [ZC-Report] added 29/11/2026 - called by MainMenuEvent() (UserInterface.pb), it is in ZC_Report.pb (included near the end)
 Declare ZC_GUIBuilderOpen()	; [ZC-GUILink] added 26/11/2026 - called by MainMenuEvent() (UserInterface.pb), it is in ZC_GUIBuilderLink.pb (included near the end)
 CompilerIf #ZC_Palette	; [ZC-Features]
 	Declare ZC_PaletteOpen()	; [ZC-Palette] added - called by MainMenuEvent() (UserInterface.pb), it is in ZC_Palette.pb (included near the end)
@@ -333,6 +341,7 @@ CompilerIf #ZC_Rules		; [ZC-Features]
 	XIncludeFile "ZC_Rules.pb"	; [ZC-Rules] added - checks Zeb's code rules on save (after ZC_CodeStyle.pb: uses its PureBasic names list)
 	XIncludeFile "ZC_LintView.pb"	; [ZC-LintView] added - the Linter notes left of the log (after ZC_Rules.pb: uses its markers, colours and levels)
 	XIncludeFile "ZC_LintPreview.pb"	; [ZC-LintPreview] added 26/11/2026 - "Show the faster way..." for a [Speed] note (after ZC_LintView.pb: uses its line tools)
+	XIncludeFile "ZC_QuickFix.pb"	; [ZC-QuickFix] added 28/11/2026 - the light bulb: Ctrl+. / the margin arrows (after ZC_LintView.pb: uses its fixes)
 CompilerEndIf
 CompilerIf #ZC_Console		; [ZC-Console] added 24/11/2026
 	XIncludeFile "ZC_Console.pb"	; the console (cmd / PowerShell / $SHELL) [ZC-LogTabs] in its own tab
@@ -365,6 +374,7 @@ CompilerIf #ZC_XmlPreview	; [ZC-Features]
 CompilerEndIf
 
 XIncludeFile "ZC_GUIBuilderLink.pb"	; [ZC-GUILink] added 26/11/2026 - Tools > GUI Builder... (starts ZC GUI Builder, its own program)
+XIncludeFile "ZC_Report.pb"	; [ZC-Report] added 29/11/2026 - Help > Report a Problem... (+ ZC_Report.xml; after ZC_FlowChart.pb: shows its version)
 
 CompilerIf #ZC_CallMap		; [ZC-Features]
 	XIncludeFile "ZC_CallMap.pb"	; [ZC-CallMap] added - Tools > Call Map (+ ZC_CallMap.xml)
@@ -1012,6 +1022,7 @@ Procedure ZC_FreeAll()
 	CompilerEndIf
 	CompilerIf #ZC_Rules	; [ZC-Features]
 		ZC_LintView_Free()							; ZC_LintView.pb: [ZC-LintView] its row list
+		ZC_QF_Free()								; ZC_QuickFix.pb: [ZC-QuickFix] its menu and arrays
 		ZC_LintPreview_Free()						; ZC_LintPreview.pb: [ZC-LintPreview] its list and regular expressions
 	CompilerEndIf
 	CompilerIf #ZC_Console	; [ZC-Console] added

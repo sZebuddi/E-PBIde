@@ -108,7 +108,7 @@ EndProcedure
 
 ; ZC_Snippets.txt read (again, when it has changed - looked at once every 2 seconds at most); made the first time
 Procedure ZC_Snip_Load()
-	Protected sFile.s = PureBasicConfigPath() + #ZC_Snip_File$, iFile.i, sLine.s, sKey.s, sText.s, qDate.q, iEnd.i, sDesc.s
+	Protected sFile.s = sZC_SettingsPath() + #ZC_Snip_File$, iFile.i, sLine.s, sKey.s, sText.s, qDate.q, iEnd.i, sDesc.s	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
 	Protected sGroup.s = #ZC_Snip_General$, sNextGroup.s, NewMap bGroup.b()
 
 	If ElapsedMilliseconds() - gqZCSnipLooked < 2000 And gqZCSnipDate <> -1
@@ -848,7 +848,7 @@ Procedure ZC_SnipEdit()
 	gqZCSnipLooked = 0
 	gqZCSnipDate = -1
 	ZC_Snip_Load()
-	LoadSourceFile(PureBasicConfigPath() + #ZC_Snip_File$)
+	LoadSourceFile(sZC_SettingsPath() + #ZC_Snip_File$)	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
 EndProcedure
 
 ; [ZC-SnipSave] is this line of ZC_Snippets.txt a [keyword] or a [[collection]] line?
@@ -869,7 +869,7 @@ EndProcedure
 ; [ZC-SnipSave] the snippet put into ZC_Snippets.txt under its collection (one of the same keyword taken out first).
 ; #True = written
 Procedure.b bZC_Snip_SaveToFile(sKey.s, sDesc.s, sGroup.s, List sCode.s())
-	Protected NewList sLine.s(), sFile.s = PureBasicConfigPath() + #ZC_Snip_File$, iFile.i, sText.s, bTake.b
+	Protected NewList sLine.s(), sFile.s = sZC_SettingsPath() + #ZC_Snip_File$, iFile.i, sText.s, bTake.b	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
 	Protected *pAt, bFound.b, sLow.s, bGeneral.b = Bool(LCase(sGroup) = LCase(#ZC_Snip_General$))
 
 	ZC_Snip_Load()		; made first if it isn't there yet
@@ -1138,7 +1138,7 @@ Procedure ZC_SnipSave()
 							ChangeStatus(sZC_TrF("Snippet %1 saved in %2 - type %1 then Ctrl+J", sKey, sGroup), 6000)	; [ZC-Lang3] in the IDE's language
 							bDone = #True
 						Else
-							MessageRequester(sZC_Tr("Save Selection as Snippet"), sZC_TrF("Could not write %1", PureBasicConfigPath() + #ZC_Snip_File$), #PB_MessageRequester_Error)	; [ZC-Lang3] in the IDE's language
+							MessageRequester(sZC_Tr("Save Selection as Snippet"), sZC_TrF("Could not write %1", sZC_SettingsPath() + #ZC_Snip_File$), #PB_MessageRequester_Error)	; [ZC-Lang3] in the IDE's language	; [ZC-Portable] beside the preferences (was PureBasicConfigPath())
 						EndIf
 
 				EndSelect

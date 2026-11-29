@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Rules] New file - added by Zeb & Claude, 2026-11-15
-;  Last updated : 26/11/2026 18:39 UK   (version 19 [ZC-ContNames] lists / arrays / maps named by their kind - gll_ ll_ garr_ arr_ gmp_ mp_ (Zeb's naming), the type letter is for plain variables only; [ZC-BareName] a suggested name drops the old prefix (was gsGlsScan); [ZC-FreshStr] no [Speed] note for s + ... in a loop when s was set afresh with = earlier in that loop);  26/11/2026 15:44 UK   (version 18 [ZC-LintPreview] the Peek / Poke note names the pointer type that matches (PokeB -> *p.Byte\b, was always *p.Word\w));  26/11/2026 14:46 UK   (version 17 [ZC-ConstRes] a constant PureBasic already has: "[Advisory] #X: constant already defined in the residents" (was a [Clash]));  25/11/2026 08:35 UK   (version 16 [ZC-FastCode] sZC_Rules_Code() in one pass with pointers (was a new
+;  Last updated : 29/11/2026 11:45 UK   (version 28 [ZC-SpeedShort] a [Speed?] note short: the reason first, no long tail - it ran off the screen);  29/11/2026 00:55 UK   (version 28 [ZC-SpeedWorth] a [Speed] note only where it can matter: the loop's likely size decides - a fixed loop up to 1000 gets none, a loop over a string's length / a variable is [Speed?] "unsure" (teal bulb), files / lists / databases / folders / loops inside loops stay [Speed]; one note per name per loop, "(n places)"; marker 10 (taken from the issues: they have 5 - 9 now) is the teal bulb);  28/11/2026 20:50 UK   (version 27 [ZC-FoldNotes] a fold line (Procedure ...) with notes inside its block gets a grey bulb (folded, they are hidden));  28/11/2026 20:30 UK   (version 26 [ZC-BulbMargin] the bulbs in their own margin (2) beside the code - a fold box hid them on Procedure / If lines; margin 1 back to 15 pixels);  28/11/2026 20:05 UK   (version 25 [ZC-BulbSize] the light bulbs bigger, sized to the line: Small / Medium / Large in Preferences > Editor, the margin widened to fit);  28/11/2026 19:52 UK   (version 24 [ZC-Bulb] the margin marks are light bulbs in the level's colour (red / amber / blue) - were short arrows);  28/11/2026 19:38 UK   (version 23 [ZC-NoPeekS] rule 11 leaves PeekS() / PokeS() alone - one call for the whole string, nothing per character to save);  28/11/2026 19:25 UK   (version 22 [ZC-TabsAll] more than 5 lines indented with spaces: one note for the file, on the first of them ("168 lines are indented with spaces") - was a note on every line);  28/11/2026 19:18 UK   (version 21 [ZC-OwnFile] every file is checked in full except the IDE's own source (in a PureBasicIDE folder, or with the Fantaisie Software copyright at the top) - a file indented with spaces was taken for IDE source and only its [ZC-...] lines checked; [ZC-DebugRisk] rule 15 is a [Risk]: PureBasic won't compile a bracket joined to a string);  28/11/2026 18:44 UK   (version 20 [ZC-DebugStr] rule 15: Debug "text" + (a / b) -> consider Str(a / b), a [Style] note the light bulb can fix);  26/11/2026 18:39 UK   (version 19 [ZC-ContNames] lists / arrays / maps named by their kind - gll_ ll_ garr_ arr_ gmp_ mp_ (Zeb's naming), the type letter is for plain variables only; [ZC-BareName] a suggested name drops the old prefix (was gsGlsScan); [ZC-FreshStr] no [Speed] note for s + ... in a loop when s was set afresh with = earlier in that loop);  26/11/2026 15:44 UK   (version 18 [ZC-LintPreview] the Peek / Poke note names the pointer type that matches (PokeB -> *p.Byte\b, was always *p.Word\w));  26/11/2026 14:46 UK   (version 17 [ZC-ConstRes] a constant PureBasic already has: "[Advisory] #X: constant already defined in the residents" (was a [Clash]));  25/11/2026 08:35 UK   (version 16 [ZC-FastCode] sZC_Rules_Code() in one pass with pointers (was a new
 ;                 string per character); Ctrl+Alt+L timed in the debug log);  25/11/2026 07:46 UK   (version 15 [ZC-LintDim] unused code greyed out: a variable declared but never used
 ;                 (its name), a procedure never called or used (all of it, to its EndProcedure) - cleared with the notes);
 ;                 24/11/2026 17:29 UK   (version 14 [ZC-LintColours] each tag its own colour: [Leak] / [Risk] red, [Clash] orange, [Advisory] yellow,
@@ -20,7 +20,7 @@
 ;                 with its own colour: [Danger] red, [Style] amber, [Speed] blue; "; lint-ok" on a line or "; lint-off" in the file silences it);  17/11/2026 06:10 UK   (version 2 [ZC-Switches] the on/off switch is in Preferences > Editor; switched off, a save clears the old marks);  15/11/2026 22:20 UK   (version 1)
 ;
 ;  The Linter ([ZC-Lint] named so for users; was "Zeb's Rules checker"): each time a source is saved, its code is checked against Zeb's rules. Each
-;  line that breaks one gets an orange arrow in the margin and a boxed note under it saying why.
+;  line that breaks one gets an orange arrow in the margin and a boxed note under it saying why.  [ZC-Bulb] a light bulb now (version 24)
 ;  The next save checks again, so a note goes once its line is put right.
 ;    1. a procedure's name prefix matches its return type (Procedure.s sName(), Procedure.b bName())
 ;    2. no variable, parameter, procedure or constant has the name of a PureBasic keyword, command,
@@ -28,15 +28,17 @@
 ;    3. what is made gets freed: AllocateMemory / AllocateStructure, images, fonts, files, mutexes,
 ;       semaphores, regular expressions, XML, JSON, NewList, NewMap and Dim - noted when this file
 ;       never frees it (freed in another file? the note can be ignored)
-;    4. indenting is done with tabs, not spaces
+;    4. indenting is done with tabs, not spaces  [ZC-TabsAll] more than #ZC_Rules_SpaceMany lines: one note for the
+;       whole file, on the first of them (the light bulb: "Indent the whole file with tabs")
 ;  [ZC-Lint] version 3: each note has a level, shown by the colour of its margin arrow and its note:
 ;  [ZC-LintTags] version 12: the tags say what kind of problem it is (was [Danger] for 2, 3, 5, 7, 13 and [Warning] for 9):
 ;    [Leak]		red		- made and never freed: 3 (the Garbage Cleaner, Tools > Garbage Cleaner, can write the Free...() lines)
-;    [Risk]		red		- code that won't do what you think: 7, 13
+;    [Risk]		red		- code that won't do what you think: 7, 13, 15  [ZC-DebugRisk] (15 was [Style])
 ;    [Clash]		orange	- a name PureBasic already uses: 2 (legal - it compiles - but easy to mix up)  [ZC-LintColours] (was amber)
 ;    [Advisory]	yellow	- worth a look, not a bug: 5, 9  [ZC-LintColours] (was amber)
 ;    [Style]		green	- house rules: 1, 4, 6, 8, 14  [ZC-LintColours] (was amber; the margin arrow of all three stays amber)
 ;    [Speed]		blue	- 10 - 12
+;    [Speed?]	teal	- 10 - 12 when the loop's size can't be told (it may not be worth changing)  [ZC-SpeedWorth]
 ;  [ZC-LintUnder] the name, parameter or code a [Leak] / [Risk] / [Clash] / [Advisory] note is about is underlined
 ;  in the editor (a thick line, red or amber), so the eye goes straight to it
 ;  (red here is only the arrow and the note - the IDE's own red error line is a whole-line background)
@@ -51,6 +53,7 @@
 ;  inside a For / ForEach / While / Repeat loop:
 ;   10. DialogGadget() - looks the gadget up by name on every pass: look it up once before the loop
 ;   11. Peek... / Poke... - a function call on every pass: a typed pointer (*p.Word\w) is one instruction
+;       [ZC-NoPeekS] not PeekS() / PokeS(): one call for the whole string (-1 = up to the null), nothing to save
 ;   12. building a string with + - every + copies the whole string again
 ;  [ZC-LintPtrDef] added (version 5):
 ;   13. "Protected.i *p, x" - the keyword's type goes to every name on the line, pointers too, and PureBasic stops
@@ -61,10 +64,16 @@
 ;       Not noted: ProcedureDLL / ProcedureCDLL (exports), Runtime procedures, names declared in a DeclareModule.
 ;       With no project open, the .pb / .pbi / .pbf files in this file's folder are looked in too; a caller anywhere
 ;       else is only seen when its file is open - else "; lint-ok".
+;  [ZC-DebugStr] added (version 20):
+;   15. Debug "text" + (a / b) - maths in brackets joined to the text: Zeb's rule is Str(a / b) (not when the bracket
+;       holds a string, a $ name, an s / gs name, a constant or an address)  [ZC-DebugRisk] a [Risk]: PureBasic refuses it
+;       ("Parenthesis '(' are not allowed in string operations")
 ;  Silencing: "; lint-ok" in a line's comment skips that line's notes; "; lint-off" anywhere in a file skips the file.
 ;  Your own files (indented mostly with tabs) are checked line by line. In the IDE's original files
 ;  (indented with spaces) only the lines carrying a [ZC-...] mark are checked, so its stock code
-;  isn't flagged.
+;  isn't flagged.  [ZC-OwnFile] changed 28/11/2026: only a file in a PureBasicIDE folder or with the Fantaisie Software
+;  copyright in its first lines can be "the IDE's" (and then only when it is indented mostly with spaces); every other
+;  file - downloaded examples, forum code indented with spaces - is checked in full.
 ;  Called by SaveSourceFile() (SourceManagement.pb); declared in PureBasic.pb.
 ;  Built in unless the compile line has ZC_Rules=0 (ZC_Features.pb). Its version: ZC_Version.pbi.
 ; --------------------------------------------------------------------------------------------
@@ -78,8 +87,16 @@
 #ZC_Rules_Red			= $4646FF	; [ZC-Lint] BGR: [Leak] / [Risk] ([ZC-LintTags] was [Danger])
 #ZC_Rules_Amber			= $00B0FF	; [ZC-Lint] BGR: [Style] (the old orange was $0090FF)
 #ZC_Rules_Blue			= $FFA050	; [ZC-Lint] BGR: [Speed]
+#ZC_Rules_MarkerMaybe	= 10		; [ZC-SpeedWorth] added 29/11/2026 - the teal bulb: [Speed?] (the issues now use 5 - 9, Common.pb)
+#ZC_Rules_Teal			= $B0BE38	; [ZC-SpeedWorth] BGR: [Speed?] teal
+#ZC_Rules_StyleMaybe	= 246		; [ZC-SpeedWorth] [Speed?] notes (247 - 248 change bars, 249 the lens, 250 - 254 the Linter)
+#ZC_Rules_LoopSmall		= 1000		; [ZC-SpeedWorth] a For loop to a fixed number up to this: no [Speed] note (nothing to gain)
+#ZC_Rules_MarkerInside	= 24		; [ZC-FoldNotes] added 28/11/2026 - a grey bulb: notes inside this fold's block (24 is free: 25 - 31 are the fold marks)
+#ZC_Rules_Inside		= $C8C8C8	; [ZC-FoldNotes] its colour (grey)
+#ZC_Rules_MaskNotes		= (1 << #ZC_Rules_Marker) | (1 << #ZC_Rules_MarkerStyle) | (1 << #ZC_Rules_MarkerSpeed) | (1 << #ZC_Rules_MarkerMaybe)	; [ZC-SpeedWorth] the bulbs of a line's own notes (the QuickFix, the list, the margin)
 #ZC_Rules_MaxNotes		= 300		; most lines noted in one file
 #ZC_Rules_MarkArrow		= 4			; Scintilla's SC_MARK_SHORTARROW
+#ZC_Rules_SpaceMany		= 5			; [ZC-TabsAll] added 28/11/2026 - more space-indented lines than this: one note for the file
 #ZC_Rules_Orange		= $0090FF	; BGR [ZC-Lint] no longer used (the three level colours below)
 #ZC_Rules_TagOrange		= $288CFF	; [ZC-LintColours] BGR: [Clash] orange
 #ZC_Rules_TagYellow		= $3CD2F0	; [ZC-LintColours] BGR: [Advisory] yellow
@@ -148,6 +165,15 @@ EndStructure
 
 ; [ZC-Cleanup] what is made and never freed, handed to the Garbage Cleaner (ZC_Cleanup.pb), which writes the Free...() lines
 Global NewList gstZCCleanMade.ZC_RulesMade()
+
+Structure ZC_RulesSpeed	; [ZC-SpeedWorth] added 29/11/2026 - one [Speed] note waiting for its loop to end (the loop's size decides its level)
+	iLine.i		; where it is shown (the first place)
+	sKey.s		; the rule and the name: "add|stext" - the same key in the same loops = one note, "(n places)"
+	sChain.s	; the loops it is in, outermost first: ",3,7"
+	sHead.s		; the text before the places: "sText is built up with + in a loop"
+	sTail.s		; and after: " - each + copies ..."
+	iPlaces.i
+EndStructure
 
 Structure ZC_RulesUnder	; [ZC-LintUnder] one thing to underline in the editor
 	iLine.i		; 0 based
@@ -227,6 +253,148 @@ Procedure ZC_Rules_Note(Map sNote.s(), iLine.i, sText.s)
 		sNote(sKey) = sText
 	EndIf
 
+EndProcedure
+
+; [ZC-SpeedWorth] added 29/11/2026 - how big a loop is likely to be, from the line that opens it (sFirst: for / foreach /
+; while / repeat). 0 = small (a For to a fixed number up to #ZC_Rules_LoopSmall: nothing to gain), 1 = can't tell (a string's
+; length, a variable, a While / Repeat that reads nothing), 2 = big (a list, a file, a database, a folder). + 10 = a While /
+; Repeat that a line inside it can still prove big (it reads a file ...). gsZCRulesLoopWhat: what decides its size
+Global gsZCRulesLoopWhat.s
+Global giZCRulesReBig.i		; the calls that walk through something big: Eof(), ReadString(), NextElement() ...
+
+Procedure.i iZC_Rules_LoopClass(sStatement.s, sFirst.s)
+	Protected sLow.s = LCase(sStatement), iAt.i, sTo.s, sToLow.s, iClass.i
+
+	gsZCRulesLoopWhat = "the loop"
+
+	Select sFirst
+		Case "foreach"
+			gsZCRulesLoopWhat = "the list"
+			iClass = 2
+
+		Case "for"
+			iAt = FindString(sLow, " to ")
+
+			If iAt = 0
+				ProcedureReturn 1
+			EndIf
+
+			sTo = Trim(Mid(sStatement, iAt + 4))
+			iAt = FindString(LCase(sTo), " step ")
+
+			If iAt
+				sTo = Trim(Left(sTo, iAt - 1))
+			EndIf
+
+			sToLow				= LCase(sTo)
+			gsZCRulesLoopWhat	= sTo
+
+			If sTo <> "" And (Str(Val(sTo)) = sTo Or (Left(sTo, 1) = "$" And Val(sTo) > 0))	; a fixed number (or $hex)
+
+				If Val(sTo) <= #ZC_Rules_LoopSmall
+					iClass = 0
+				Else
+					iClass = 2
+				EndIf
+
+			ElseIf FindString(sToLow, "listsize(") Or FindString(sToLow, "mapsize(") Or FindString(sToLow, "arraysize(") Or FindString(sToLow, "lof(") Or FindString(sToLow, "filesize(") Or FindString(sToLow, "countstring(")
+				iClass = 2
+			Else
+				iClass = 1		; Len(sName), iCount, #MAX ... - can't tell
+			EndIf
+
+		Case "while"
+
+			If giZCRulesReBig And MatchRegularExpression(giZCRulesReBig, sStatement)
+				iClass = 2
+			Else
+				gsZCRulesLoopWhat	= "the loop (" + Trim(Mid(sStatement, FindString(sLow, "while") + 5)) + ")"
+				iClass				= 11
+			EndIf
+
+		Default		; repeat
+			iClass = 11
+	EndSelect
+
+	ProcedureReturn iClass
+EndProcedure
+
+; [ZC-SpeedWorth] added 29/11/2026 - a [Speed] note kept until its loops end; the same rule and name in the same loops
+; again only counts a place
+Procedure ZC_Rules_SpeedNote(List stSpeed.ZC_RulesSpeed(), iLine.i, sKey.s, sChain.s, sHead.s, sTail.s)
+
+	ForEach stSpeed()
+
+		If stSpeed()\sKey = sKey And stSpeed()\sChain = sChain
+
+			If stSpeed()\iLine <> iLine
+				stSpeed()\iPlaces + 1
+			EndIf
+
+			ProcedureReturn
+		EndIf
+
+	Next
+
+	AddElement(stSpeed())
+	stSpeed()\iLine		= iLine
+	stSpeed()\sKey		= sKey
+	stSpeed()\sChain	= sChain
+	stSpeed()\sHead		= sHead
+	stSpeed()\sTail		= sTail
+	stSpeed()\iPlaces	= 1
+EndProcedure
+
+; [ZC-SpeedWorth] added 29/11/2026 - the loops are done: each kept note gets its level from the loops it is in (the
+; biggest; two that can't be told inside each other count as big) - small: no note, can't tell: [Speed?], big: [Speed]
+Procedure ZC_Rules_SpeedFlush(Map sNote.s(), List stSpeed.ZC_RulesSpeed(), Map iLoopClass.i(), Map sLoopWhat.s())
+	Protected iIndex.i, sId.s, iClass.i, iEach.i, iBusy.i, sWhat.s, sPlaces.s
+
+	ForEach stSpeed()
+		iClass	= 0
+		iBusy	= 0
+		sWhat	= ""
+
+		For iIndex = 2 To CountString(stSpeed()\sChain, ",") + 1
+			sId = StringField(stSpeed()\sChain, iIndex, ",")
+
+			If sId <> "" And FindMapElement(iLoopClass(), sId)
+				iEach = iLoopClass() % 10
+
+				If iEach > iClass
+					iClass = iEach
+				EndIf
+
+				If iEach >= 1
+					iBusy + 1
+				EndIf
+
+				If iEach = 1 And FindMapElement(sLoopWhat(), sId)
+					sWhat = sLoopWhat()			; the innermost loop that can't be told
+				EndIf
+
+			EndIf
+
+		Next
+
+		If iBusy >= 2
+			iClass = 2		; a loop inside a loop
+		EndIf
+
+		sPlaces = ""
+
+		If stSpeed()\iPlaces > 1
+			sPlaces = " (" + Str(stSpeed()\iPlaces) + " places)"
+		EndIf
+
+		Select iClass
+			Case 1	: ZC_Rules_Note(sNote(), stSpeed()\iLine, "[Speed?] " + stSpeed()\sHead + sPlaces + " - only worth changing if " + sWhat + " can get big")	; [ZC-SpeedShort] the reason first, the long tail left to the light bulb (was + sTail + " - unsure: worth it only if ...")
+			Case 2	: ZC_Rules_Note(sNote(), stSpeed()\iLine, "[Speed] " + stSpeed()\sHead + sPlaces + stSpeed()\sTail)
+		EndSelect
+
+	Next
+
+	ClearList(stSpeed())
 EndProcedure
 
 ; [ZC-LintUnder] added 24/11/2026 - something on a line to underline when its note is shown
@@ -638,6 +806,83 @@ Procedure.s sZC_Rules_FreshName(sStatement.s)
 	ProcedureReturn sName
 EndProcedure
 
+; [ZC-DebugStr] added 28/11/2026 - rule 15: Debug "text" + (maths) - the first bracket joined with + to a line that has a
+; string, holding + - * / % and no string of its own (no quote, no $, no s / gs name): "(a / b)" back, "" = none.
+; sCode is the line with its strings emptied and its comment cut (sZC_Rules_Code()), so a place in it is a place in the line
+Procedure.s sZC_Rules_DebugMaths(sCode.s)
+	Protected iPos.i, iOpen.i, iDepth.i, iEnd.i, sInside.s, sBefore.s, sWord.s, iWord.i, sChar.s
+
+	If FindString(sCode, #DQUOTE$) = 0
+		ProcedureReturn ""		; no text on the line: nothing is joined to a string
+	EndIf
+
+	iPos = 1
+
+	Repeat
+		iOpen = FindString(sCode, "(", iPos)
+
+		If iOpen = 0
+			Break
+		EndIf
+
+		iPos	= iOpen + 1
+		sBefore	= RTrim(RTrim(Left(sCode, iOpen - 1)), #TAB$)
+
+		If Right(sBefore, 1) <> "+"
+			Continue			; a function call or a bracket not joined with +
+		EndIf
+
+		; its closing bracket
+		iDepth	= 0
+		iEnd	= 0
+
+		For iWord = iOpen To Len(sCode)
+			sChar = Mid(sCode, iWord, 1)
+
+			If sChar = "("
+				iDepth + 1
+			ElseIf sChar = ")"
+				iDepth - 1
+
+				If iDepth = 0
+					iEnd = iWord
+					Break
+				EndIf
+
+			EndIf
+
+		Next
+
+		If iEnd = 0
+			Break
+		EndIf
+
+		sInside = Mid(sCode, iOpen + 1, iEnd - iOpen - 1)
+
+		If FindString(sInside, #DQUOTE$) Or FindString(sInside, "$") Or FindString(sInside, "@") Or FindString(sInside, "#")
+			Continue			; a string, an address or a constant (#PI ... or a string one) in it: left alone
+		EndIf
+
+		If FindString(sInside, "+") = 0 And FindString(sInside, "-") = 0 And FindString(sInside, "*") = 0 And FindString(sInside, "/") = 0 And FindString(sInside, "%") = 0
+			Continue			; no maths
+		EndIf
+
+		; a name that looks like a string (sName, gsName) - it may be text joined with +
+		For iWord = 1 To CountString(sInside, " ") + 1
+			sWord = Trim(StringField(ReplaceString(ReplaceString(ReplaceString(ReplaceString(ReplaceString(ReplaceString(sInside, "(", " "), ")", " "), "+", " "), "-", " "), "*", " "), "/", " "), iWord, " "))
+
+			If (Left(sWord, 1) = "s" And Len(sWord) > 1 And Mid(sWord, 2, 1) <> LCase(Mid(sWord, 2, 1))) Or (Left(sWord, 2) = "gs" And Len(sWord) > 2 And Mid(sWord, 3, 1) <> LCase(Mid(sWord, 3, 1)))
+				ProcedureReturn ""
+			EndIf
+
+		Next
+
+		ProcedureReturn Mid(sCode, iOpen, iEnd - iOpen + 1)
+	ForEver
+
+	ProcedureReturn ""
+EndProcedure
+
 ; [ZC-Lint] the [Style] text when a variable's name prefix doesn't match its type ("" = fine or not checked)
 ; [ZC-LintFull] changed 24/11/2026 - + sKind; written out in full: "List Rep.s() is of type String -> consider prefixing -> List sRep.s()"
 Procedure.s sZC_Rules_VarPrefix(sName.s, sType.s, sKeyword.s, sKind.s)
@@ -738,6 +983,8 @@ Procedure ZC_Rules_ClearMarks()
 	SendEditorMessage(#SCI_MARKERDELETEALL, #ZC_Rules_Marker)
 	SendEditorMessage(#SCI_MARKERDELETEALL, #ZC_Rules_MarkerStyle)
 	SendEditorMessage(#SCI_MARKERDELETEALL, #ZC_Rules_MarkerSpeed)
+	SendEditorMessage(#SCI_MARKERDELETEALL, #ZC_Rules_MarkerInside)	; [ZC-FoldNotes]
+	SendEditorMessage(#SCI_MARKERDELETEALL, #ZC_Rules_MarkerMaybe)	; [ZC-SpeedWorth]
 	SendEditorMessage(#SCI_ANNOTATIONCLEARALL)
 	SendEditorMessage(#SCI_SETINDICATORCURRENT,	#ZC_Rules_IndRed)		; [ZC-LintUnder] the underlines go too
 	SendEditorMessage(#SCI_INDICATORCLEARRANGE,	0, SendEditorMessage(#SCI_GETLENGTH))
@@ -771,6 +1018,7 @@ Procedure.i iZC_Rules_TagColour(sNoteLine.s)
 		Case "[Clash"			: ProcedureReturn #ZC_Rules_TagOrange
 		Case "[Advisory"		: ProcedureReturn #ZC_Rules_TagYellow
 		Case "[Style"			: ProcedureReturn #ZC_Rules_TagGreen
+		Case "[Speed?"			: ProcedureReturn #ZC_Rules_Teal		; [ZC-SpeedWorth]
 	EndSelect
 
 	ProcedureReturn #ZC_Rules_Blue
@@ -972,20 +1220,155 @@ EndProcedure
 
 Global gsZCRulesHow.s = "Saved"	; [ZC-LintKey] added 24/11/2026 - the status line's first word: "Saved" (on save) or "Checked" (Run Linter)
 
+; [ZC-Bulb] added 28/11/2026 - the margin marks are light bulbs (were short arrows), each in its level's colour: a round
+; glass with a light spot, on a grey screw base. An RGBA image marker sized to the margin and the line (the minimap's jump
+; arrow is made the same way). iColour is BGR as Windows keeps it (Red() / Green() / Blue() read it the right way round)
+CompilerIf Defined(SCI_RGBAIMAGESETWIDTH, #PB_Constant) = #False
+	#SCI_RGBAIMAGESETWIDTH		= 2624
+CompilerEndIf
+CompilerIf Defined(SCI_RGBAIMAGESETHEIGHT, #PB_Constant) = #False
+	#SCI_RGBAIMAGESETHEIGHT		= 2625
+CompilerEndIf
+CompilerIf Defined(SCI_MARKERDEFINERGBAIMAGE, #PB_Constant) = #False
+	#SCI_MARKERDEFINERGBAIMAGE	= 2626
+CompilerEndIf
+
+; [ZC-BulbSize] added 28/11/2026 - the bulb's size in pixels for the editor's line height: Small 70 %, Medium 85 %,
+; Large 100 % of the line (giZCBulbSize, Preferences > Editor)
+Procedure.i iZC_Rules_BulbPixels()
+	Protected iLineH.i = SendEditorMessage(#SCI_TEXTHEIGHT, 0, 0), iSize.i
+
+	Select giZCBulbSize
+		Case 0		: iSize = iLineH * 70 / 100
+		Case 2		: iSize = iLineH
+		Default		: iSize = iLineH * 85 / 100
+	EndSelect
+
+	If iSize < 9
+		iSize = 9
+	EndIf
+
+	ProcedureReturn iSize
+EndProcedure
+
+; [ZC-BulbSize] added 28/11/2026 - the bulbs' margin width: the bulb and a little room
+; [ZC-BulbMargin] changed 28/11/2026 - for the bulbs' own margin (was the symbol margin, never under 15)
+Procedure.i iZC_Rules_MarginWidth()
+	ProcedureReturn iZC_Rules_BulbPixels() + 4
+EndProcedure
+
+; [ZC-BulbMargin] added 28/11/2026 - the light bulbs get their own margin (2, unused by the IDE: it folds in margin 1),
+; between the symbols and the code. In margin 1 a fold box (Procedure, If ...) was drawn over the bulb, so a fold line
+; showed no bulb. Margin 1 keeps everything else (breakpoints, errors, bookmarks, the fold boxes) at the IDE's 15 pixels.
+#ZC_Rules_BulbMargin	= 2
+Procedure ZC_Rules_SetupMargin()
+	Protected iMask.i = #ZC_Rules_MaskNotes | (1 << #ZC_Rules_MarkerInside)	; [ZC-FoldNotes] + the grey bulb  [ZC-SpeedWorth] + the teal one (#ZC_Rules_MaskNotes)
+
+	SendEditorMessage(#SCI_SETMARGINTYPEN,		#ZC_Rules_BulbMargin,	#SC_MARGIN_SYMBOL)
+	SendEditorMessage(#SCI_SETMARGINMASKN,		#ZC_Rules_BulbMargin,	iMask)
+	SendEditorMessage(#SCI_SETMARGINSENSITIVEN,	#ZC_Rules_BulbMargin,	1)			; clicked: the light bulb menu
+	SendEditorMessage(#SCI_SETMARGINMASKN,		1,						~iMask)		; not in margin 1 any more
+
+	If SendEditorMessage(#SCI_GETMARGINWIDTHN, #ZC_Rules_BulbMargin, 0) <> iZC_Rules_MarginWidth()
+		SendEditorMessage(#SCI_SETMARGINWIDTHN,	#ZC_Rules_BulbMargin,	iZC_Rules_MarginWidth())
+	EndIf
+
+EndProcedure
+
+Procedure ZC_Rules_BulbDefine(iMarker.i, iColour.i)
+	Protected iSize.i, *pPixels, iX.i, iY.i, iPos.i
+	Protected fCx.f, fCy.f, fR.f, fDist.f, fAlpha.f, fSpot.f, fMix.f, iR.i, iG.i, iB.i, iA.i
+	Protected fNeckTop.f, fNeckHalf.f
+
+	; [ZC-BulbSize] changed 28/11/2026 - the size chosen in the Preferences, the margin widened to fit (was the margin's
+	; 15 pixels less 2: too small); Scintilla puts the image in the middle of the margin and the line
+	iSize = iZC_Rules_BulbPixels()
+
+	ZC_Rules_SetupMargin()		; [ZC-BulbMargin] their own margin, as wide as the bulb (was margin 1 widened)
+
+	fCx			= (iSize - 1) / 2.0
+	fR			= iSize * 0.36				; the glass
+	fCy			= fR + 0.5
+	fNeckTop	= fCy + fR * 0.70			; the base starts under the glass
+	fNeckHalf	= iSize * 0.18
+
+	*pPixels = AllocateMemory(iSize * iSize * 4)	; all 0: see-through
+
+	If *pPixels = 0
+		ProcedureReturn
+	EndIf
+
+	For iY = 0 To iSize - 1
+
+		For iX = 0 To iSize - 1
+			iA		= 0
+			fDist	= Sqr((iX - fCx) * (iX - fCx) + (iY - fCy) * (iY - fCy))
+			fAlpha	= fR + 0.5 - fDist		; > 0 inside the glass, its edge smoothed over one pixel
+
+			If fAlpha > 0
+				If fAlpha > 1 : fAlpha = 1 : EndIf
+
+				; the light spot, up and left: the colour mixed towards white
+				fSpot	= Sqr((iX - (fCx - fR * 0.35)) * (iX - (fCx - fR * 0.35)) + (iY - (fCy - fR * 0.35)) * (iY - (fCy - fR * 0.35)))
+				fMix	= 0
+
+				If fSpot < fR * 0.40
+					fMix = 0.55 * (1 - fSpot / (fR * 0.40))
+				EndIf
+
+				iR = Red(iColour)	+ (255 - Red(iColour))		* fMix
+				iG = Green(iColour)	+ (255 - Green(iColour))	* fMix
+				iB = Blue(iColour)	+ (255 - Blue(iColour))		* fMix
+				iA = 255 * fAlpha
+			ElseIf iY >= fNeckTop And Abs(iX - fCx) <= fNeckHalf
+				; the screw base: grey, a darker line every other row
+				If (iY - Int(fNeckTop)) % 2
+					iR = 110 : iG = 110 : iB = 110
+				Else
+					iR = 185 : iG = 185 : iB = 185
+				EndIf
+
+				iA = 255
+			EndIf
+
+			If iA
+				iPos = (iY * iSize + iX) * 4
+				PokeA(*pPixels + iPos,		iR)		; R
+				PokeA(*pPixels + iPos + 1,	iG)		; G
+				PokeA(*pPixels + iPos + 2,	iB)		; B
+				PokeA(*pPixels + iPos + 3,	iA)		; A
+			EndIf
+
+		Next
+
+	Next
+
+	SendEditorMessage(#SCI_RGBAIMAGESETWIDTH,		iSize,	0)
+	SendEditorMessage(#SCI_RGBAIMAGESETHEIGHT,		iSize,	0)
+	SendEditorMessage(#SCI_MARKERDEFINERGBAIMAGE,	iMarker, *pPixels)	; (Scintilla copies the pixels)
+	FreeMemory(*pPixels)	; cleanup
+EndProcedure
+
 Procedure ZC_Rules_Check()
 	Protected NewMap sNote.s()
 	Protected NewList sName.s()
 	Protected NewList stMade.ZC_RulesMade()
 	Protected NewMap bFreed.b()				; every Free...() / CloseFile() call in the file: "freeimage(iimg)"
+	Protected NewList iShown.i(), NewMap bInside.b(), iParent.i	; [ZC-FoldNotes] the lines whose notes are shown, the fold lines with notes inside
+	Protected iSpaceLines.i, iSpaceFirst.i = -1	; [ZC-TabsAll] the lines indented with spaces: how many, the first
+	Protected NewList iSpaceLine.i()			; [ZC-TabsAll] and which (a note each when there are only a few)
+	Protected bIdeSource.b		; [ZC-OwnFile] the IDE's own source: in a PureBasicIDE folder or with the Fantaisie copyright at the top
 	Protected iLines.i, iLine.i, iTabs.i, iSpaces.i, bOwn.b, sLine.s, sCode.s, sText.s, sKind.s, sWhat.s
 	Protected iReProc.i, iReDecl.i, iReConst.i, iReNew.i, iReAssign.i, iReConstId.i, iReFree.i, iCount.i
 	; [ZC-Lint] added
 	Protected NewList stVar.ZC_RulesVar()	; declared variables (unused check, prefix check)
 	Protected NewMap iUse.i()				; how often each name shows: "p3:icount" (in procedure 3), "f:icount" (anywhere)
 	Protected iReWord.i, iRePeek.i, iReStrAdd.i, iProc.i, bInProc.b, iLoop.i, sExit.s, bExplicit.b, sFirst.s, sDefault.s
+	Protected sDebugMaths.s					; [ZC-DebugStr] rule 15: the bracket found ("" = none)
 	Protected sFresh.s = "|", sFreshName.s	; [ZC-FreshStr] names set afresh with = in the loop we're in: "|sfile|stext|"
 	Protected sStatement.s, iIndex.i, iStatements.i, sKey.s, iRules.i, iLints.i, iSpeeds.i, bOff.b, sLow.s	; iRules / iLints / iSpeeds = red / amber / blue notes [ZC-LintTags]
 	Protected iTop.i, iLevel.i, iStyle.i, iByte.i, iLen.i, *Styles
+	Protected iMaybes.i, bMaybeOnly.b		; [ZC-SpeedWorth] the [Speed?] notes, a line with only those
 	Protected iReAsmData.i, iReAsmLabel.i, iReAsmJump.i, iRePbJump.i, bAsmData.b, bAsmLabel.b	; [ZC-LintAsmData] rule 7 and inline assembly
 	Protected NewMap bJumpTo.b()			; [ZC-LintAsmData] every label a jump / Goto has named so far (small letters)
 	Protected NewList stPtrVar.ZC_RulesVar()	; [ZC-LintPtrDef2] rule 13: the names of a declaration with their types
@@ -999,6 +1382,10 @@ Procedure ZC_Rules_Check()
 	Protected iReDeclare.i, iReInclude.i, bInDeclMod.b, iUses.i, sInc.s		; [ZC-LintUnused]
 	Protected NewList stUnder.ZC_RulesUnder()	; [ZC-LintUnder] what to underline in the editor
 	Protected sFull.s							; [ZC-LintUnder] a parameter in full
+	Protected NewList stSpeed.ZC_RulesSpeed()	; [ZC-SpeedWorth] the [Speed] notes waiting for their loops to end
+	Protected NewMap iLoopClass.i()				; [ZC-SpeedWorth] each loop's likely size (iZC_Rules_LoopClass()), by its number
+	Protected NewMap sLoopWhat.s()				; [ZC-SpeedWorth] and what decides it ("Len(sName)")
+	Protected sLoopChain.s, sLineChain.s, iLoopId.i, sLoopLast.s	; [ZC-SpeedWorth] the loops we are in (",3,7"), the deepest on this line, the last number given
 
 	ClearList(gstZCCleanMade())		; [ZC-Cleanup] a fresh list each check
 
@@ -1022,6 +1409,11 @@ Procedure ZC_Rules_Check()
 		FreeMap(bPublic())
 		FreeMap(bUnused())
 		FreeList(sIncludes())
+		FreeList(iShown())		; [ZC-FoldNotes]
+		FreeMap(bInside())
+		FreeList(stSpeed())		; [ZC-SpeedWorth]
+		FreeMap(iLoopClass())
+		FreeMap(sLoopWhat())
 		ProcedureReturn
 	EndIf
 
@@ -1039,6 +1431,10 @@ Procedure ZC_Rules_Check()
 
 		sLow = LCase(RemoveString(RemoveString(sLine, " "), #TAB$))	; [ZC-Lint]
 
+		If iLine < 12 And FindString(sLow, "fantaisiesoftware")	; [ZC-OwnFile] "Copyright (c) Fantaisie Software" at the top
+			bIdeSource = #True
+		EndIf
+
 		If FindString(sLow, ";lint-off")		; [ZC-Lint] the whole file silenced
 			bOff = #True
 		ElseIf Left(sLow, 14) = "enableexplicit"	; [ZC-Lint]
@@ -1047,7 +1443,12 @@ Procedure ZC_Rules_Check()
 
 	Next
 
-	bOwn = Bool(iTabs >= iSpaces)
+	; [ZC-OwnFile] changed 28/11/2026 - only the IDE's own source can be "not yours" (was any file indented mostly with spaces)
+	If FindString(LCase(ReplaceString(*ActiveSource\FileName$, "\", "/")), "/purebasicide/")
+		bIdeSource = #True
+	EndIf
+
+	bOwn = Bool(bIdeSource = #False Or iTabs >= iSpaces)
 
 	If bOff	; [ZC-Lint] "; lint-off": no notes for this file (and the old ones go)
 		ZC_Rules_ClearMarks()	; [ZC-Lint] all three levels
@@ -1065,6 +1466,11 @@ Procedure ZC_Rules_Check()
 		FreeMap(bPublic())
 		FreeMap(bUnused())
 		FreeList(sIncludes())
+		FreeList(iShown())		; [ZC-FoldNotes]
+		FreeMap(bInside())
+		FreeList(stSpeed())		; [ZC-SpeedWorth]
+		FreeMap(iLoopClass())
+		FreeMap(sLoopWhat())
 		ProcedureReturn
 	EndIf
 
@@ -1080,7 +1486,7 @@ Procedure ZC_Rules_Check()
 	iReAssign	= CreateRegularExpression(#PB_Any, "(\*?[A-Za-z_][\w\\]*\$?)(?:\.\w+)?\s*=\s*(Allocate(?:Memory|Structure)|(?:Create|Load|Catch|Copy|Grab)Image|LoadFont|Create(?:Mutex|Semaphore|RegularExpression|XML|JSON|File)|(?:Load|Catch|Parse)(?:XML|JSON)|OpenFile|ReadFile)\s*\(", #PB_RegularExpression_NoCase)
 	iReConstId	= CreateRegularExpression(#PB_Any, "\b((?:Create|Load|Catch|Copy|Grab)Image|LoadFont|Create(?:XML|JSON|File|RegularExpression)|(?:Load|Catch|Parse)(?:XML|JSON)|OpenFile|ReadFile)\s*\(\s*(#\w+)", #PB_RegularExpression_NoCase)
 	iReWord		= CreateRegularExpression(#PB_Any, "[a-z_][a-z0-9_]*")																				; [ZC-Lint] every name on a line (small letters)
-	iRePeek		= CreateRegularExpression(#PB_Any, "\b(?:Peek|Poke)[ABCWULQIFDS]\s*\(", #PB_RegularExpression_NoCase)									; [ZC-Lint]
+	iRePeek		= CreateRegularExpression(#PB_Any, "\b(?:Peek|Poke)[ABCWULQIFD]\s*\(", #PB_RegularExpression_NoCase)									; [ZC-Lint]  [ZC-NoPeekS] no S (was [ABCWULQIFDS]): PeekS / PokeS work on a whole string in one call
 	iReStrAdd	= CreateRegularExpression(#PB_Any, "^\s*(\w+\$?)\s*(?:\+|=\s*\1\s*\+)", #PB_RegularExpression_NoCase)								; [ZC-Lint] sText + ... / sText = sText + ...
 	; [ZC-LintAsmData] inline assembly (! lines, the ASM backend) after ProcedureReturn: data / reserve / align / file lines and labels
 	; are never meant to run (the code before reads them through their labels), so they are not flagged
@@ -1090,6 +1496,7 @@ Procedure ZC_Rules_Check()
 	iRePbJump	= CreateRegularExpression(#PB_Any, "\b(?:goto|gosub)\s+(\w+)", #PB_RegularExpression_NoCase)									; Goto / Gosub Label
 	iReDeclare	= CreateRegularExpression(#PB_Any, "^\s*Declare(?:C|DLL|CDLL)?(?:\.\w+)?\s+\*?(\w+)", #PB_RegularExpression_NoCase)							; [ZC-LintUnused] Declare.i Name(
 	iReInclude	= CreateRegularExpression(#PB_Any, "^\s*X?IncludeFile\s+(#PB_Compiler_FilePath\s*\+\s*)?\x22([^\x22]+)\x22", #PB_RegularExpression_NoCase)	; [ZC-LintUnused] XIncludeFile "..."
+	giZCRulesReBig	= CreateRegularExpression(#PB_Any, "\b(?:Eof|Read(?:String|Data|Character|Line)|Next(?:Element|MapElement|DatabaseRow|DirectoryEntry|PackEntry|RegularExpressionMatch|JSONMember|XMLNode|SelectedFileName)|ReceiveNetworkData)\s*\(", #PB_RegularExpression_NoCase)	; [ZC-SpeedWorth] walking through something big (a file, a list, a database ...)
 	iReFree		= CreateRegularExpression(#PB_Any, "(free(?:memory|structure|image|font|mutex|semaphore|regularexpression|xml|json|list|map|array)|closefile)\(([^()]*(?:\(\))?)\)")
 
 	If iReProc And iReDecl And iReConst And iReNew And iReAssign And iReConstId And iReFree And iReWord And iRePeek And iReStrAdd And iReAsmData And iReAsmLabel And iReAsmJump And iRePbJump And iReDeclare And iReInclude	; [ZC-Lint] + 3  [ZC-LintUnused] + 2
@@ -1116,9 +1523,11 @@ Procedure ZC_Rules_Check()
 					iProc   + 1
 					bInProc = #True
 					iLoop   = 0
+					sLoopChain = ""	; [ZC-SpeedWorth]
 				Case "endprocedure"
 					bInProc = #False
 					iLoop   = 0
+					sLoopChain = ""	; [ZC-SpeedWorth]
 			EndSelect
 
 			; [ZC-LintUnused] 14. (from every line) DeclareModule blocks - their names are used from outside the module -,
@@ -1234,6 +1643,18 @@ Procedure ZC_Rules_Check()
 
 			EndIf
 
+			; [ZC-SpeedWorth] a While / Repeat that reads a file (or walks a list ...) inside it is a big loop
+			If sLoopChain <> "" And giZCRulesReBig And MatchRegularExpression(giZCRulesReBig, sCode)
+				sLoopLast = StringField(sLoopChain, CountString(sLoopChain, ",") + 1, ",")
+
+				If FindMapElement(iLoopClass(), sLoopLast) And iLoopClass() = 11
+					iLoopClass() = 2
+				EndIf
+
+			EndIf
+
+			sLineChain = sLoopChain		; [ZC-SpeedWorth] the loops this line is in (deeper if it opens one)
+
 			; [ZC-Lint] loops opened / closed on this line (each statement between colons)
 			sStatement	= ReplaceString(sCode, "::", "..")
 			iStatements	= CountString(sStatement, ":") + 1
@@ -1241,11 +1662,28 @@ Procedure ZC_Rules_Check()
 			For iIndex = 1 To iStatements
 
 				Select sZC_Rules_FirstWord(StringField(sStatement, iIndex, ":"))
-					Case "for", "foreach", "while", "repeat"	: iLoop + 1 : sFresh = "|"	; [ZC-FreshStr] a new loop: nothing set afresh in it yet
+					Case "for", "foreach", "while", "repeat"
+						iLoop + 1
+						sFresh = "|"	; [ZC-FreshStr] a new loop: nothing set afresh in it yet
+						; [ZC-SpeedWorth] the loop gets a number and its likely size
+						iLoopId + 1
+						iLoopClass(Str(iLoopId))	= iZC_Rules_LoopClass(Trim(StringField(sStatement, iIndex, ":")), sZC_Rules_FirstWord(StringField(sStatement, iIndex, ":")))
+						sLoopWhat(Str(iLoopId))		= gsZCRulesLoopWhat
+						sLoopChain + "," + Str(iLoopId)
+
+						If Len(sLoopChain) > Len(sLineChain)
+							sLineChain = sLoopChain
+						EndIf
+
 					Case "next", "wend", "until", "forever"
 
 						If iLoop > 0
 							iLoop - 1
+						EndIf
+
+						If sLoopChain <> ""		; [ZC-SpeedWorth] out of the innermost loop
+							sLoopLast	= StringField(sLoopChain, CountString(sLoopChain, ",") + 1, ",")
+							sLoopChain	= Left(sLoopChain, Len(sLoopChain) - Len(sLoopLast) - 1)
 						EndIf
 
 						sFresh = "|"	; [ZC-FreshStr] out of that loop: start again
@@ -1271,11 +1709,23 @@ Procedure ZC_Rules_Check()
 				ZC_Rules_Under(stUnder(), iLine, "CallDebugger", #ZC_Rules_IndYellow)																; [ZC-LintUnder]
 			EndIf
 
+			; [ZC-DebugStr] added 28/11/2026 - 15. Debug "text" + (a / b): Zeb's rule is Str(a / b)
+			If sFirst = "debug"
+				sDebugMaths = sZC_Rules_DebugMaths(sCode)
+
+				If sDebugMaths <> ""
+					ZC_Rules_Note(sNote(), iLine, "[Risk] PureBasic won't compile this - a bracket can't be joined to the text: " + sDebugMaths + " -> consider Str" + sDebugMaths)	; [ZC-DebugRisk] (was [Style] "Debug has maths in brackets joined to the text: ")
+					ZC_Rules_Under(stUnder(), iLine, sDebugMaths, #ZC_Rules_IndRed)		; [ZC-DebugRisk]
+				EndIf
+
+			EndIf
+
 			; [ZC-Lint] 10. - 12. speed hints inside a loop
-			If iLoop > 0 Or (sFirst = "for" Or sFirst = "foreach" Or sFirst = "while")	; (a loop opened and used on one line counts too)
+			; [ZC-SpeedWorth] changed 29/11/2026 - kept until the loops end (ZC_Rules_SpeedNote): their size decides the level, or no note
+			If sLineChain <> ""	; (was iLoop > 0 Or a loop opened on this line - a loop opened and used on one line still counts)
 
 				If FindString(LCase(sCode), "dialoggadget(")
-					ZC_Rules_Note(sNote(), iLine, "[Speed] DialogGadget() in a loop looks the gadget up by its name on every pass - look it up once before the loop")
+					ZC_Rules_SpeedNote(stSpeed(), iLine, "dialog", sLineChain, "DialogGadget() in a loop", " looks the gadget up by its name on every pass - look it up once before the loop")	; [ZC-SpeedWorth] (was ZC_Rules_Note "[Speed] ...")
 				EndIf
 
 				If ExamineRegularExpression(iRePeek, sCode) And NextRegularExpressionMatch(iRePeek)
@@ -1296,7 +1746,7 @@ Procedure ZC_Rules_Check()
 						Default		: sKind = "*p.Character\c"
 					EndSelect
 
-					ZC_Rules_Note(sNote(), iLine, "[Speed] " + sText + "() in a loop is a function call on every pass - a typed pointer (" + sKind + " = ...) is a single instruction")
+					ZC_Rules_SpeedNote(stSpeed(), iLine, "peek|" + LCase(sText), sLineChain, sText + "() in a loop", " is a function call on every pass - a typed pointer (" + sKind + " = ...) is a single instruction")	; [ZC-SpeedWorth] (was ZC_Rules_Note "[Speed] ...")
 				EndIf
 
 				If ExamineRegularExpression(iReStrAdd, sCode) And NextRegularExpressionMatch(iReStrAdd)
@@ -1305,16 +1755,29 @@ Procedure ZC_Rules_Check()
 					If FindString(sFresh, "|" + LCase(sText) + "|")
 						; [ZC-FreshStr] set afresh earlier in this loop - not built up (no note)
 					ElseIf Right(sText, 1) = "$" Or (Left(sText, 1) = "s" And Mid(sText, 2, 1) >= "A" And Mid(sText, 2, 1) <= "Z") Or (Left(sText, 2) = "gs" And Mid(sText, 3, 1) >= "A" And Mid(sText, 3, 1) <= "Z")	; [ZC-FreshStr] ElseIf (was If)
-						ZC_Rules_Note(sNote(), iLine, "[Speed] " + sText + " is built up with + in a loop - each + copies the whole string again (for big loops collect the parts and join them once)")
+						ZC_Rules_SpeedNote(stSpeed(), iLine, "add|" + LCase(sText), sLineChain, sText + " is built up with + in a loop", " - each + copies the whole string again (for big loops collect the parts and join them once)")	; [ZC-SpeedWorth] (was ZC_Rules_Note "[Speed] ...")
 					EndIf
 
 				EndIf
 
 			EndIf
 
+			; [ZC-SpeedWorth] out of every loop: the kept notes get their level (small loops: none)
+			If sLoopChain = "" And ListSize(stSpeed()) > 0
+				ZC_Rules_SpeedFlush(sNote(), stSpeed(), iLoopClass(), sLoopWhat())
+			EndIf
+
 			; 4. tabs, not spaces
 			If bOwn And Left(sLine, 1) = " " And Trim(sLine) <> ""
-				ZC_Rules_Note(sNote(), iLine, "[Style] indented with spaces - use tabs")
+				; [ZC-TabsAll] counted - the notes are made after the last line (one for the file, or one each if only a few)
+				AddElement(iSpaceLine())
+				iSpaceLine() = iLine
+				iSpaceLines + 1
+
+				If iSpaceFirst < 0
+					iSpaceFirst = iLine
+				EndIf
+
 			EndIf
 
 			; 1. + 2. a procedure: its prefix, its name and its parameters
@@ -1497,6 +1960,11 @@ Procedure ZC_Rules_Check()
 
 		Next
 
+		; [ZC-SpeedWorth] a loop left open at the end of the file: its notes too
+		If ListSize(stSpeed()) > 0
+			ZC_Rules_SpeedFlush(sNote(), stSpeed(), iLoopClass(), sLoopWhat())
+		EndIf
+
 		; [ZC-Lint] 6. used again? (its own declaration is one of the counted uses)
 		ForEach stVar()
 
@@ -1604,18 +2072,25 @@ Procedure ZC_Rules_Check()
 	If iRePbJump	: FreeRegularExpression(iRePbJump)	: EndIf
 	If iReDeclare	: FreeRegularExpression(iReDeclare)	: EndIf	; [ZC-LintUnused]
 	If iReInclude	: FreeRegularExpression(iReInclude)	: EndIf
+	If giZCRulesReBig	: FreeRegularExpression(giZCRulesReBig)	: giZCRulesReBig = 0	: EndIf	; [ZC-SpeedWorth]
 
 	; show them: the old marks and notes go, the new ones go on
 	ZC_Rules_ClearMarks()	; [ZC-Lint] all three levels
-	SendEditorMessage(#SCI_MARKERDEFINE,  #ZC_Rules_Marker,			#ZC_Rules_MarkArrow)	; [ZC-Lint] one arrow and one note style per level
+	ZC_Rules_BulbDefine(#ZC_Rules_Marker, #ZC_Rules_Red)		; [ZC-Bulb] a light bulb per level (was SCI_MARKERDEFINE ... #ZC_Rules_MarkArrow - the colours below stay for the minimap)
 	SendEditorMessage(#SCI_MARKERSETFORE, #ZC_Rules_Marker,			#ZC_Rules_Red)
 	SendEditorMessage(#SCI_MARKERSETBACK, #ZC_Rules_Marker,			#ZC_Rules_Red)
-	SendEditorMessage(#SCI_MARKERDEFINE,  #ZC_Rules_MarkerStyle,	#ZC_Rules_MarkArrow)
+	ZC_Rules_BulbDefine(#ZC_Rules_MarkerStyle, #ZC_Rules_Amber)	; [ZC-Bulb]
 	SendEditorMessage(#SCI_MARKERSETFORE, #ZC_Rules_MarkerStyle,	#ZC_Rules_Amber)
 	SendEditorMessage(#SCI_MARKERSETBACK, #ZC_Rules_MarkerStyle,	#ZC_Rules_Amber)
-	SendEditorMessage(#SCI_MARKERDEFINE,  #ZC_Rules_MarkerSpeed,	#ZC_Rules_MarkArrow)
+	ZC_Rules_BulbDefine(#ZC_Rules_MarkerSpeed, #ZC_Rules_Blue)	; [ZC-Bulb]
 	SendEditorMessage(#SCI_MARKERSETFORE, #ZC_Rules_MarkerSpeed,	#ZC_Rules_Blue)
 	SendEditorMessage(#SCI_MARKERSETBACK, #ZC_Rules_MarkerSpeed,	#ZC_Rules_Blue)
+	ZC_Rules_BulbDefine(#ZC_Rules_MarkerMaybe, #ZC_Rules_Teal)		; [ZC-SpeedWorth] [Speed?] - unsure it is worth it
+	SendEditorMessage(#SCI_MARKERSETFORE, #ZC_Rules_MarkerMaybe,	#ZC_Rules_Teal)
+	SendEditorMessage(#SCI_MARKERSETBACK, #ZC_Rules_MarkerMaybe,	#ZC_Rules_Teal)
+	SendEditorMessage(#SCI_STYLESETFORE,  #ZC_Rules_StyleMaybe,		#ZC_Rules_Teal)		; [ZC-SpeedWorth]
+	SendEditorMessage(#SCI_STYLESETBACK,  #ZC_Rules_StyleMaybe,		Colors(#COLOR_GlobalBackground)\DisplayValue)
+	SendEditorMessage(#SCI_STYLESETITALIC, #ZC_Rules_StyleMaybe,	#True)
 	SendEditorMessage(#SCI_STYLESETFORE,  #ZC_Rules_Style,			#ZC_Rules_Red)
 	SendEditorMessage(#SCI_STYLESETFORE,  #ZC_Rules_StyleStyle,		#ZC_Rules_TagOrange)	; [ZC-LintColours] now [Clash] (was amber)
 	SendEditorMessage(#SCI_STYLESETFORE,  #ZC_Rules_StyleAdvisory,	#ZC_Rules_TagYellow)	; [ZC-LintColours]
@@ -1643,6 +2118,19 @@ Procedure ZC_Rules_Check()
 	SendEditorMessage(#SCI_INDICSETSTYLE,	#ZC_Rules_IndDim,		#ZC_Rules_IndTextFore)	; [ZC-LintDim] unused code: its text grey
 	SendEditorMessage(#SCI_INDICSETFORE,	#ZC_Rules_IndDim,		#ZC_Rules_DimGrey)
 
+	; [ZC-TabsAll] added 28/11/2026 - 4. tabs, not spaces: a few lines get a note each, many get one note for the file
+	If iSpaceLines > #ZC_Rules_SpaceMany
+		ZC_Rules_Note(sNote(), iSpaceFirst, "[Style] " + Str(iSpaceLines) + " lines are indented with spaces - use tabs (this is the first of them)")
+	Else
+
+		ForEach iSpaceLine()
+			ZC_Rules_Note(sNote(), iSpaceLine(), "[Style] indented with spaces - use tabs")
+		Next
+
+	EndIf
+
+	FreeList(iSpaceLine())	; cleanup
+
 	ForEach sNote()
 
 		If iCount >= #ZC_Rules_MaxNotes
@@ -1658,6 +2146,7 @@ Procedure ZC_Rules_Check()
 		; [ZC-Lint] the most serious note on the line picks its arrow; each note line keeps its own colour
 		iTop  = 0
 		iByte = 0
+		bMaybeOnly = #True		; [ZC-SpeedWorth] only [Speed?] notes on the line: the teal bulb
 		*Styles = AllocateMemory(StringByteLength(sNote(), #PB_UTF8) + 1)
 
 		For iIndex = 1 To CountString(sNote(), #LF$) + 1
@@ -1677,7 +2166,12 @@ Procedure ZC_Rules_Check()
 			Select StringField(sText, 1, "]")	; [ZC-LintColours] the amber ones each in their own colour
 				Case "[Advisory"	: iStyle = #ZC_Rules_StyleAdvisory
 				Case "[Style"		: iStyle = #ZC_Rules_StyleGreen
+				Case "[Speed?"		: iStyle = #ZC_Rules_StyleMaybe	: iMaybes + 1	: iSpeeds - 1	; [ZC-SpeedWorth] counted on their own
 			EndSelect
+
+			If StringField(sText, 1, "]") <> "[Speed?"	; [ZC-SpeedWorth]
+				bMaybeOnly = #False
+			EndIf
 
 			If *Styles
 				iLen = StringByteLength(sText, #PB_UTF8)
@@ -1695,7 +2189,14 @@ Procedure ZC_Rules_Check()
 		Select iTop
 			Case 3	: SendEditorMessage(#SCI_MARKERADD, iLine, #ZC_Rules_Marker)
 			Case 2	: SendEditorMessage(#SCI_MARKERADD, iLine, #ZC_Rules_MarkerStyle)
-			Default	: SendEditorMessage(#SCI_MARKERADD, iLine, #ZC_Rules_MarkerSpeed)
+			Default
+
+				If bMaybeOnly	; [ZC-SpeedWorth] the teal bulb
+					SendEditorMessage(#SCI_MARKERADD, iLine, #ZC_Rules_MarkerMaybe)
+				Else
+					SendEditorMessage(#SCI_MARKERADD, iLine, #ZC_Rules_MarkerSpeed)
+				EndIf
+
 		EndSelect
 
 		SendEditorMessage(#SCI_ANNOTATIONSETTEXT, iLine, ToUTF8(sNote()))	; [ZC-Lint] each note carries its own tag now (was "[Rules] " added here)
@@ -1715,8 +2216,36 @@ Procedure ZC_Rules_Check()
 
 		Next
 
+		AddElement(iShown())	; [ZC-FoldNotes] its fold lines get the grey bulb after this loop
+		iShown() = iLine
 		iCount + 1
 	Next
+
+	; [ZC-FoldNotes] added 28/11/2026 - a fold line (Procedure, Macro, ;{ ...) with notes in its block gets a grey bulb when it
+	; has none of its own: folded, those notes are hidden. Ctrl+. or a click there lists them (ZC_QuickFix.pb)
+	ForEach iShown()
+		iParent = SendEditorMessage(#SCI_GETFOLDPARENT, iShown())
+
+		While iParent >= 0 And iParent < iShown()
+			bInside(Str(iParent)) = #True
+			iParent = SendEditorMessage(#SCI_GETFOLDPARENT, iParent)
+		Wend
+
+	Next
+
+	If MapSize(bInside())
+		ZC_Rules_BulbDefine(#ZC_Rules_MarkerInside, #ZC_Rules_Inside)
+
+		ForEach bInside()
+
+			If FindMapElement(sNote(), MapKey(bInside())) = 0	; its own notes: its own bulb (the menu lists both)
+				SendEditorMessage(#SCI_MARKERADD, Val(MapKey(bInside())), #ZC_Rules_MarkerInside)
+			EndIf
+
+		Next
+
+	EndIf
+
 
 	If iCount And gbZCCleanGather = #False	; [ZC-Lint] + how many of each kind  [ZC-Cleanup] not while the Garbage Cleaner reads the file
 
@@ -1724,11 +2253,13 @@ Procedure ZC_Rules_Check()
 			giZCStatusColour = #ZC_Rules_Red
 		ElseIf iLints
 			giZCStatusColour = #ZC_Rules_Amber
+		ElseIf iSpeeds = 0 And iMaybes	; [ZC-SpeedWorth] only unsure ones
+			giZCStatusColour = #ZC_Rules_Teal
 		Else
 			giZCStatusColour = #ZC_Rules_Blue
 		EndIf
 
-		ChangeStatus(gsZCRulesHow + " - Linter v" + #ZC_Ver_Rules$ + ": " + Str(iCount) + " line(s) to look at - " + Str(iRules) + " Leak / Risk (red), " + Str(iLints) + " Clash / Advisory / Style (amber), " + Str(iSpeeds) + " Speed (blue)", 6000)	; [ZC-LintTags] (was Danger / Style / Warning)	; [ZC-Lint] named Linter (was "Rules check ")
+		ChangeStatus(gsZCRulesHow + " - Linter v" + #ZC_Ver_Rules$ + ": " + Str(iCount) + " line(s) to look at - " + Str(iRules) + " Leak / Risk (red), " + Str(iLints) + " Clash / Advisory / Style (amber), " + Str(iSpeeds) + " Speed (blue), " + Str(iMaybes) + " Speed? (teal: unsure it's worth it)", 6000)	; [ZC-SpeedWorth] + Speed?	; [ZC-LintTags] (was Danger / Style / Warning)	; [ZC-Lint] named Linter (was "Rules check ")
 	EndIf
 
 	FreeMap(sNote())
@@ -1745,6 +2276,11 @@ Procedure ZC_Rules_Check()
 	FreeMap(bPublic())
 	FreeMap(bUnused())
 	FreeList(sIncludes())
+	FreeList(iShown())		; [ZC-FoldNotes]
+	FreeMap(bInside())
+	FreeList(stSpeed())		; [ZC-SpeedWorth]
+	FreeMap(iLoopClass())
+	FreeMap(sLoopWhat())
 EndProcedure
 
 ; [ZC-LintKey] added 24/11/2026 - Tools > Run Linter (Ctrl+Alt+L): the active source checked now, without saving it,

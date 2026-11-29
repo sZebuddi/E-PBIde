@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Navigate] New file - added by Zeb & Claude, 2026-11-24
-;  Last updated : 26/11/2026 07:46 UK   (version 11 [ZC-Lang4] its texts in the IDE's language);  25/11/2026 09:14 UK   ([ZC-DlgLang] version 10 the window's texts in the IDE's language);  25/11/2026 07:56 UK   (version 9 [ZC-NavKeyword] right-click on a PureBasic keyword (Wend, If ...): Go to
+;  Last updated : 28/11/2026 21:25 UK   (version 13 [ZC-LiveLen2] a Global ending in $ has its $ coloured too);  28/11/2026 21:15 UK   (version 12 [ZC-LiveLen] a Global is coloured to the end of its name as written now (a renamed, longer name was coloured to its old length));  26/11/2026 07:46 UK   (version 11 [ZC-Lang4] its texts in the IDE's language);  25/11/2026 09:14 UK   ([ZC-DlgLang] version 10 the window's texts in the IDE's language);  25/11/2026 07:56 UK   (version 9 [ZC-NavKeyword] right-click on a PureBasic keyword (Wend, If ...): Go to
 ;                 Definition, Peek, References, Rename, Watchlist greyed out; Structure Viewer only for a structure, interface or
 ;                 constant the viewer has);  25/11/2026 07:52 UK   (version 8 [ZC-ScopeColour] global variables in gold wherever they are used (not
 ;                 where a procedure has its own of the name; Shared ones are) - the lines on screen);  25/11/2026 07:48 UK   (version 7 [ZC-Lens] how often each procedure is used, at the end of its
@@ -2468,6 +2468,7 @@ Procedure ZC_Scope_Mark(iEditor.i)
 	Protected NewList stRange.ZC_NavRange(), NewMap iOwn.i()
 	Protected *Parser.ParserData, *Item.SourceItem, *Range.ZC_NavRange, iFirst.i, iLast.i, iLine.i, iLineStart.i
 	Protected sKey.s, sSeen.s, iScan.i, bGlobal.b, iCount.i
+	Protected iStart.i, iLen.i		; [ZC-LiveLen] the name's place and its length as it is in the editor now
 
 	If *ActiveSource = 0 Or *ActiveSource = *ProjectInfo Or *ActiveSource\IsCode = 0 Or *ActiveSource\EditorGadget <> iEditor
 		FreeList(stRange()) : FreeMap(iOwn())
@@ -2562,7 +2563,18 @@ Procedure ZC_Scope_Mark(iEditor.i)
 				EndIf
 
 				If bGlobal
-					ScintillaSendMessage(iEditor, #SCI_INDICATORFILLRANGE, iLineStart + *Item\Position, *Item\Length)
+					; [ZC-LiveLen] changed 28/11/2026 - the length of the word in the editor now (was *Item\Length: the parser's
+					; length is from its last scan of the line, so a name just made longer - a rename - was coloured short)
+					iStart	= iLineStart + *Item\Position
+					iLen	= ScintillaSendMessage(iEditor, #SCI_WORDENDPOSITION, iStart, 1) - iStart
+
+					If iLen <= 0
+						iLen = *Item\Length
+					ElseIf ScintillaSendMessage(iEditor, #SCI_GETCHARAT, iStart + iLen) = '$'	; [ZC-LiveLen2] added 28/11/2026 - a string name's $ coloured too
+						iLen + 1																	; (Scintilla doesn't count $ as part of a word)
+					EndIf
+
+					ScintillaSendMessage(iEditor, #SCI_INDICATORFILLRANGE, iStart, iLen)
 				EndIf
 
 			EndIf

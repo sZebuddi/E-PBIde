@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-22 (2026-11-24 23:49 UK [ZC-NavMenu] Peek Definition tip: kept while the mouse moves, clicked = go there; [ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-17 06:10 UK ([ZC-Switches]); 2026-11-16 22:40 UK ([ZC-Sticky]); 2026-11-15 22:44 UK ([ZC-Swatch], [ZC-MultiCursor]); 2026-11-04 20:50 UK ([ZC-LinksPref]).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-28 ([ZC-BulbMargin] the light bulbs in their own margin (2), a click there opens the light bulb menu; [ZC-BulbSize] the symbol margin as wide as the light bulbs; [ZC-QuickFix] a Linter arrow clicked: the light bulb menu; the status bar light bulb on SCN_UPDATEUI); 2026-11-22 (2026-11-24 23:49 UK [ZC-NavMenu] Peek Definition tip: kept while the mouse moves, clicked = go there; [ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-17 06:10 UK ([ZC-Switches]); 2026-11-16 22:40 UK ([ZC-Sticky]); 2026-11-15 22:44 UK ([ZC-Swatch], [ZC-MultiCursor]); 2026-11-04 20:50 UK ([ZC-LinksPref]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -528,6 +528,9 @@ CompilerIf #CompileWindows | #CompileLinux | #CompileMac
       ; Instead just clear any old Markers/Folding marks if they were turned off
       ;
       SendEditorMessage(#SCI_SETMARGINWIDTHN, 1, 15)
+      CompilerIf #ZC_Rules	; [ZC-BulbMargin] changed 28/11/2026 - the Linter's light bulbs in their own margin (was margin 1 widened: [ZC-BulbSize])
+		ZC_Rules_SetupMargin()
+      CompilerEndIf
       
       If EnableFolding = 0
         lines = SendEditorMessage(#SCI_GETLINECOUNT)
@@ -3878,6 +3881,9 @@ CompilerIf #CompileWindows | #CompileLinux | #CompileMac
 		CompilerIf #ZC_Spell		; [ZC-Spell] added 25/11/2026 - misspelt words in comments and strings on screen
 			ZC_Spell_Mark(EditorGadget)
 		CompilerEndIf
+		CompilerIf #ZC_Rules		; [ZC-QuickFix] added 28/11/2026 - the cursor on a line with a Linter note: the light bulb in the status bar
+			ZC_QF_CaretHint(EditorGadget)
+		CompilerEndIf
 		CompilerIf #ZC_Snippets		; [ZC-SnipLeave] added 25/11/2026 - the cursor left the snippet being filled in: its boxes go
 			If gbZCSnipOn
 				ZC_Snip_CaretMoved(EditorGadget)
@@ -4185,9 +4191,15 @@ CompilerIf #CompileWindows | #CompileLinux | #CompileMac
           Debugger_BreakPoint(line)
           
         ElseIf *ActiveSource\IsCode ; check folding points
+			CompilerIf #ZC_Rules	; [ZC-QuickFix] added 28/11/2026 - a Linter arrow clicked: the light bulb menu (a fold line: Shift+click)
+				If bZC_QF_MarginClick(EditorGadget, line, *scinotify\modifiers | (#SCI_SHIFT * Bool(*scinotify\margin = 2))) = #False	; [ZC-BulbMargin] the bulbs' own margin: no fold box there, so a plain click is enough
+			CompilerEndIf
           If ScintillaSendMessage(EditorGadget, #SCI_GETFOLDLEVEL, line, 0) & #SC_FOLDLEVELHEADERFLAG
             ScintillaSendMessage(EditorGadget, #SCI_TOGGLEFOLD, line, 0)
           EndIf
+			CompilerIf #ZC_Rules	; [ZC-QuickFix]
+				EndIf
+			CompilerEndIf
         EndIf
         
       Case #SCN_ZOOM

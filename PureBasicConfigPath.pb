@@ -3,7 +3,8 @@
 ;  Dual licensed under the GPL and Fantaisie Software licenses.
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (E-PBIde, an unofficial PureBasic IDE, not by Fantaisie Software).
-;  Last modified 2026-11-28 15:25 UK ([ZC-OwnSettings] E-PBIde keeps its settings in its own folder - %APPDATA%\E-PBIde\
+;  Last modified 2026-11-29 15:05 UK ([ZC-Portable] sZC_SettingsPath(): E-PBIde's own extra files beside its preferences,
+;  so /PORTABLE keeps them in the program folder too); 2026-11-28 15:25 UK ([ZC-OwnSettings] E-PBIde keeps its settings in its own folder - %APPDATA%\E-PBIde\
 ;  on Windows, ~/.e-pbide/ on Linux / Mac - so it never changes a normal PureBasic IDE's settings; the first
 ;  time, that folder starts as a copy of the PureBasic one). Every change is marked [ZC-...]; released under the GPL v3.
 ; --------------------------------------------------------------------------------------------
@@ -141,3 +142,19 @@ Procedure.s PureBasicConfigPath()
   ProcedureReturn ConfigPath$
 EndProcedure
 
+; [ZC-Portable] added 29/11/2026 - where E-PBIde's own extra files go (snippets, spell list, Translate, Code Format,
+; Flow Chart, Designer link): beside the IDE's preferences file. Normally that is PureBasicConfigPath() (%APPDATA%\E-PBIde\),
+; with /PORTABLE or /LOCAL it is the program folder, with -p it is that file's folder - so nothing is written to %APPDATA%
+; in portable mode. The standalone ZC tools have no PreferencesFile$: they keep PureBasicConfigPath().
+Procedure.s sZC_SettingsPath()
+
+	CompilerIf Defined(PreferencesFile$, #PB_Variable)
+
+		If PreferencesFile$ <> ""
+			ProcedureReturn GetPathPart(PreferencesFile$)
+		EndIf
+
+	CompilerEndIf
+
+	ProcedureReturn PureBasicConfigPath()
+EndProcedure

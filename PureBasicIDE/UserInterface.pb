@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-Lang4] the log tab names in the IDE's language); 2026-11-24 ([ZC-LintKey] Run Linter menu item; [ZC-SplitDrag5] the log divider drags as a line; [ZC-LogTabs] Log | Linter | Console tabs; [ZC-Console] the console hooked in); 2026-11-23 ([ZC-ExpOpen] Open in Explorer panel in the editor menu; [ZC-ExpSearch] its search timer; [ZC-ExpMenu] Copy Path / Insert Path menu events); 2026-11-22 ([ZC-LintView] Linter notes left of the log; [ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-21 ([ZC-TplSearch] search row in the Templates panel, [ZC-TplFast] search timer); 2026-11-16 ([ZC-Palette], [ZC-Sticky], [ZC-XmlPreview]); 2026-11-13 ([ZC-FlowBtn]; 2026-11-11 [ZC-Versions]; 2026-11-05 [ZC-LogZone]).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-29 ([ZC-Report] Help > Report a Problem...); 2026-11-28 ([ZC-QuickFix] Edit > Quick Fix (Ctrl+.), its menu items, #ZC_Event_QuickFix); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-Lang4] the log tab names in the IDE's language); 2026-11-24 ([ZC-LintKey] Run Linter menu item; [ZC-SplitDrag5] the log divider drags as a line; [ZC-LogTabs] Log | Linter | Console tabs; [ZC-Console] the console hooked in); 2026-11-23 ([ZC-ExpOpen] Open in Explorer panel in the editor menu; [ZC-ExpSearch] its search timer; [ZC-ExpMenu] Copy Path / Insert Path menu events); 2026-11-22 ([ZC-LintView] Linter notes left of the log; [ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-21 ([ZC-TplSearch] search row in the Templates panel, [ZC-TplFast] search timer); 2026-11-16 ([ZC-Palette], [ZC-Sticky], [ZC-XmlPreview]); 2026-11-13 ([ZC-FlowBtn]; 2026-11-11 [ZC-Versions]; 2026-11-05 [ZC-LogZone]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -192,6 +192,9 @@ Procedure CreateIDEMenu()
 		CompilerEndIf
 		CompilerIf #ZC_ReplFiles	; [ZC-ReplFiles] added 25/11/2026
 			ShortcutMenuItem(#MENU_ZCReplFiles,	Language("MenuItem","ZCReplFiles"))
+		CompilerEndIf
+		CompilerIf #ZC_Rules		; [ZC-QuickFix] added 28/11/2026 - Ctrl+.
+			ShortcutMenuItem(#MENU_ZCQuickFix,	Language("MenuItem","ZCQuickFix"))
 		CompilerEndIf
 		CompilerIf #ZC_Spell		; [ZC-Spell] added 25/11/2026 - ticked when on
 			MenuItem(#MENU_ZCSpellToggle,	Language("MenuItem","ZCSpellToggle"))
@@ -405,6 +408,8 @@ Procedure CreateIDEMenu()
     ShortcutMenuItem(#MENU_Help , Language("MenuItem","Help"))
     MenuItem(#MENU_ZCGuide, Language("MenuItem","ZCGuide"))	; [ZC-GuideMenu] the E-PBIde guide, Help\E-PBIde-Guide.pdf
     MenuItem(#MENU_ZCDarkGuide, Language("MenuItem","ZCDarkGuide"))	; [ZC-GuideMenu] the DarkMode reference, Help\Module_DarkMode.pdf
+	MenuBar()																	; [ZC-Report] added 29/11/2026
+	MenuItem(#MENU_ZCReport, Language("MenuItem","ZCReport"))				; [ZC-Report] everything a bug report needs, ready to paste
     
     If AddHelpFiles_Count > 0
       MenuBar()
@@ -2142,6 +2147,10 @@ Procedure MainMenuEvent(MenuItemID)
 		CompilerIf #ZC_Rules		; [ZC-LintFix] added 25/11/2026 - the Linter list's right-click menu
 		Case #MENU_ZCLintFix, #MENU_ZCLintIgnore, #MENU_ZCLintGo
 			ZC_LintFix_Do(MenuItemID)	; ZC_LintView.pb
+		Case #MENU_ZCQuickFix		; [ZC-QuickFix] added 28/11/2026 - Edit > Quick Fix (Ctrl+.): the light bulb menu at the cursor
+			ZC_QF_Open(-1, #True)		; ZC_QuickFix.pb
+		Case #MENU_ZCQuickFirst To #MENU_ZCQuickLast, #MENU_ZCQuickIgnore, #MENU_ZCQuickCheck	; [ZC-QuickFix] chosen from it
+			ZC_QF_Do(MenuItemID)
 		CompilerEndIf
 
     Case #MENU_WebView
@@ -2207,6 +2216,9 @@ Procedure MainMenuEvent(MenuItemID)
 		Case #MENU_ZCPBNames					; PureBasic's names (commands, constants, structures, interfaces, API) into ZC_PBNames.txt
 			ZC_PBN_Export()
 		CompilerEndIf
+
+		Case #MENU_ZCReport						; [ZC-Report] added 29/11/2026 - Help > Report a Problem... (ZC_Report.pb)
+			ZC_ReportOpen()
 
 		Case #MENU_ZCGuide, #MENU_ZCDarkGuide		; [ZC-GuideMenu] the guides, in the PureBasic folder's Help folder (put there by
 			; BuildDarkIDE.cmd and by the install zip), opened with the program Windows has for PDF files
@@ -2653,6 +2665,11 @@ Procedure MainWindowEvents(EventID)
   ElseIf EventID = #ZC_Event_NavRef		; [ZC-Navigate] added 24/11/2026 - a References row double-clicked: go there (here, so the editor gets the focus)
 		CompilerIf #ZC_Navigate
 			ZC_Nav_RefGo(EventData())
+		CompilerEndIf
+
+  ElseIf EventID = #ZC_Event_QuickFix		; [ZC-QuickFix] added 28/11/2026 - a Linter arrow clicked in the margin: the light bulb menu at the mouse
+		CompilerIf #ZC_Rules
+			ZC_QF_Open(EventData(), #False)
 		CompilerEndIf
 
   ElseIf EventID = #ZC_Event_LintJump		; [ZC-LintView] a Linter notes row double-clicked: go to its line (here, so the editor gets the focus)
