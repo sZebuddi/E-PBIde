@@ -5,7 +5,8 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ; [ZC-Minimap] New file - not part of the official PureBasic source. Added by Zeb & Claude.
-; Last updated:	2026-11-29 00:55 UK   (version 21) [ZC-SpeedWorth] the Linter's teal [Speed?] bulb and notes in the preview.
+; Last updated:	2026-11-30 07:13 UK   (version 22) [ZC-MapYellow] procedure names on the strip in yellow (amber on a light background).
+;				2026-11-29 00:55 UK   (version 21) [ZC-SpeedWorth] the Linter's teal [Speed?] bulb and notes in the preview.
 ;				2026-11-24 23:49 UK   (version 20) [ZC-NavMenu] Highlight All's marks shown too (orange, on the left edge).
 ;				2026-11-24 17:29 UK   (version 19) [ZC-LintColours] the hover preview: each Linter tag in its own colour (its own copies of the colours: it is included before ZC_Rules.pb).
 ;				2026-11-24 16:56 UK   (version 18) [ZC-LintTags] the hover preview colours the Linter's new tags ([Leak] / [Risk] red, [Clash] / [Advisory] / [Style] amber).
@@ -624,7 +625,13 @@ Procedure ZC_MapBuildImage(iGadget.i, iW.i, iH.i)
 			If giZCMapLabelFont And IsFont(giZCMapLabelFont)
 				DrawingFont(FontID(giZCMapLabelFont))
 				iLabelH		= TextHeight("Ag")
-				iColLabel	= iZC_MapMix(Colors(#COLOR_BasicKeyword)\DisplayValue, Colors(#COLOR_NormalText)\DisplayValue, 60)
+				; [ZC-MapYellow] 30/11/2026 - procedure names in yellow so they stand out (was the keyword / text colour mix);
+				; a darker amber on a light background, where bright yellow would be hard to read
+				If Red(iBack) + Green(iBack) + Blue(iBack) < 384
+					iColLabel = RGB(240, 210, 60)
+				Else
+					iColLabel = RGB(176, 120, 0)
+				EndIf
 
 				ForEach lstLabels()
 					fLabelY = fZC_MapY(lstLabels()\iLine, fRow) - iLabelH / 2

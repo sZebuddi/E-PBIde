@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit edb9c0e of 2026-10-08. Last modified 2026-10-09.
+;  Based on fantaisie-software/purebasic, branch devel, commit edb9c0e of 2026-10-08. Last modified 2026-11-30 ([ZC-HexBoth] ZC_VariableHexBoth).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -298,6 +298,7 @@ Procedure Standalone_LoadPreferences()
   MemoryViewerMaximize       = ReadPreferenceLong("MemoryViewerMaximize", 0)
   
   VariableIsHex              = ReadPreferenceLong("VariableIsHex", 0)
+	VariableHexBoth				= ReadPreferenceLong("ZC_VariableHexBoth", 0)	; [ZC-HexBoth] decimal and hex together
   VariableWindowX            = ReadPreferenceLong("VariableWindowX", 100)
   VariableWindowY            = ReadPreferenceLong("VariableWindowY", 100)
   VariableWindowWidth        = ReadPreferenceLong("VariableWindowWidth", 600)
@@ -422,6 +423,7 @@ Procedure Standalone_SavePreferences()
     WritePreferenceLong("MemoryViewerMaximize",MemoryViewerMaximize)
     
     WritePreferenceLong("VariableIsHex",       VariableIsHex)
+		WritePreferenceLong("ZC_VariableHexBoth",	VariableHexBoth)		; [ZC-HexBoth]
     WritePreferenceLong("VariableWindowX",     VariableWindowX)
     WritePreferenceLong("VariableWindowY",     VariableWindowY)
     WritePreferenceLong("VariableWindowWidth", VariableWindowWidth)

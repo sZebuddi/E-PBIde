@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit edb9c0e of 2026-10-08. Last modified 2026-11-13 ([ZC-VarRedraw] the list repaints fully after an update; before: [ZC-VarChanged]).
+;  Based on fantaisie-software/purebasic, branch devel, commit edb9c0e of 2026-10-08. Last modified 2026-11-30 ([ZC-HexBoth] decimal and hex together, e.g. 255 ($FF); 2026-11-13 [ZC-VarRedraw] the list repaints fully after an update; before: [ZC-VarChanged]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -209,7 +209,7 @@ Procedure VariableGadget_Compare(*Gadget.VariableGadget, index1, index2)
         ProcedureReturn NameResult
         
       ElseIf Type1 <= #SORTTYPE_Pointer ; integer types
-        If VariableIsHex
+        If VariableIsHex And VariableHexBoth = 0									; [ZC-HexBoth] "255 ($FF)": Val() reads the decimal part
           Quad1.q = Val("$" + *entry1\Value$)
           Quad2.q = Val("$" + *entry2\Value$)
         Else
@@ -978,14 +978,10 @@ Procedure VariableGadget_Add(Type, DynamicType, Sublevel, Extra$, Name$, ModuleN
     ElseIf IS_POINTER(Type)
       *items\item[index]\Name$ = "*" + *items\item[index]\Name$
       If *Value
-        If Is64bit And VariableIsHex
-          *items\item[index]\Value$ = Hex(PeekQ(*Value), #PB_Quad)
-        ElseIf Is64bit
-          *items\item[index]\Value$ = Str(PeekQ(*Value))
-        ElseIf VariableIsHex
-          *items\item[index]\Value$ = Hex(PeekL(*Value), #PB_Long)
+        If Is64bit																; [ZC-HexBoth] decimal / hex / both: sZC_VarInt() in DebuggerCommon.pb
+        	*items\item[index]\Value$ = sZC_VarInt(PeekQ(*Value), #PB_Quad)
         Else
-          *items\item[index]\Value$ = Str(PeekL(*Value))
+        	*items\item[index]\Value$ = sZC_VarInt(PeekL(*Value), #PB_Long)
         EndIf
       EndIf
       
@@ -997,39 +993,19 @@ Procedure VariableGadget_Add(Type, DynamicType, Sublevel, Extra$, Name$, ModuleN
       ElseIf *Value
         Select Type & #TYPEMASK
           Case #TYPE_BYTE
-            If VariableIsHex
-              *items\item[index]\Value$ = Hex(PeekB(*Value), #PB_Byte)
-            Else
-              *items\item[index]\Value$ = Str(PeekB(*Value))
-            EndIf
+            *items\item[index]\Value$ = sZC_VarInt(PeekB(*Value), #PB_Byte)	; [ZC-HexBoth] was If VariableIsHex: Hex() / Else: Str()
             
           Case #TYPE_ASCII
-            If VariableIsHex
-              *items\item[index]\Value$ = Hex(PeekB(*Value) & $FF) ; todo
-            Else
-              *items\item[index]\Value$ = Str(PeekB(*Value) & $FF)
-            EndIf
+            *items\item[index]\Value$ = sZC_VarInt(PeekB(*Value) & $FF, #PB_Quad)	; [ZC-HexBoth] was If VariableIsHex: Hex() / Else: Str()
             
           Case #TYPE_UNICODE
-            If VariableIsHex
-              *items\item[index]\Value$ = Hex(PeekW(*Value) & $FFFF) ; todo
-            Else
-              *items\item[index]\Value$ = Str(PeekW(*Value) & $FFFF)
-            EndIf
+            *items\item[index]\Value$ = sZC_VarInt(PeekW(*Value) & $FFFF, #PB_Quad)	; [ZC-HexBoth] was If VariableIsHex: Hex() / Else: Str()
             
           Case #TYPE_WORD
-            If VariableIsHex
-              *items\item[index]\Value$ = Hex(PeekW(*Value), #PB_Word)
-            Else
-              *items\item[index]\Value$ = Str(PeekW(*Value))
-            EndIf
+            *items\item[index]\Value$ = sZC_VarInt(PeekW(*Value), #PB_Word)	; [ZC-HexBoth] was If VariableIsHex: Hex() / Else: Str()
             
           Case #TYPE_LONG, #TYPE_CHARACTER ; chars are passed as longs
-            If VariableIsHex
-              *items\item[index]\Value$ = Hex(PeekL(*Value), #PB_Long)
-            Else
-              *items\item[index]\Value$ = Str(PeekL(*Value))
-            EndIf
+            *items\item[index]\Value$ = sZC_VarInt(PeekL(*Value), #PB_Long)	; [ZC-HexBoth] was If VariableIsHex: Hex() / Else: Str()
             
           Case #TYPE_STRING, #TYPE_FIXEDSTRING
             *items\item[index]\Value$ = Chr(34) + PeekS(*Value) + Chr(34)
@@ -1041,21 +1017,13 @@ Procedure VariableGadget_Add(Type, DynamicType, Sublevel, Extra$, Name$, ModuleN
             *items\item[index]\Value$ = StrD_Debug(PeekD(*Value))
             
           Case #TYPE_QUAD
-            If VariableIsHex
-              *items\item[index]\Value$ = Hex(PeekQ(*Value), #PB_Quad)
-            Else
-              *items\item[index]\Value$ = Str(PeekQ(*Value))
-            EndIf
+            *items\item[index]\Value$ = sZC_VarInt(PeekQ(*Value), #PB_Quad)	; [ZC-HexBoth] was If VariableIsHex: Hex() / Else: Str()
             
           Case #TYPE_INTEGER
-            If Is64bit And VariableIsHex
-              *items\item[index]\Value$ = Hex(PeekQ(*Value), #PB_Quad)
-            ElseIf Is64bit
-              *items\item[index]\Value$ = Str(PeekQ(*Value))
-            ElseIf VariableIsHex
-              *items\item[index]\Value$ = Hex(PeekL(*Value), #PB_Long)
+            If Is64bit																; [ZC-HexBoth] decimal / hex / both: sZC_VarInt() in DebuggerCommon.pb
+            	*items\item[index]\Value$ = sZC_VarInt(PeekQ(*Value), #PB_Quad)
             Else
-              *items\item[index]\Value$ = Str(PeekL(*Value))
+            	*items\item[index]\Value$ = sZC_VarInt(PeekL(*Value), #PB_Long)
             EndIf
             
         EndSelect
@@ -1230,52 +1198,28 @@ Procedure VariableGadget_Set(index, *Value, Is64bit, AutoSync)
       EndIf
       
     ElseIf IS_POINTER(Type)
-      If Is64bit And VariableIsHex
-        *items\item[index]\Value$ = Hex(PeekQ(*Value), #PB_Quad)
-      ElseIf Is64bit
-        *items\item[index]\Value$ = Str(PeekQ(*Value))
-      ElseIf VariableIsHex
-        *items\item[index]\Value$ = Hex(PeekL(*Value), #PB_Long)
+      If Is64bit																; [ZC-HexBoth] decimal / hex / both: sZC_VarInt() in DebuggerCommon.pb
+      	*items\item[index]\Value$ = sZC_VarInt(PeekQ(*Value), #PB_Quad)
       Else
-        *items\item[index]\Value$ = Str(PeekL(*Value))
+      	*items\item[index]\Value$ = sZC_VarInt(PeekL(*Value), #PB_Long)
       EndIf
       
     Else
       Select Type & #TYPEMASK
         Case #TYPE_BYTE
-          If VariableIsHex
-            *items\item[index]\Value$ = Hex(PeekB(*Value), #PB_Byte)
-          Else
-            *items\item[index]\Value$ = Str(PeekB(*Value))
-          EndIf
+          *items\item[index]\Value$ = sZC_VarInt(PeekB(*Value), #PB_Byte)	; [ZC-HexBoth] was If VariableIsHex: Hex() / Else: Str()
           
         Case #TYPE_ASCII
-          If VariableIsHex
-            *items\item[index]\Value$ = Hex(PeekB(*Value) & $FF)
-          Else
-            *items\item[index]\Value$ = Str(PeekB(*Value) & $FF)
-          EndIf
+          *items\item[index]\Value$ = sZC_VarInt(PeekB(*Value) & $FF, #PB_Quad)	; [ZC-HexBoth] was If VariableIsHex: Hex() / Else: Str()
           
         Case #TYPE_UNICODE
-          If VariableIsHex
-            *items\item[index]\Value$ = Hex(PeekW(*Value) & $FFFF)
-          Else
-            *items\item[index]\Value$ = Str(PeekW(*Value) & $FFFF)
-          EndIf
+          *items\item[index]\Value$ = sZC_VarInt(PeekW(*Value) & $FFFF, #PB_Quad)	; [ZC-HexBoth] was If VariableIsHex: Hex() / Else: Str()
           
         Case #TYPE_WORD
-          If VariableIsHex
-            *items\item[index]\Value$ = Hex(PeekW(*Value), #PB_Word)
-          Else
-            *items\item[index]\Value$ = Str(PeekW(*Value))
-          EndIf
+          *items\item[index]\Value$ = sZC_VarInt(PeekW(*Value), #PB_Word)	; [ZC-HexBoth] was If VariableIsHex: Hex() / Else: Str()
           
         Case #TYPE_LONG, #TYPE_CHARACTER ; chars are passed as longs
-          If VariableIsHex
-            *items\item[index]\Value$ = Hex(PeekL(*Value), #PB_Long)
-          Else
-            *items\item[index]\Value$ = Str(PeekL(*Value))
-          EndIf
+          *items\item[index]\Value$ = sZC_VarInt(PeekL(*Value), #PB_Long)	; [ZC-HexBoth] was If VariableIsHex: Hex() / Else: Str()
           
         Case #TYPE_STRING, #TYPE_FIXEDSTRING
           *items\item[index]\Value$ = Chr(34) + PeekS(*Value) + Chr(34)
@@ -1287,21 +1231,13 @@ Procedure VariableGadget_Set(index, *Value, Is64bit, AutoSync)
           *items\item[index]\Value$ = StrD_Debug(PeekD(*Value))
           
         Case #TYPE_QUAD
-          If VariableIsHex
-            *items\item[index]\Value$ = Hex(PeekQ(*Value), #PB_Quad)
-          Else
-            *items\item[index]\Value$ = Str(PeekQ(*Value))
-          EndIf
+          *items\item[index]\Value$ = sZC_VarInt(PeekQ(*Value), #PB_Quad)	; [ZC-HexBoth] was If VariableIsHex: Hex() / Else: Str()
           
         Case #TYPE_INTEGER
-          If Is64bit And VariableIsHex
-            *items\item[index]\Value$ = Hex(PeekQ(*Value), #PB_Quad)
-          ElseIf Is64bit
-            *items\item[index]\Value$ = Str(PeekQ(*Value))
-          ElseIf VariableIsHex
-            *items\item[index]\Value$ = Hex(PeekL(*Value), #PB_Long)
+          If Is64bit																; [ZC-HexBoth] decimal / hex / both: sZC_VarInt() in DebuggerCommon.pb
+          	*items\item[index]\Value$ = sZC_VarInt(PeekQ(*Value), #PB_Quad)
           Else
-            *items\item[index]\Value$ = Str(PeekL(*Value))
+          	*items\item[index]\Value$ = sZC_VarInt(PeekL(*Value), #PB_Long)
           EndIf
           
       EndSelect

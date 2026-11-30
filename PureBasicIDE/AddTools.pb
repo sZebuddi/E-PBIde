@@ -32,11 +32,11 @@ Procedure AddTools_AddMenuEntries()
         If ToolsList()\Shortcut <> 0 And ToolsList()\Shortcut <> -1
           AddKeyboardShortcut(#WINDOW_Main, ToolsList()\Shortcut, #MENU_AddTools_Start+ListIndex(ToolsList()))
           If ToolsList()\HideFromMenu = 0
-            MenuItem(#MENU_AddTools_Start+ListIndex(ToolsList()), ToolsList()\MenuItemName$+Chr(9)+GetShortcutText(ToolsList()\Shortcut))
+            MenuItem(#MENU_AddTools_Start+ListIndex(ToolsList()), ToolsList()\MenuItemName$+Chr(9)+GetShortcutText(ToolsList()\Shortcut), iZC_TB_MenuImage("Tool:" + ToolsList()\CommandLine$))	; [ZC-ToolIcons] + the program's icon
           EndIf
         Else
           If ToolsList()\HideFromMenu = 0
-            MenuItem(#MENU_AddTools_Start+ListIndex(ToolsList()), ToolsList()\MenuItemName$)
+            MenuItem(#MENU_AddTools_Start+ListIndex(ToolsList()), ToolsList()\MenuItemName$, iZC_TB_MenuImage("Tool:" + ToolsList()\CommandLine$))	; [ZC-ToolIcons] + the program's icon
           EndIf
         EndIf
       EndIf

@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-12 ([ZC-HistFrames]).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-30 ([ZC-HexBoth] sZC_VarInt(), VariableHexBoth); 2026-11-12 ([ZC-HistFrames]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -930,6 +930,20 @@ Global MemoryViewerMaximize
 
 ; variable viewer
 Global VariableIsHex
+Global VariableHexBoth			; [ZC-HexBoth] added 30/11/2026 - decimal and hex together, e.g. 255 ($FF) (Preferences > Debugger > Variable Viewer)
+
+; [ZC-HexBoth] added 30/11/2026 - a whole number as the Variable Viewer shows it: decimal, hex, or both ("255 ($FF)").
+; iFlag is the Hex() size flag (#PB_Byte / #PB_Word / #PB_Long / #PB_Quad), so a negative byte shows as $FF, not $FFFF...
+Procedure.s sZC_VarInt(qValue.q, iFlag.i)
+
+	If VariableHexBoth
+		ProcedureReturn Str(qValue) + " ($" + Hex(qValue, iFlag) + ")"
+	ElseIf VariableIsHex
+		ProcedureReturn Hex(qValue, iFlag)
+	EndIf
+
+	ProcedureReturn Str(qValue)
+EndProcedure
 Global VariableWindowX, VariableWindowY, VariableWindowWidth, VariableWindowHeight
 Global VariableViewerMaximize
 

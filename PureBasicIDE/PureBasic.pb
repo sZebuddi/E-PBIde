@@ -283,6 +283,7 @@ XIncludeFile "ColorPicker.pb"
 XIncludeFile "ProcedureBrowser.pb"
 XIncludeFile "VariableViewer.pb"
 XIncludeFile "ZC_Zones.pb"	; [ZC-LogZone] added - the side zones (error log Left / Right), after VariableViewer.pb (uses its dock layout)
+XIncludeFile "ZC_TbIcons.pbi"		; [ZC-TbVector] added 30/11/2026 - our own vector toolbar icons (the "ZC Vector" style), used by ZC_Toolbar.pb
 XIncludeFile "ZC_Toolbar.pb"; [ZC-Toolbar] added - our own toolbar (Top / Bottom / Left / Right, icon size, text), after ZC_Zones.pb
 CompilerIf #CompileLinuxGtk2 = 0 ; WebViewGadget needs webkit2gtk, which is GTK3 only and aborts a GTK2 process at startup
   XIncludeFile "HelpTool.pb"
@@ -597,6 +598,7 @@ If CommandlineBuild
 EndIf
 
 ;- GUI creation
+ZC_UIFont_Apply()	; [ZC-UIFont] the windows' own font, if one is chosen (before any gadget is made)
 If CreateGUI() = 0
 	MessageRequester(#ProductName$,"Critical Error! Can't create GUI!")
 	End
@@ -1041,6 +1043,8 @@ Procedure ZC_FreeAll()
 		ZC_Snip_Free()								; ZC_Snippets.pb: the snippets and the parts being filled in
 	CompilerEndIf
 
+	ZC_UIFont_Free()								; Preferences.pb: [ZC-UIFont] the windows' fonts
+	
 	If giZCVarFont And IsFont(giZCVarFont)		; Common.pb: [ZC-VarFont] the Variable panel's own font
 		FreeFont(giZCVarFont)
 		giZCVarFont = 0
@@ -1063,9 +1067,12 @@ Procedure ZC_FreeAll()
 	
 	CompilerIf #CompileWindows
 		ZC_TB_FreeScaled()							; ZC_Toolbar.pb: our resized copies of the icons
+		ZC_TB_FreeMenuImages()						; [ZC-TbMenuIcons] ZC_Toolbar.pb: the menu icons in the Modern / ZC Vector style
 	CompilerEndIf
 	
 	FreeList(ZCTb())								; ZC_Toolbar.pb: the buttons (their own icons are the IDE's)
+	FreeMap(mp_ZCTbMenuImg())						; [ZC-TbMenuIcons] ZC_Toolbar.pb: the menu icons (freed just above)
+	FreeList(gll_ZCTbMenuOld())						; [ZC-TbMenuIcons2] ZC_Toolbar.pb: the put-aside menu icons (freed just above)
 	
 	If iZCTbFont
 		FreeFont(iZCTbFont)							; ZC_Toolbar.pb: the font under the icons

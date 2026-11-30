@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-29 ([ZC-Report] the Help menu's Report a Problem...); 2026-11-28 ([ZC-BulbSize] the light bulb size texts; [ZC-QuickFix] "ZCQuickFix" menu text); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-LintKey] Run Linter); 2026-11-23 ([ZC-ExpSearch] Explorer search texts; [ZC-ExpOpen] ZCOpenExplorer; [ZC-ExpMenu] ZCExpCopyPath, ZCExpInsertPath); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-TplSearch] Templates search row, [ZC-TplResults] its results list, [ZC-TplThread] search thread, [ZC-Lint] Rules switch text, [ZC-LiveAssist] 3 switches); 2026-11-17 ([ZC-Switches] Preferences texts); 2026-11-16 ([ZC-Palette] ZCPalette, [ZC-XmlPreview] ZCXmlPreview, [ZC-FlowDock] ZCFlowShort / ZCFlowLong); 2026-11-13 ([ZC-FlowBtn] ZCFlowChart, ZCFlowChartTip; before: [ZC-ModTpl]).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-30 ([ZC-TbModern] Modern toolbar icons; [ZC-HexBoth] decimal and hex together in the Variable Viewer); before: ([ZC-Report] the Help menu's Report a Problem...); 2026-11-28 ([ZC-BulbSize] the light bulb size texts; [ZC-QuickFix] "ZCQuickFix" menu text); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-LintKey] Run Linter); 2026-11-23 ([ZC-ExpSearch] Explorer search texts; [ZC-ExpOpen] ZCOpenExplorer; [ZC-ExpMenu] ZCExpCopyPath, ZCExpInsertPath); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-TplSearch] Templates search row, [ZC-TplResults] its results list, [ZC-TplThread] search thread, [ZC-Lint] Rules switch text, [ZC-LiveAssist] 3 switches); 2026-11-17 ([ZC-Switches] Preferences texts); 2026-11-16 ([ZC-Palette] ZCPalette, [ZC-XmlPreview] ZCXmlPreview, [ZC-FlowDock] ZCFlowShort / ZCFlowLong); 2026-11-13 ([ZC-FlowBtn] ZCFlowChart, ZCFlowChartTip; before: [ZC-ModTpl]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -1027,6 +1027,9 @@ DataSection
 	Data$ "ZCToolbarSize24",	"Medium icons (24)"			; [ZC-Toolbar]
 	Data$ "ZCToolbarSize32",	"Large icons (32)"			; [ZC-Toolbar]
 	Data$ "ZCToolbarSize48",	"Extra large icons (48)"	; [ZC-Toolbar]
+	Data$ "ZCToolbarClassic",	"Classic icons"				; [ZC-TbModern]
+	Data$ "ZCToolbarModern",	"Modern icons (sharp)"		; [ZC-TbModern]
+	Data$ "ZCToolbarVector",	"ZC Vector icons (colour)"	; [ZC-TbVector]
 	Data$ "ZCToolbarText",		"Text under the icons"		; [ZC-Toolbar]
   Data$ "ToolbarClassic",   "Classic Toolbar"
   Data$ "Separator",        "Separator"
@@ -1053,6 +1056,7 @@ DataSection
 	Data$ "ZCLogBottom",		"Error log under the editor"			; [ZC-LogZone]
 	Data$ "ZCLintFont",		"Linter notes font"				; [ZC-LintFont]
 	Data$ "ZCVarFont",		"Variable panel font"				; [ZC-VarFont]
+	Data$ "ZCUIFont",		"Windows font (dialogs, Preferences, debugger)"	; [ZC-UIFont]
 	Data$ "ZCLogLeft",			"Error log on the left side"			; [ZC-LogZone]
 	Data$ "ZCLogRight",		"Error log on the right side"		; [ZC-LogZone]
   Data$ "ToolsFrontColor",  "Front Color"
@@ -1190,6 +1194,7 @@ DataSection
   Data$ "VariableViewer",   "Variable Viewer"
   Data$ "LibraryViewer",    "Library Viewer"
   Data$ "IsHex",            "Display Hex values"
+	Data$ "ZCHexBoth",			"Decimal and hex together - 255 ($FF)"	; [ZC-HexBoth]
   Data$ "RegisterIsHex",    "Display Registers as hex"
   Data$ "StackIsHex",       "Display Stack as hex"
   Data$ "DebugTimeStamp",   "Add Timestamp"

@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-28 ([ZC-BulbSize] the Linter light bulb size: read, write, the Editor page combo box); 2026-11-24 ([ZC-LogTabs] ZCLogTab; [ZC-Console] the console hooked in); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-PanelSwap] side swap keeps the panel width); 2026-11-17 ([ZC-Switches] on / off for the new extras); 2026-11-13 ([ZC-AlignEq3] [ZC-BlankGroups] AlignPlus, BlankComments, BlankGroups; [ZC-AlignEq] AlignEquals; [ZC-KeepPrefs] E-PBIde.prefs keeps our settings safe from other IDEs; before: [ZC-ModTpl] v6).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-30 ([ZC-LogsOut] the temporary Apply timing log lines removed; [ZC-UIFont] Windows font; [ZC-TbModern] Modern toolbar icons; [ZC-PanelKeep] keep the tool panels on Apply; [ZC-HexBoth] decimal and hex together in the Variable Viewer); before: ([ZC-BulbSize] the Linter light bulb size: read, write, the Editor page combo box); 2026-11-24 ([ZC-LogTabs] ZCLogTab; [ZC-Console] the console hooked in); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-PanelSwap] side swap keeps the panel width); 2026-11-17 ([ZC-Switches] on / off for the new extras); 2026-11-13 ([ZC-AlignEq3] [ZC-BlankGroups] AlignPlus, BlankComments, BlankGroups; [ZC-AlignEq] AlignEquals; [ZC-KeepPrefs] E-PBIde.prefs keeps our settings safe from other IDEs; before: [ZC-ModTpl] v6).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -312,6 +312,7 @@ Procedure LoadPreferences()
   ShowMainToolbar             = ReadPreferenceLong  ("ShowToolbar"       , 1)
 	iZCTbPos                    = ReadPreferenceLong  ("ZCToolbarPos"      , 0)	; [ZC-Toolbar] 0 = top, 1 = bottom, 2 = left, 3 = right
 	iZCTbSize                   = ReadPreferenceLong  ("ZCToolbarSize"     , 16)	; [ZC-Toolbar] icon size
+	iZCTbStyle					= ReadPreferenceLong  ("ZCToolbarStyle"    , 0)	; [ZC-TbModern] 0 = Classic, 1 = Modern
 	bZCTbText                   = ReadPreferenceLong  ("ZCToolbarText"     , 0)	; [ZC-Toolbar] text under the icons
 	
 	Select iZCTbSize	; [ZC-Toolbar] only these sizes
@@ -992,6 +993,11 @@ Procedure LoadPreferences()
 	giZCVarFontSize            = ReadPreferenceLong  ("ZCVarFontSize",   10)
 	giZCVarFontStyle           = ReadPreferenceLong  ("ZCVarFontStyle",  0)
 	If giZCVarFontSize < 4 Or giZCVarFontSize > 72 : giZCVarFontSize = 10 : EndIf	; [ZC-VarFont] a bad value in the file
+	giZCUIFontUse              = ReadPreferenceLong  ("ZCUIFontUse",     0)	; [ZC-UIFont] the windows' own font (0 = Windows' own)
+	gsZCUIFont                 = ReadPreferenceString("ZCUIFont",        "")
+	giZCUIFontSize             = ReadPreferenceLong  ("ZCUIFontSize",    11)
+	giZCUIFontStyle            = ReadPreferenceLong  ("ZCUIFontStyle",   0)
+	If giZCUIFontSize < 6 Or giZCUIFontSize > 36 : giZCUIFontSize = 11 : EndIf	; [ZC-UIFont] a bad value in the file
   ToolsPanelUseFont          = ReadPreferenceLong("UseFont", 0)
   ToolsPanelUseColors        = ReadPreferenceLong("UseColors", 1)
   ToolsPanelFontName$        = ReadPreferenceString("Font", "")
@@ -1026,6 +1032,7 @@ Procedure LoadPreferences()
   Else
     ToolsPanelFontID = LoadFont(#FONT_ToolsPanel, ToolsPanelFontName$, ToolsPanelFontSize, ToolsPanelFontStyle)
   EndIf
+	gsZCPanelFontKey = Str(ToolsPanelUseFont) + "|" + ToolsPanelFontName$ + "|" + Str(ToolsPanelFontSize) + "|" + Str(ToolsPanelFontStyle)	; [ZC-PanelKeep]
   
   ActiveToolsCount = ReadPreferenceLong("ActiveTools", -1)
   
@@ -1400,6 +1407,7 @@ Procedure LoadPreferences()
   MemoryOneColumnOnly        = ReadPreferenceLong("MemoryOneColumnOnly", 0)
   
   VariableIsHex              = ReadPreferenceLong("VariableIsHex", 0)
+	VariableHexBoth				= ReadPreferenceLong("ZC_VariableHexBoth", 0)	; [ZC-HexBoth] decimal and hex together
   
   AutoOpenDebugOutput        = ReadPreferenceLong("AutoOpenDebugOutput", 0)
   AutoOpenAsmWindow          = ReadPreferenceLong("AutoOpenAsmWindow", 0)
@@ -1478,6 +1486,7 @@ Procedure SavePreferences()
     WritePreferenceLong  ("ShowToolbar",          ShowMainToolbar)
 		WritePreferenceLong  ("ZCToolbarPos",         iZCTbPos)		; [ZC-Toolbar]
 		WritePreferenceLong  ("ZCToolbarSize",        iZCTbSize)		; [ZC-Toolbar]
+		WritePreferenceLong  ("ZCToolbarStyle",       iZCTbStyle)		; [ZC-TbModern]
 		WritePreferenceLong  ("ZCToolbarText",        bZCTbText)		; [ZC-Toolbar]
     WritePreferenceLong  ("TabLength",            TabLength)
     WritePreferenceLong  ("RealTab",              RealTab)
@@ -1888,6 +1897,10 @@ Procedure SavePreferences()
 		WritePreferenceString("ZCVarFont",        gsZCVarFont)			; [ZC-VarFont]
 		WritePreferenceLong  ("ZCVarFontSize",    giZCVarFontSize)		; [ZC-VarFont]
 		WritePreferenceLong  ("ZCVarFontStyle",   giZCVarFontStyle)		; [ZC-VarFont]
+		WritePreferenceLong  ("ZCUIFontUse",      giZCUIFontUse)		; [ZC-UIFont]
+		WritePreferenceString("ZCUIFont",         gsZCUIFont)			; [ZC-UIFont]
+		WritePreferenceLong  ("ZCUIFontSize",     giZCUIFontSize)		; [ZC-UIFont]
+		WritePreferenceLong  ("ZCUIFontStyle",    giZCUIFontStyle)		; [ZC-UIFont]
     WritePreferenceLong  ("UseFont",          ToolsPanelUseFont)
     WritePreferenceLong  ("UseColors",        ToolsPanelUseColors)
     WritePreferenceString("Font",             ToolsPanelFontName$)
@@ -2151,6 +2164,7 @@ Procedure SavePreferences()
     WritePreferenceLong("MemoryViewerMaximize",MemoryViewerMaximize)
     
     WritePreferenceLong("VariableIsHex",       VariableIsHex)
+		WritePreferenceLong("ZC_VariableHexBoth",	VariableHexBoth)		; [ZC-HexBoth]
     WritePreferenceLong("VariableWindowX",     VariableWindowX)
     WritePreferenceLong("VariableWindowY",     VariableWindowY)
     WritePreferenceLong("VariableWindowWidth", VariableWindowWidth)
@@ -2313,6 +2327,7 @@ Procedure IsPreferenceChanged()
   If ShowMainToolbar       <> GetGadgetState(#GADGET_Preferences_ShowMainToolbar): ProcedureReturn 1: EndIf
 	If iZCTbPos              <> GetGadgetState(#GADGET_Preferences_ZCToolbarPos): ProcedureReturn 1: EndIf						; [ZC-Toolbar]
 	If iZCTbSize             <> Val(StringField("16,24,32,48", GetGadgetState(#GADGET_Preferences_ZCToolbarSize) + 1, ",")): ProcedureReturn 1: EndIf	; [ZC-Toolbar]
+	If iZCTbStyle			<> GetGadgetState(#GADGET_Preferences_ZCToolbarStyle): ProcedureReturn 1: EndIf	; [ZC-TbModern]
 	If bZCTbText             <> GetGadgetState(#GADGET_Preferences_ZCToolbarText): ProcedureReturn 1: EndIf						; [ZC-Toolbar]
   If TabLength             <> Val(GetGadgetText(#GADGET_Preferences_TabLength)): ProcedureReturn 1: EndIf
   If MemorizeCursor        <> GetGadgetState(#GADGET_Preferences_MemorizeCursor): ProcedureReturn 1: EndIf
@@ -2374,6 +2389,7 @@ Procedure IsPreferenceChanged()
   If MemoryIsHex               <> GetGadgetState(#GADGET_Preferences_MemoryIsHex): ProcedureReturn 1: EndIf
   If MemoryOneColumnOnly       <> GetGadgetState(#GADGET_Preferences_MemoryOneColumn): ProcedureReturn 1: EndIf
   If VariableIsHex             <> GetGadgetState(#GADGET_Preferences_VariableIsHex): ProcedureReturn 1: EndIf
+	If VariableHexBoth			<> GetGadgetState(#GADGET_Preferences_ZCVariableHexBoth): ProcedureReturn 1: EndIf	; [ZC-HexBoth]
   If AutoOpenDataBreakpoints   <> GetGadgetState(#GADGET_Preferences_DataBreakpointsOpen): ProcedureReturn 1: EndIf
   If AutoOpenDebugOutput       <> GetGadgetState(#GADGET_Preferences_DebugWindowOpen): ProcedureReturn 1: EndIf
   If AutoOpenAsmWindow         <> GetGadgetState(#GADGET_Preferences_AsmWindowOpen): ProcedureReturn 1: EndIf
@@ -2576,6 +2592,10 @@ Procedure IsPreferenceChanged()
 	If gsZCVarFont			<> gsZCVarPrefFont										: ProcedureReturn 1 : EndIf	; [ZC-VarFont]
 	If giZCVarFontSize		<> giZCVarPrefSize										: ProcedureReturn 1 : EndIf	; [ZC-VarFont]
 	If giZCVarFontStyle		<> giZCVarPrefStyle										: ProcedureReturn 1 : EndIf	; [ZC-VarFont]
+	If giZCUIFontUse		<> GetGadgetState(#GADGET_Preferences_ZCUIFontUse)		: ProcedureReturn 1 : EndIf	; [ZC-UIFont]
+	If gsZCUIFont			<> gsZCUIPrefFont										: ProcedureReturn 1 : EndIf	; [ZC-UIFont]
+	If giZCUIFontSize		<> giZCUIPrefSize										: ProcedureReturn 1 : EndIf	; [ZC-UIFont]
+	If giZCUIFontStyle		<> giZCUIPrefStyle										: ProcedureReturn 1 : EndIf	; [ZC-UIFont]
   
   ; Toolspanel cloring not working on Linux/OSX
   If ToolsPanelUseColors  <> GetGadgetState(#GADGET_Preferences_UseToolsPanelColors): ProcedureReturn 1: EndIf
@@ -2651,14 +2671,114 @@ Procedure IsPreferenceChanged()
   ProcedureReturn 0
 EndProcedure
 
+; [ZC-PanelKeep] added 30/11/2026 - everything the tool panels take from the preferences when they are made: which tools
+; and their order (bNew: the list chosen in Preferences, else the one in use), the side, auto hide, theme, language,
+; colours and font. ApplyPreferences() keeps the panels when this is the same as when they were last built.
+Procedure.s sZC_PanelSig(bNew.b)
+	Protected sSig.s = Str(ToolsPanelSide) + "|" + Str(ToolsPanelAutoHide) + "|" + CurrentTheme$ + "|" + CurrentLanguage$ + "|" + gsZCPanelFontKey + "|" + Str(ToolsPanelUseColors) + "|" + Str(NoIndependentToolsColors) + "|" + Str(ToolsPanelFrontColor) + "|" + Str(ToolsPanelBackColor) + "|"
+	Protected iColor.i
+
+	For iColor = 0 To #COLOR_Last
+		sSig + Str(Colors(iColor)\UserValue) + Str(Colors(iColor)\Enabled) + ","
+	Next
+
+	sSig + "|"
+
+	If bNew
+
+		ForEach NewUsedPanelTools()
+			sSig + Str(NewUsedPanelTools()) + ","
+		Next
+
+	Else
+
+		ForEach UsedPanelTools()
+			sSig + Str(UsedPanelTools()) + ","
+		Next
+
+	EndIf
+
+	ProcedureReturn sSig
+EndProcedure
+
+; [ZC-UIFont] 30/11/2026 - GitHub issue #2: the font of the IDE's windows and dialogs (Preferences, Find, the debugger
+; windows ...), for big / high-DPI screens. SetGadgetFont(#PB_Default) gives it to every gadget made from now on, and the
+; Dialog library sizes its windows to fit. Called before CreateGUI() and by ApplyPreferences(). The old font is kept until
+; the IDE closes (windows still open use it).
+Procedure ZC_UIFont_Apply()
+	Protected iNew.i
+
+	If giZCUIFontUse And gsZCUIFont <> ""
+		iNew = LoadFont(#PB_Any, gsZCUIFont, giZCUIFontSize, giZCUIFontStyle)
+	EndIf
+
+	If iNew
+		SetGadgetFont(#PB_Default, FontID(iNew))
+	Else
+		SetGadgetFont(#PB_Default, #PB_Default)
+	EndIf
+
+	CompilerIf #CompileWindows
+		DarkMode::SetMenuIconCallback(@iZC_TB_MenuIconFor())	; [ZC-MenuFont4] the menu pictures (PureBasic's image menus don't hand them over)
+		
+		If iNew												; [ZC-MenuFont] the drop-down menus in it too (dark mode; the menus are made again after this)
+			DarkMode::SetMenuFont(FontID(iNew))
+		Else
+			DarkMode::SetMenuFont(0)
+		EndIf
+	CompilerEndIf
+
+	If giZCUIFont
+		AddElement(gll_ZCUIFontOld())
+		gll_ZCUIFontOld() = giZCUIFont
+	EndIf
+
+	giZCUIFont = iNew
+EndProcedure
+
+; [ZC-UIFont] free the windows' fonts when the IDE closes
+Procedure ZC_UIFont_Free()
+
+	If giZCUIFont And IsFont(giZCUIFont)
+		FreeFont(giZCUIFont)
+	EndIf
+
+	giZCUIFont = 0
+
+	ForEach gll_ZCUIFontOld()
+
+		If IsFont(gll_ZCUIFontOld())
+			FreeFont(gll_ZCUIFontOld())
+		EndIf
+
+	Next
+
+	FreeList(gll_ZCUIFontOld())
+EndProcedure
+
 Procedure ApplyPreferences()
   
-	ZC_TB_Log("Apply: start")	; [ZC-TbLog]
   If IsPreferenceChanged() = 0 Or IsApplyPreferences ; Ensures there is not a recursive call as we are processing event in the apply
     ProcedureReturn
   EndIf
   
   IsApplyPreferences = #True
+
+	; [ZC-PanelKeep] a tool's own settings changed (Explorer, Templates ...): the panels are made again
+	Protected bZCToolChanged.b, ZCTool.ToolsPanelInterface
+
+	ForEach AvailablePanelTools()
+
+		If AvailablePanelTools()\NeedConfiguration
+			ZCTool = @AvailablePanelTools()
+
+			If ZCTool\PreferenceChanged(Bool(ZCTool = CurrentPreferenceTool))
+				bZCToolChanged = #True
+			EndIf
+
+		EndIf
+
+	Next
   
   StartFlickerFix(#WINDOW_Main)
   
@@ -2726,6 +2846,7 @@ Procedure ApplyPreferences()
   ShowMainToolbar       = GetGadgetState(#GADGET_Preferences_ShowMainToolbar)
 	iZCTbPos              = GetGadgetState(#GADGET_Preferences_ZCToolbarPos)								; [ZC-Toolbar] (the toolbar is built again further down)
 	iZCTbSize             = Val(StringField("16,24,32,48", GetGadgetState(#GADGET_Preferences_ZCToolbarSize) + 1, ","))	; [ZC-Toolbar]
+	iZCTbStyle			= GetGadgetState(#GADGET_Preferences_ZCToolbarStyle)	; [ZC-TbModern]
 	bZCTbText             = GetGadgetState(#GADGET_Preferences_ZCToolbarText)								; [ZC-Toolbar]
   TabLength             = Val(GetGadgetText(#GADGET_Preferences_TabLength))
   MemorizeCursor        = GetGadgetState(#GADGET_Preferences_MemorizeCursor)
@@ -2821,6 +2942,7 @@ Procedure ApplyPreferences()
   MemoryIsHex               = GetGadgetState(#GADGET_Preferences_MemoryIsHex)
   MemoryOneColumnOnly       = GetGadgetState(#GADGET_Preferences_MemoryOneColumn)
   VariableIsHex             = GetGadgetState(#GADGET_Preferences_VariableIsHex)
+	VariableHexBoth			= GetGadgetState(#GADGET_Preferences_ZCVariableHexBoth)	; [ZC-HexBoth]
   AutoOpenDataBreakpoints   = GetGadgetState(#GADGET_Preferences_DataBreakpointsOpen)
   AutoOpenDebugOutput       = GetGadgetState(#GADGET_Preferences_DebugWindowOpen)
   AutoOpenAsmWindow         = GetGadgetState(#GADGET_Preferences_AsmWindowOpen)
@@ -3123,6 +3245,15 @@ Procedure ApplyPreferences()
 		giZCVarFontStyle	= giZCVarPrefStyle
 		giZCVarFontDirty	= #True		; the panel puts it on at its next update
 	EndIf
+
+	; [ZC-UIFont] the windows' font: only when it changed (windows opened from now on get it)
+	If giZCUIFontUse <> GetGadgetState(#GADGET_Preferences_ZCUIFontUse) Or gsZCUIFont <> gsZCUIPrefFont Or giZCUIFontSize <> giZCUIPrefSize Or giZCUIFontStyle <> giZCUIPrefStyle
+		giZCUIFontUse		= GetGadgetState(#GADGET_Preferences_ZCUIFontUse)
+		gsZCUIFont			= gsZCUIPrefFont
+		giZCUIFontSize		= giZCUIPrefSize
+		giZCUIFontStyle		= giZCUIPrefStyle
+		ZC_UIFont_Apply()
+	EndIf
   
   ToolsPanelUseColors  = GetGadgetState(#GADGET_Preferences_UseToolsPanelColors)
   NoIndependentToolsColors  = GetGadgetState(#GADGET_Preferences_NoIndependentToolsColors)
@@ -3134,6 +3265,7 @@ Procedure ApplyPreferences()
   Else
     ToolsPanelFontID = LoadFont(#FONT_ToolsPanel, PreferenceToolsPanelFont$, PreferenceToolsPanelFontSize, PreferenceToolsPanelFontStyle)
   EndIf
+	gsZCPanelFontKey = Str(ToolsPanelUseFont) + "|" + PreferenceToolsPanelFont$ + "|" + Str(PreferenceToolsPanelFontSize) + "|" + Str(PreferenceToolsPanelFontStyle)	; [ZC-PanelKeep]
   
   DebugOutUseFont    = GetGadgetState(#GADGET_Preferences_DebugOutUseFont)
   DebugOutFont$      = PreferenceDebugOutFont$
@@ -3230,6 +3362,7 @@ Procedure ApplyPreferences()
 
   ; updating of the main window must be before the hilighning
   ;
+	gbZCPanelsKeep = Bool(bZCToolChanged = #False And sZC_PanelSig(#True) = gsZCPanelBuilt)	; [ZC-PanelKeep] nothing the panels show changed: keep them
   UpdateMainWindow()
   
   ; update the menus
@@ -3272,7 +3405,6 @@ Procedure ApplyPreferences()
   
   ; update the toolbar
   ;
-	ZC_TB_Log("Apply: toolbar rebuild")	; [ZC-TbLog]
   FreeIDEToolbar()
   ToolbarItemCount = PreferenceToolbarCount
   For i = 1 To ToolbarItemCount
@@ -3280,7 +3412,6 @@ Procedure ApplyPreferences()
     Toolbar(i)\Action$ = PreferenceToolbar(i)\Action$
   Next i
   CreateIDEToolBar()
-	ZC_TB_Log("Apply: toolbar rebuilt")	; [ZC-TbLog]
   
   ; Update additional compiler list
   ;
@@ -3337,16 +3468,13 @@ Procedure ApplyPreferences()
     Next ProjectFiles()
   EndIf
   
-	ZC_TB_Log("Apply: panels")	; [ZC-TbLog]
   UpdateProcedureList() ; update list for current source
   UpdateVariableViewer()
   UpdateProjectPanel()
   
   UpdateSelectionRepeat()
   
-	ZC_TB_Log("Apply: UpdateToolbarView")	; [ZC-TbLog]
   UpdateToolbarView()
-	ZC_TB_Log("Apply: UpdateToolbarView done")	; [ZC-TbLog]
   RunOnce_UpdateSetting()
   
   UpdateProjectInfoPreferences()
@@ -3461,7 +3589,6 @@ Procedure ApplyPreferences()
   ; SpiderBasic needs also compiler restart when changing the JDK path
   RestartCompiler(@DefaultCompiler)
   
-	ZC_TB_Log("Apply: end")	; [ZC-TbLog]
 	
 	; [ZC-LogZone] the error log to its new zone, now that everything else (Tools panel side...) is applied
 	If iZCLogZoneWanted <> -1 And iZCLogZoneWanted <> iZCLogZone
@@ -3559,6 +3686,7 @@ Procedure OpenPreferencesWindow()
   SetGadgetState(#GADGET_Preferences_ShowMainToolbar, ShowMainToolbar)
 	SetGadgetState(#GADGET_Preferences_ZCToolbarPos,  iZCTbPos)										; [ZC-Toolbar]
 	SetGadgetState(#GADGET_Preferences_ZCToolbarSize, FindString("16243248", Str(iZCTbSize)) / 2)	; [ZC-Toolbar] 16=0, 24=1, 32=2, 48=3
+	SetGadgetState(#GADGET_Preferences_ZCToolbarStyle, iZCTbStyle)	; [ZC-TbModern]
 	SetGadgetState(#GADGET_Preferences_ZCToolbarText, bZCTbText)										; [ZC-Toolbar]
   
   If EnableAccessibility
@@ -4006,6 +4134,7 @@ Procedure OpenPreferencesWindow()
   SetGadgetState(#GADGET_Preferences_MemoryOneColumn, MemoryOneColumnOnly)
   
   SetGadgetState(#GADGET_Preferences_VariableIsHex, VariableIsHex)
+	SetGadgetState(#GADGET_Preferences_ZCVariableHexBoth, VariableHexBoth)		; [ZC-HexBoth]
   
   SetGadgetState(#GADGET_Preferences_ProfilerStartup, ProfilerRunAtStart)
   
@@ -4196,6 +4325,8 @@ Procedure OpenPreferencesWindow()
 	HideGadget(#GADGET_Preferences_ZCLintFontSelect,	1)	; [ZC-LintFont]
 	HideGadget(#GADGET_Preferences_ZCVarFontUse,		1)	; [ZC-VarFont]
 	HideGadget(#GADGET_Preferences_ZCVarFontSelect,		1)	; [ZC-VarFont]
+	HideGadget(#GADGET_Preferences_ZCUIFontUse,			1)	; [ZC-UIFont]
+	HideGadget(#GADGET_Preferences_ZCUIFontSelect,		1)	; [ZC-UIFont]
   CompilerEndIf
   
   PreferenceToolsPanelFrontColor = ToolsPanelFrontColor
@@ -4231,6 +4362,13 @@ Procedure OpenPreferencesWindow()
 	giZCVarPrefStyle	= giZCVarFontStyle
 	SetGadgetState(#GADGET_Preferences_ZCVarFontUse, giZCVarFontUse)
 	DisableGadget(#GADGET_Preferences_ZCVarFontSelect, Bool(giZCVarFontUse = 0))
+
+	; [ZC-UIFont] the windows' font: the same way
+	gsZCUIPrefFont		= gsZCUIFont
+	giZCUIPrefSize		= giZCUIFontSize
+	giZCUIPrefStyle		= giZCUIFontStyle
+	SetGadgetState(#GADGET_Preferences_ZCUIFontUse, giZCUIFontUse)
+	DisableGadget(#GADGET_Preferences_ZCUIFontSelect, Bool(giZCUIFontUse = 0))
   
   If ToolsPanelUseColors = 0
     DisableGadget(#GADGET_Preferences_ToolsPanelFrontColorSelect, 1)
@@ -5647,6 +5785,22 @@ Procedure PreferencesWindowEvents(EventID)
 
 			Case #GADGET_Preferences_ZCVarFontUse		; [ZC-VarFont]
 				DisableGadget(#GADGET_Preferences_ZCVarFontSelect, Bool(GetGadgetState(#GADGET_Preferences_ZCVarFontUse) = 0))
+
+			Case #GADGET_Preferences_ZCUIFontSelect		; [ZC-UIFont] choose the windows' font (starts from Segoe UI 11)
+
+				If gsZCUIPrefFont = ""
+					gsZCUIPrefFont = "Segoe UI"
+					giZCUIPrefSize = 11
+				EndIf
+
+				If FontRequester(gsZCUIPrefFont, giZCUIPrefSize, 0, 0, giZCUIPrefStyle) <> 0 And SelectedFontName() <> ""
+					gsZCUIPrefFont		= SelectedFontName()
+					giZCUIPrefSize		= SelectedFontSize()
+					giZCUIPrefStyle		= SelectedFontStyle()
+				EndIf
+
+			Case #GADGET_Preferences_ZCUIFontUse		; [ZC-UIFont]
+				DisableGadget(#GADGET_Preferences_ZCUIFontSelect, Bool(GetGadgetState(#GADGET_Preferences_ZCUIFontUse) = 0))
         
       Case #GADGET_Preferences_UseToolsPanelColors
         state = GetGadgetState(#GADGET_Preferences_UseToolsPanelColors)

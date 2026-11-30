@@ -4,7 +4,7 @@ An enhanced build of the [PureBasic](https://www.purebasic.com) IDE, made by **Z
 [PureBasic IDE](https://github.com/fantaisie-software/purebasic): a dark theme and a long list of extras.
 Not made or supported by Fantaisie Software.
 
-**Download (1.2.1 Beta):** [E-PBIde-1.2.1-Beta-install.zip](https://github.com/sZebuddi/E-PBIde/raw/main/downloads/E-PBIde-1.2.1-Beta-install.zip)
+**Download (1.2.2 Beta):** [E-PBIde-1.2.2-Beta-install.zip](https://github.com/sZebuddi/E-PBIde/raw/main/downloads/E-PBIde-1.2.2-Beta-install.zip)
 
 ## Before you start
 
@@ -18,11 +18,20 @@ Not made or supported by Fantaisie Software.
 1. Close PureBasic.
 2. In your PureBasic folder, keep a copy of `PureBasic.exe` and `Compilers\PBDebugger.exe` (e.g. rename them to `PureBasic_original.exe` / `PBDebugger_original.exe`).
 3. Unzip everything into your PureBasic folder, with its folders, and let it replace those two files.
-4. Start `PureBasic.exe` - the title bar shows `[E-PBIde 1.2.1 Beta ...]`.
+4. Start `PureBasic.exe` - the title bar shows `[E-PBIde 1.2.2 Beta ...]`.
 
 **Portable:** start it with `PureBasic.exe /PORTABLE` and every setting (PureBasic's and E-PBIde's own) stays in the program folder - nothing goes to `%APPDATA%`.
 
 **Going back:** delete the two files and rename your copies back. Delete `%APPDATA%\E-PBIde\` too if you want it all gone.
+
+## New in 1.2.2
+
+- **Windows font** (Preferences > Tools panel): a font and size for the dialogs, Preferences, the debugger windows and the drop-down menus - for big / 4K screens
+- **Toolbar icon styles**: Classic, Modern (sharp at any size) or ZC Vector (our own colour icons) - right-click the toolbar or Preferences > Toolbar
+- **An icon for every menu item**, and your Configure Tools programs show their own icon in the Tools menu
+- **Variable Viewer: decimal and hex together**, e.g. `255 ($FF)`
+- Preferences > Apply is much quicker (the tool panels are only rebuilt when something they show changed)
+- Minimap: procedure names in yellow
 
 ## Some of what's new
 

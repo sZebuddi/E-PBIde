@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-23 ([ZC-ExpSearch] [ZC-ExpOpen] ZC_ExpSearch.pb declares); 2026-11-21 ([ZC-TplSearch] search row in the Templates panel, [ZC-TplFast] search timer); 2026-11-05.
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-30 ([ZC-TbModern] Modern toolbar icons; [ZC-PanelKeep] sZC_PanelSig()); before: 2026-11-23 ([ZC-ExpSearch] [ZC-ExpOpen] ZC_ExpSearch.pb declares); 2026-11-21 ([ZC-TplSearch] search row in the Templates panel, [ZC-TplFast] search timer); 2026-11-05.
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -500,6 +500,7 @@ Declare CodePageLength(CodePage, String$)                      ; get length of s
 Declare LoadPreferences()             ; load the preferences file
 Declare SavePreferences()             ; save the prefs to file
 Declare ApplyPreferences()            ; apply prefs changes to the editor and all open windows
+Declare.s sZC_PanelSig(bNew.b)        ; [ZC-PanelKeep] what the tool panels depend on (Preferences.pb)
 Declare OpenPreferencesWindow()
 Declare UpdatePreferenceWindow()
 Declare PreferencesWindowEvents(EventID)
@@ -817,12 +818,15 @@ Declare ZC_LogZone_Set(iZone.i, bSync.i = #True)							; [ZC-LogZone] ZC_Zones.p
 Declare.i iZC_Zones_Layout(iLeft.i, iTop.i, iWidth.i, iHeight.i)			; [ZC-LogZone] ZC_Zones.pb, used by ResizeMainWindow()
 Declare.i iZC_Zones_Used()												; [ZC-LogZone] ZC_Zones.pb, used by ResizeMainWindow()
 Declare ZC_TB_Reset()														; [ZC-Toolbar] ZC_Toolbar.pb, used by CreateIDEToolBar()
-Declare ZC_TB_AddButton(iId.i, iImage.i, sTip.s)							; [ZC-Toolbar] ZC_Toolbar.pb, used by CreateIDEToolBar()
+Declare ZC_TB_AddButton(iId.i, iImage.i, sTip.s, sAction.s = "")		; [ZC-Toolbar] ZC_Toolbar.pb, used by CreateIDEToolBar()  [ZC-TbModern] + sAction
 Declare ZC_TB_AddSeparator()												; [ZC-Toolbar] ZC_Toolbar.pb, used by CreateIDEToolBar()
 Declare ZC_TB_AddSpace(iId.i)												; [ZC-Toolbar] ZC_Toolbar.pb, used by CreateIDEToolBar()
 Declare ZC_TB_Built()														; [ZC-Toolbar] ZC_Toolbar.pb, used by CreateIDEToolBar()
 Declare ZC_TB_Create()														; [ZC-Toolbar] ZC_Toolbar.pb, used by CreateGUI()
 Declare ZC_TB_Changed()														; [ZC-Toolbar] ZC_Toolbar.pb
+Declare.i iZC_TB_MenuImage(sAction.s)										; [ZC-TbMenuIcons] ZC_Toolbar.pb, used by ToolbarMenuImage()
+Declare.i iZC_TB_MenuIconFor(iMenuItem.i)									; [ZC-MenuFont4] ZC_Toolbar.pb (Windows), given to DarkMode by ZC_UIFont_Apply()
+Declare.s sZC_TB_MenuIdAction(iMenu.i)										; [ZC-TbMenuIcons2] ZC_Toolbar.pb, used by ToolbarMenuImage()
 Declare.i iZC_TB_Thick()													; [ZC-Toolbar] ZC_Toolbar.pb, used by ResizeMainWindow()
 Declare ZC_TB_Place(iX.i, iY.i, iWidth.i, iHeight.i)						; [ZC-Toolbar] ZC_Toolbar.pb, used by ResizeMainWindow()
 

@@ -6,7 +6,7 @@
 ; --------------------------------------------------------------------------------------------
 ; [ZC-DarkMode] New file - not part of the official PureBasic source. Dark theme module used by the IDE and debugger.
 ;
-;  DarkMode.pbi  -  version 0.3.3 (22 Nov 2026)	[ZC-StatusColour] + StatusTextColour();		[ZC-Version] was "0.2 (prototype, 7 Oct 2026)" - see #Version$ below
+;  DarkMode.pbi  -  version 0.3.4 (30 Nov 2026)	[ZC-MenuFont] + SetMenuFont();		0.3.3 (22 Nov 2026) [ZC-StatusColour] + StatusTextColour();		[ZC-Version] was "0.2 (prototype, 7 Oct 2026)" - see #Version$ below
 ;
 ;  Dark theme for PureBasic programs on Windows 10 (1809) and later.
 ;
@@ -70,8 +70,8 @@ DeclareModule DarkMode
 
 	;[ZC-Version] this DarkMode's version - quote it when reporting a problem; raised with every release
 	;(listed at the top of CHANGES-DarkMode.txt). Library users: DarkModeVersion() gives #Version.
-	#Version$	= "0.3.3"		;major.minor.patch
-	#Version	= 303			;the same as a number: major * 10000 + minor * 100 + patch
+	#Version$	= "0.3.4"		;major.minor.patch
+	#Version	= 304			;the same as a number: major * 10000 + minor * 100 + patch
 
 	Declare.i iVersion()		;[ZC-Version] #Version, for code that only has the library
 
@@ -86,6 +86,9 @@ DeclareModule DarkMode
 	Declare SplitterLine(bOn.i = #True)           ;[ZC-SplitLine] splitters: drag a line, resize once when let go (#False: live)
 	Declare SelectionColour(iGadget.i, lBack.l = -1, lText.l = -1)	;[ZC-SelColour] own colours for selected items of a ListIcon / Tree (-1 = all of them, lBack -1 = the theme's again)
 	Declare FreeAll()								;[ZC-DMFree] at the very end: everything Enable() made freed again (brushes, pens, hook, libraries...)
+	Declare SetMenuFont(hFont.i = 0)				;[ZC-MenuFont] drop-down menu items in this font (0 = Windows' own); dark mode only
+	Declare SetMenuIconCallback(*Proc)			;[ZC-MenuFont4] Procedure.i Icon(iMenuItem.i): the ImageID of a menu item's picture (0 = none), for SetMenuFont()'s drawing
+	Declare MenuFontPause(bPause.i = #True)		;[ZC-MenuFont] #True: menus opened now keep Windows' drawing (e.g. a shell context menu), #False: the font again
 	Declare StatusTextColour(iStatusBar.i, iField.i, lColour.l = -1)	;[ZC-StatusColour] one StatusBar field's text in its own colour (-1 = the theme's again; dark mode only)
 
 EndDeclareModule
@@ -142,6 +145,15 @@ Module DarkMode
 		EndProcedure
 
 		Procedure StatusTextColour(iStatusBar.i, iField.i, lColour.l = -1)	;[ZC-StatusColour] nothing to do outside Windows
+		EndProcedure
+
+		Procedure SetMenuFont(hFont.i = 0)	;[ZC-MenuFont] nothing to do outside Windows
+		EndProcedure
+
+		Procedure MenuFontPause(bPause.i = #True)	;[ZC-MenuFont] nothing to do outside Windows
+		EndProcedure
+
+		Procedure SetMenuIconCallback(*Proc)	;[ZC-MenuFont4] nothing to do outside Windows
 		EndProcedure
 
 	CompilerElse
@@ -587,6 +599,40 @@ Module DarkMode
 		Global lSelTextAll.l = -1	;[ZC-SelColour]
 		Global Dim aZCRemap.i(255)	;[ZC-SpeedRemap] PaintRemap(): value + shift -> recoloured value (was 3 divisions per pixel)
 		Global bEnabled.i
+		Global hMenuFont.i			;[ZC-MenuFont] SetMenuFont(): the font for drop-down menu items (the caller's, 0 = Windows' own)
+		Global bMenuFontPaused.i	;[ZC-MenuFont] MenuFontPause()
+
+		Structure DM_MENUITEMINFO Align #PB_Structure_AlignC	;[ZC-MenuFont] MENUITEMINFO with hbmpItem, laid out as Windows has it
+			cbSize.l
+			fMask.l
+			fType.l
+			fState.l
+			wID.l
+			hSubMenu.i
+			hbmpChecked.i
+			hbmpUnchecked.i
+			dwItemData.i
+			dwTypeData.i
+			cch.l
+			hbmpItem.i
+		EndStructure
+
+		Structure DM_MenuItem		;[ZC-MenuFont] a menu item we draw: its menu, text (label Tab shortcut) and picture
+			hMenu.i
+			sText.s
+			hBmp.i
+			bSep.i				;[ZC-MenuFont2] a separator line
+			bSub.i				;[ZC-MenuFont2] opens a submenu (we draw its arrow)
+		EndStructure
+
+		Global NewList lstMenuItem.DM_MenuItem()	;[ZC-MenuFont] its address is the item's dwItemData
+		Global NewMap mpMenuItem.i()				;[ZC-MenuFont2] the same addresses, for a quick "is it ours?" (was a walk through the list on every draw)
+		Global hMenuBrushBack.i, hMenuBrushSel.i	;[ZC-MenuFont2] made once (were made and freed for every item drawn)
+		Prototype.i ProtoAlphaBlend(hDest.i, x.l, y.l, w.l, h.l, hSrc.i, xs.l, ys.l, ws.l, hs.l, lBlend.l)	;[ZC-MenuFont]
+		Global fnAlphaBlend.ProtoAlphaBlend		;[ZC-MenuFont] msimg32's AlphaBlend (the menu pictures have see-through parts)
+		Global iMsImg32.i
+		Prototype.i ProtoMenuIcon(iMenuItem.i)		;[ZC-MenuFont4]
+		Global fnMenuIcon.ProtoMenuIcon				;[ZC-MenuFont4] SetMenuIconCallback(): the program says which picture an item has
 		Global bStyles.i = #True	;[ZC-NoStyles] modern themes (visual styles, the XP theme option) are on
 		Global bPaused.i   ;see Pause()
 		Global iAtomLight.i		;[ZC-LiveSwitch] property "DM_Light": a window SetDark() has made light (on the window and each gadget)
@@ -2164,6 +2210,7 @@ Module DarkMode
 			
 			hOldBitmap = SelectObject_(hMemDC, hBitmap)
 			hOldFont   = SelectObject_(hMemDC, GetCurrentObject_(*dis\hDC, #OBJ_FONT))
+
 			
 			;[ZC-ComboHead] the head (field) of an image ComboBox (ODS_COMBOBOXEDIT): Windows doesn't draw it into the
 			;bitmap handed over but straight onto the combo, so copying the bitmap back left the head empty (no
@@ -3733,6 +3780,442 @@ Module DarkMode
 			ProcedureReturn #True
 		EndProcedure
 		
+		;[ZC-MenuFont] DarkMode::SetMenuFont(): drop-down menu items in hFont (a FontID the caller keeps until it sets another;
+		;0 = Windows' own drawing). Windows draws the IDE's menu items itself in its menu font, which can't be changed for one
+		;program, so on WM_INITMENUPOPUP each item of the menu opening is made owner-drawn (MFT_OWNERDRAW, its text and
+		;picture kept in lstMenuItem()) and WM_MEASUREITEM / WM_DRAWITEM size and draw it here. Separators and items that
+		;are owner-drawn by someone else are left alone. A menu made again starts with Windows' drawing until it opens.
+		Procedure SetMenuFont(hFont.i = 0)
+			hMenuFont = hFont
+
+			If hFont And iMsImg32 = 0
+				iMsImg32 = OpenLibrary(#PB_Any, "msimg32.dll")
+
+				If iMsImg32
+					fnAlphaBlend = GetFunction(iMsImg32, "AlphaBlend")
+				EndIf
+
+			EndIf
+
+		EndProcedure
+
+		Procedure MenuFontPause(bPause.i = #True)	;[ZC-MenuFont]
+			bMenuFontPaused = bPause
+		EndProcedure
+
+		;[ZC-MenuFont4] PureBasic's image menus keep their pictures to themselves (the items hold no bitmap: tested), so the
+		;program tells us: *Proc is Procedure.i Icon(iMenuItem.i) returning an ImageID (32-bit with alpha), 0 = none
+		Procedure SetMenuIconCallback(*Proc)
+			fnMenuIcon = *Proc
+		EndProcedure
+
+		;[ZC-MenuFont5] paint a menu window's frame (the part outside its items) dark, with a thin grey line round it
+		Procedure MenuFramePaint(hWnd.i, hDC.i)
+			Protected rcWin.RECT, rcCli.RECT, pt.POINT, hBrush.i, bOwnDC.i
+
+			If hDC = 0
+				hDC		= GetWindowDC_(hWnd)
+				bOwnDC	= #True
+			EndIf
+
+			If hDC = 0
+				ProcedureReturn
+			EndIf
+
+			GetWindowRect_(hWnd, @rcWin)
+			GetClientRect_(hWnd, @rcCli)
+			ClientToScreen_(hWnd, @pt)							;the client area's place inside the window
+			OffsetRect_(@rcCli, pt\x - rcWin\left, pt\y - rcWin\top)
+			OffsetRect_(@rcWin, -rcWin\left, -rcWin\top)
+
+			SaveDC_(hDC)
+			ExcludeClipRect_(hDC, rcCli\left, rcCli\top, rcCli\right, rcCli\bottom)
+			hBrush = CreateSolidBrush_(#ControlColor)
+			FillRect_(hDC, @rcWin, hBrush)
+			DeleteObject_(hBrush)
+			hBrush = CreateSolidBrush_($505050)
+			FrameRect_(hDC, @rcWin, hBrush)
+			DeleteObject_(hBrush)
+			RestoreDC_(hDC, -1)
+
+			If bOwnDC
+				ReleaseDC_(hWnd, hDC)
+			EndIf
+
+		EndProcedure
+
+		;[ZC-MenuFont5] a drop-down menu's window: Windows paints, then the frame is painted over dark
+		Procedure MenuWndProc(hWnd, uMsg, wParam, lParam)
+			Protected iOld.i = GetProp_(hWnd, "DM_MenuOld"), iResult.i
+
+			Select uMsg
+				Case #WM_NCPAINT
+					iResult = CallWindowProc_(iOld, hWnd, uMsg, wParam, lParam)
+					MenuFramePaint(hWnd, 0)
+					ProcedureReturn iResult
+
+				Case #WM_PRINT										;the opening animation draws the menu into a picture first
+					iResult = CallWindowProc_(iOld, hWnd, uMsg, wParam, lParam)
+
+					If lParam & #PRF_NONCLIENT
+						MenuFramePaint(hWnd, wParam)
+					EndIf
+
+					ProcedureReturn iResult
+
+				Case #WM_NCDESTROY
+					SetWindowLongPtr_(hWnd, #GWLP_WNDPROC, iOld)
+					RemoveProp_(hWnd, "DM_MenuOld")
+			EndSelect
+
+			ProcedureReturn CallWindowProc_(iOld, hWnd, uMsg, wParam, lParam)
+		EndProcedure
+
+		;[ZC-MenuFont6] draw a menu picture with its see-through parts: AlphaBlend wants the colours already multiplied by the
+		;alpha (premultiplied); PureBasic's 32-bit images aren't always (the see-through parts came out as white boxes), so a
+		;copy is made and multiplied when needed. iAlpha: 255 = full, less = faint (greyed item).
+		Procedure MenuBlendIcon(hDC.i, iX.i, iY.i, hBmp.i, iW.i, iH.i, iAlpha.i)
+			Protected bmi.BITMAPINFO, *Bits, hCopy.i, hMemDC.i, hOld.i, hScreen.i, i.i, *Px.Long, lPx.l, iA.i, bPre.i = #True
+
+			If fnAlphaBlend = 0 Or iW <= 0 Or iH <= 0
+				ProcedureReturn
+			EndIf
+
+			bmi\bmiHeader\biSize			= SizeOf(BITMAPINFOHEADER)
+			bmi\bmiHeader\biWidth			= iW
+			bmi\bmiHeader\biHeight		= -iH
+			bmi\bmiHeader\biPlanes		= 1
+			bmi\bmiHeader\biBitCount		= 32
+			bmi\bmiHeader\biCompression	= #BI_RGB
+
+			hScreen	= GetDC_(0)
+			hCopy	= CreateDIBSection_(hScreen, @bmi, #DIB_RGB_COLORS, @*Bits, 0, 0)
+
+			If hCopy And *Bits And GetDIBits_(hScreen, hBmp, 0, iH, *Bits, @bmi, #DIB_RGB_COLORS)
+
+				For i = 0 To iW * iH - 1									;premultiplied already? (no colour above its alpha)
+					lPx	= PeekL(*Bits + i * 4)
+					iA	= (lPx >> 24) & $FF
+
+					If ((lPx >> 16) & $FF) > iA Or ((lPx >> 8) & $FF) > iA Or (lPx & $FF) > iA
+						bPre = #False
+						Break
+					EndIf
+
+				Next
+
+				If bPre = #False
+
+					For i = 0 To iW * iH - 1
+						*Px	= *Bits + i * 4
+						lPx	= *Px\l
+						iA	= (lPx >> 24) & $FF
+						*Px\l = (iA << 24) | (((((lPx >> 16) & $FF) * iA) / 255) << 16) | (((((lPx >> 8) & $FF) * iA) / 255) << 8) | (((lPx & $FF) * iA) / 255)
+					Next
+
+				EndIf
+
+				hMemDC = CreateCompatibleDC_(hDC)
+
+				If hMemDC
+					hOld = SelectObject_(hMemDC, hCopy)
+					fnAlphaBlend(hDC, iX, iY, iW, iH, hMemDC, 0, 0, iW, iH, $01000000 | ((iAlpha & $FF) << 16))	;AC_SRC_ALPHA, constant alpha
+					SelectObject_(hMemDC, hOld)
+					DeleteDC_(hMemDC)
+				EndIf
+
+			EndIf
+
+			If hCopy
+				DeleteObject_(hCopy)
+			EndIf
+
+			ReleaseDC_(0, hScreen)
+		EndProcedure
+
+		;[ZC-MenuFont] the bigger of two numbers
+		Procedure.i iMenuMax(iA.i, iB.i)
+
+			If iA > iB
+				ProcedureReturn iA
+			EndIf
+
+			ProcedureReturn iB
+		EndProcedure
+
+		;[ZC-MenuFont] #True when *Item is one of our menu items (an address in lstMenuItem())
+		Procedure.i MenuItemOurs(*Item)
+
+			If *Item = 0 Or hMenuFont = 0
+				ProcedureReturn #False
+			EndIf
+
+			ProcedureReturn Bool(FindMapElement(mpMenuItem(), Str(*Item)))	;[ZC-MenuFont2] was a walk through lstMenuItem()
+		EndProcedure
+
+		;[ZC-MenuFont] a menu about to open: forget the items of menus that are gone, then make this menu's items ours
+		Procedure MenuOwnerDraw(hMenu.i)
+			Protected mii.DM_MENUITEMINFO, iCount.i, i.i, sBuf.s = Space(512)
+
+			ForEach lstMenuItem()
+
+				If IsMenu_(lstMenuItem()\hMenu) = 0
+					DeleteMapElement(mpMenuItem(), Str(@lstMenuItem()))	;[ZC-MenuFont2]
+					DeleteElement(lstMenuItem())
+				EndIf
+
+			Next
+
+			iCount = GetMenuItemCount_(hMenu)
+
+			For i = 0 To iCount - 1
+				mii\cbSize		= SizeOf(DM_MENUITEMINFO)
+				mii\fMask		= $100 | $20 | $80 | $40 | $1 | $4 | $2	;[ZC-MenuFont4] + MIIM_ID MIIM_FTYPE | MIIM_DATA | MIIM_BITMAP | MIIM_STRING | [ZC-MenuFont2] MIIM_CHECKMARKS | MIIM_SUBMENU
+				mii\dwTypeData	= @sBuf
+				mii\cch			= 511
+
+				If GetMenuItemInfo_(hMenu, i, #True, @mii) = 0		;[ZC-MenuFont2] separators too now (Windows drew them thick and light next to ours)
+					Continue
+				EndIf
+
+
+				If mii\fType & $100										;MFT_OWNERDRAW: ours (text / picture may have changed) or someone else's
+
+					If MenuItemOurs(mii\dwItemData)
+						ChangeCurrentElement(lstMenuItem(), mii\dwItemData)
+
+						If mii\cch > 0
+							lstMenuItem()\sText = PeekS(@sBuf, mii\cch)
+						EndIf
+
+						lstMenuItem()\hBmp = mii\hbmpItem
+
+						If lstMenuItem()\hBmp = 0							;[ZC-MenuFont3] the check-mark bitmap here too (this cleared the picture on the 2nd opening)
+							lstMenuItem()\hBmp = mii\hbmpUnchecked
+						EndIf
+
+						If lstMenuItem()\hBmp = 0 And fnMenuIcon And lstMenuItem()\bSep = #False And lstMenuItem()\bSub = #False	;[ZC-MenuFont4]
+							lstMenuItem()\hBmp = fnMenuIcon(mii\wID)
+						EndIf
+
+					EndIf
+
+					Continue
+				EndIf
+
+				If MenuItemOurs(mii\dwItemData)							;ours, but its text was changed (that takes the owner-draw off): ours again
+					ChangeCurrentElement(lstMenuItem(), mii\dwItemData)
+				ElseIf mii\dwItemData										;someone keeps their own data in it: leave it
+					Continue
+				Else
+					AddElement(lstMenuItem())
+					mpMenuItem(Str(@lstMenuItem())) = 1				;[ZC-MenuFont2]
+				EndIf
+
+				lstMenuItem()\hMenu	= hMenu
+				lstMenuItem()\bSep	= Bool(mii\fType & $800)						;[ZC-MenuFont2] MFT_SEPARATOR
+				lstMenuItem()\bSub	= Bool(mii\hSubMenu)							;[ZC-MenuFont2]
+				lstMenuItem()\sText	= PeekS(@sBuf, mii\cch)
+				lstMenuItem()\hBmp	= mii\hbmpItem
+
+				If lstMenuItem()\hBmp = 0								;[ZC-MenuFont2] or a picture given as the check-mark bitmap
+					lstMenuItem()\hBmp = mii\hbmpUnchecked
+				EndIf
+
+				If lstMenuItem()\hBmp = 0 And fnMenuIcon And lstMenuItem()\bSep = #False And lstMenuItem()\bSub = #False	;[ZC-MenuFont4] the program's picture for it
+					lstMenuItem()\hBmp = fnMenuIcon(mii\wID)
+				EndIf
+
+				mii\fMask		= $100 | $20									;MIIM_FTYPE | MIIM_DATA
+				mii\fType		| $100										;MFT_OWNERDRAW
+				mii\dwItemData	= @lstMenuItem()
+				SetMenuItemInfo_(hMenu, i, #True, @mii)
+			Next
+
+		EndProcedure
+
+		;[ZC-MenuFont] the size of a picture (0 for none or one of Windows' HBMMENU_ values -1 .. 11)
+		Procedure MenuBmpSize(hBmp.i, *Size.POINT)
+			Protected bm.BITMAP
+
+			*Size\x = 0
+			*Size\y = 0
+
+			If (hBmp < -1 Or hBmp > 11) And GetObject_(hBmp, SizeOf(BITMAP), @bm)	;[ZC-MenuFont2] a handle can be a negative number (was hBmp > 11: no pictures)
+				*Size\x = bm\bmWidth
+				*Size\y = bm\bmHeight
+			EndIf
+
+		EndProcedure
+
+		;[ZC-MenuFont] WM_MEASUREITEM: picture column + label + gap + shortcut + room for a submenu arrow
+		Procedure MenuItemMeasure(*mis.MEASUREITEMSTRUCT)
+			Protected *Item.DM_MenuItem = *mis\itemData, hDC.i, hOld.i, tm.TEXTMETRIC, szL.SIZE, szS.SIZE, pt.POINT
+			Protected sLabel.s, sKey.s, iTab.i, iPad.i, iCol.i
+
+			If *Item\bSep												;[ZC-MenuFont2] a separator: a thin line with a little room
+				hDC		= GetDC_(0)
+				hOld	= SelectObject_(hDC, hMenuFont)
+				GetTextMetrics_(hDC, @tm)
+				SelectObject_(hDC, hOld)
+				ReleaseDC_(0, hDC)
+				*mis\itemWidth	= 1
+				*mis\itemHeight	= iMenuMax(tm\tmHeight / 2, 5)
+				ProcedureReturn
+			EndIf
+
+			sLabel	= RemoveString(*Item\sText, "&")
+			iTab	= FindString(sLabel, Chr(9))
+
+			If iTab
+				sKey	= Mid(sLabel, iTab + 1)
+				sLabel	= Left(sLabel, iTab - 1)
+			EndIf
+
+			hDC		= GetDC_(0)
+			hOld	= SelectObject_(hDC, hMenuFont)
+			GetTextMetrics_(hDC, @tm)
+			GetTextExtentPoint32_(hDC, sLabel, Len(sLabel), @szL)
+
+			If sKey <> ""
+				GetTextExtentPoint32_(hDC, sKey, Len(sKey), @szS)
+			EndIf
+
+			SelectObject_(hDC, hOld)
+			ReleaseDC_(0, hDC)
+
+			MenuBmpSize(*Item\hBmp, @pt)
+			iPad	= tm\tmHeight / 4 + 2
+			iCol	= iPad * 2 + iMenuMax(pt\x, tm\tmHeight)
+
+			*mis\itemWidth	= iCol + szL\cx + tm\tmHeight * 2
+			*mis\itemHeight	= iMenuMax(tm\tmHeight + iPad * 2, pt\y + 6)
+
+			If sKey <> ""
+				*mis\itemWidth + szS\cx + tm\tmHeight
+			EndIf
+
+		EndProcedure
+
+		;[ZC-MenuFont2] a small arrow pointing right, centred on iX, iY (iSize: half its height)
+		Procedure MenuArrow(hDC.i, iX.i, iY.i, iSize.i, bGrey.i)
+			Protected Dim arr_DMPt.POINT(2), hBrush.i, hPen.i, hOldBrush.i, hOldPen.i, lColour.l = #TextColor
+
+			If bGrey
+				lColour = #GrayText
+			EndIf
+
+			arr_DMPt(0)\x = iX - iSize / 2 : arr_DMPt(0)\y = iY - iSize
+			arr_DMPt(1)\x = iX + iSize / 2 : arr_DMPt(1)\y = iY
+			arr_DMPt(2)\x = iX - iSize / 2 : arr_DMPt(2)\y = iY + iSize
+			hBrush		= CreateSolidBrush_(lColour)
+			hPen		= CreatePen_(#PS_SOLID, 1, lColour)
+			hOldBrush	= SelectObject_(hDC, hBrush)
+			hOldPen		= SelectObject_(hDC, hPen)
+			Polygon_(hDC, @arr_DMPt(0), 3)
+			SelectObject_(hDC, hOldBrush)
+			SelectObject_(hDC, hOldPen)
+			DeleteObject_(hBrush)
+			DeleteObject_(hPen)
+			FreeArray(arr_DMPt())
+		EndProcedure
+
+		;[ZC-MenuFont] WM_DRAWITEM: background (lighter when the item is under the mouse), picture or tick, label, shortcut
+		Procedure MenuItemDraw(*dis.DRAWITEMSTRUCT)
+			Protected *Item.DM_MenuItem = *dis\itemData, hDC.i = *dis\hDC, rc.RECT, hBrush.i, hOldFont.i, tm.TEXTMETRIC
+			Protected sLabel.s, sKey.s, iTab.i, iPad.i, iCol.i, pt.POINT, hMemDC.i, hOldBmp.i, hPen.i, hOldPen.i
+			Protected bSel.i, bGrey.i, iX.i, iY.i, iFlags.i, iMark.i
+
+			bSel	= Bool(*dis\itemState & #ODS_SELECTED)
+			bGrey	= Bool(*dis\itemState & (#ODS_GRAYED | #ODS_DISABLED))
+			CopyMemory(@*dis\rcItem, @rc, SizeOf(RECT))
+
+			If hMenuBrushBack = 0									;[ZC-MenuFont2] the two brushes, made once
+				hMenuBrushBack	= CreateSolidBrush_(#ControlColor)
+				hMenuBrushSel	= CreateSolidBrush_(#SelectColor)
+			EndIf
+
+			If bSel And bGrey = #False
+				hBrush = hMenuBrushSel
+			Else
+				hBrush = hMenuBrushBack
+			EndIf
+
+			FillRect_(hDC, @rc, hBrush)
+
+			If *Item\bSep												;[ZC-MenuFont2] a separator: a thin line across the middle
+				rc\top		= (rc\top + rc\bottom) / 2
+				rc\bottom	= rc\top + 1
+				rc\left	+ 4
+				rc\right	- 4
+				hBrush		= CreateSolidBrush_($505050)
+				FillRect_(hDC, @rc, hBrush)
+				DeleteObject_(hBrush)
+				ProcedureReturn
+			EndIf
+
+			hOldFont = SelectObject_(hDC, hMenuFont)
+			GetTextMetrics_(hDC, @tm)
+			MenuBmpSize(*Item\hBmp, @pt)
+			iPad	= tm\tmHeight / 4 + 2
+			iCol	= iPad * 2 + iMenuMax(pt\x, tm\tmHeight)
+
+			If pt\x And fnAlphaBlend								;the picture, centred in its column (faint when greyed)
+				iX	= rc\left + (iCol - pt\x) / 2
+				iY	= rc\top + (rc\bottom - rc\top - pt\y) / 2
+				MenuBlendIcon(hDC, iX, iY, *Item\hBmp, pt\x, pt\y, 255 - 165 * bGrey)	;[ZC-MenuFont6] was AlphaBlend straight from the picture
+
+			ElseIf *dis\itemState & #ODS_CHECKED					;no picture: a tick
+				iMark	= tm\tmHeight / 2
+				iX		= rc\left + (iCol - iMark) / 2
+				iY		= rc\top + (rc\bottom - rc\top) / 2
+				hPen	= CreatePen_(#PS_SOLID, iMenuMax(2, tm\tmHeight / 10), #TextColor)
+				hOldPen	= SelectObject_(hDC, hPen)
+				MoveToEx_(hDC, iX, iY, 0)
+				LineTo_(hDC, iX + iMark / 3, iY + iMark / 3)
+				LineTo_(hDC, iX + iMark, iY - iMark / 2)
+				SelectObject_(hDC, hOldPen)
+				DeleteObject_(hPen)
+			EndIf
+
+			sLabel	= *Item\sText
+			iTab	= FindString(sLabel, Chr(9))
+
+			If iTab
+				sKey	= Mid(sLabel, iTab + 1)
+				sLabel	= Left(sLabel, iTab - 1)
+			EndIf
+
+			SetBkMode_(hDC, #TRANSPARENT)
+
+			If bGrey
+				SetTextColor_(hDC, #GrayText)
+			Else
+				SetTextColor_(hDC, #TextColor)
+			EndIf
+
+			iFlags = #DT_SINGLELINE | #DT_VCENTER
+
+			If *dis\itemState & $100								;ODS_NOACCEL: no underlined letters until Alt is used
+				iFlags | $100000									;DT_HIDEPREFIX
+			EndIf
+
+			rc\left + iCol
+			rc\right - tm\tmHeight
+			DrawText_(hDC, sLabel, -1, @rc, iFlags | #DT_LEFT)
+
+			If sKey <> ""
+				DrawText_(hDC, sKey, -1, @rc, #DT_SINGLELINE | #DT_VCENTER | #DT_RIGHT | #DT_NOPREFIX)
+			EndIf
+
+			If *Item\bSub												;[ZC-MenuFont2] the submenu arrow: ours, always shown (Windows' only showed under the mouse)
+				MenuArrow(hDC, *dis\rcItem\right - tm\tmHeight / 2 - 2, (*dis\rcItem\top + *dis\rcItem\bottom) / 2, tm\tmHeight / 4 + 1, bGrey)
+				ExcludeClipRect_(hDC, *dis\rcItem\left, *dis\rcItem\top, *dis\rcItem\right, *dis\rcItem\bottom)	;Windows draws nothing more on it
+			EndIf
+
+			SelectObject_(hDC, hOldFont)
+		EndProcedure
+
 		;[ZC-StatusColour] DarkMode::StatusTextColour(): the text of field iField of StatusBar iStatusBar in lColour (BGR, e.g.
 		;RGB(255, 80, 80) for an error) until it is set again; -1 = the theme's text colour. Kept in a window property of
 		;the bar ("DM_SBText" + field, as SelectionColour does), read by PaintStatusBar(). Only shows in dark mode: in
@@ -5286,11 +5769,34 @@ Module DarkMode
 						ProcedureReturn iResult
 					EndIf
 					
+				Case #WM_INITMENUPOPUP
+					
+					;[ZC-MenuFont] a drop-down menu about to open: its items drawn by us, in the chosen font
+					If hMenuFont And bMenuFontPaused = #False And (lParam >> 16) & $FFFF = 0
+						iResult = CallWindowProc_(iOld, hWnd, uMsg, wParam, lParam)
+						MenuOwnerDraw(wParam)
+						ProcedureReturn iResult
+					EndIf
+					
+				Case #WM_MEASUREITEM
+					
+					;[ZC-MenuFont] one of our menu items: its size in the chosen font
+					If lParam And PeekL(lParam) = #ODT_MENU And MenuItemOurs(PeekI(lParam + OffsetOf(MEASUREITEMSTRUCT\itemData)))
+						MenuItemMeasure(lParam)
+						ProcedureReturn #True
+					EndIf
+					
 				Case #WM_DRAWITEM
 					
 					;Font dialog: the Colour and Script drop-downs
 					If GetProp_(hWnd, "DM_FontDlg") And (wParam = #DM_FontColourCombo Or wParam = #DM_FontScriptCombo)
 						FontDialogDrawItem(lParam)
+						ProcedureReturn #True
+					EndIf
+					
+					;[ZC-MenuFont] one of our menu items: drawn here, in the chosen font
+					If lParam And PeekL(lParam) = #ODT_MENU And MenuItemOurs(PeekI(lParam + OffsetOf(DRAWITEMSTRUCT\itemData)))
+						MenuItemDraw(lParam)
 						ProcedureReturn #True
 					EndIf
 					
@@ -5722,6 +6228,12 @@ Module DarkMode
 				If IsPBWindowClass(sClass)
 					SetProp_(wParam, "DM_Root", 1)
 					Subclass(wParam)
+				ElseIf sClass = "#32768" And hMenuFont And bMenuFontPaused = #False
+					
+					;[ZC-MenuFont5] a drop-down menu's window while we draw the items: its frame dark too (Windows
+					;drew it light around owner-drawn items)
+					SetProp_(wParam, "DM_MenuOld", SetWindowLongPtr_(wParam, #GWLP_WNDPROC, @MenuWndProc()))
+					
 				ElseIf sClass = "#32770"
 					
 					;a system dialog opened by the program (MessageRequester, but also Open/Save):
@@ -5971,6 +6483,24 @@ Module DarkMode
 		;- when every window could be given back its own procedure - the property atoms. Enable() works again after it.
 		Procedure FreeAll()
 			Protected iAll.i = #True
+
+			ClearList(lstMenuItem())			;[ZC-MenuFont] (the menus themselves are the program's)
+			ClearMap(mpMenuItem())				;[ZC-MenuFont2]
+
+			If hMenuBrushBack					;[ZC-MenuFont2]
+				DeleteObject_(hMenuBrushBack)
+				DeleteObject_(hMenuBrushSel)
+				hMenuBrushBack	= 0
+				hMenuBrushSel	= 0
+			EndIf
+			hMenuFont = 0
+
+			If iMsImg32
+				CloseLibrary(iMsImg32)
+				iMsImg32		= 0
+				fnAlphaBlend	= 0
+			EndIf
+
 
 			If iHook
 				UnhookWindowsHookEx_(iHook)			;no new window gets the dark look now

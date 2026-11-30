@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-10-13.
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-30 ([ZC-PanelKeep] keep the tool panels on Apply; [ZC-ApplyTime] timing marks for the slow Apply - [ZC-LogsOut] removed again 2026-11-30); before: 2026-10-13.
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -325,10 +325,26 @@ Procedure ToolsPanel_Create(IsUpdate)
     HideGadget(#GADGET_ToolsPanel, 1)
     
   EndIf
+
+	gsZCPanelBuilt = sZC_PanelSig(#False)	; [ZC-PanelKeep] what these panels were made with
   
 EndProcedure
 
 Procedure ToolsPanel_Update()
+
+	; [ZC-PanelKeep] added 30/11/2026 - Preferences applied but nothing the panels show changed (ApplyPreferences() decided):
+	; keep them - rebuilding meant destroying and refilling the Templates tree, 12 s with the module templates
+	If gbZCPanelsKeep And IsGadget(#GADGET_ToolsPanel)
+		gbZCPanelsKeep = #False
+
+		If ToolsPanelVisible And CurrentTool
+			CurrentTool\ResizeHandler(GetPanelWidth(#GADGET_ToolsPanel), GetPanelHeight(#GADGET_ToolsPanel))
+		EndIf
+
+		ProcedureReturn
+	EndIf
+
+	gbZCPanelsKeep = #False
   
   ; because you can also change the order of items in the ToolsPanel completely,
   ; we destroy the whole ToolsPanel and recreate it.

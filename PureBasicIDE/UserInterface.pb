@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-29 ([ZC-Report] Help > Report a Problem...); 2026-11-28 ([ZC-QuickFix] Edit > Quick Fix (Ctrl+.), its menu items, #ZC_Event_QuickFix); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-Lang4] the log tab names in the IDE's language); 2026-11-24 ([ZC-LintKey] Run Linter menu item; [ZC-SplitDrag5] the log divider drags as a line; [ZC-LogTabs] Log | Linter | Console tabs; [ZC-Console] the console hooked in); 2026-11-23 ([ZC-ExpOpen] Open in Explorer panel in the editor menu; [ZC-ExpSearch] its search timer; [ZC-ExpMenu] Copy Path / Insert Path menu events); 2026-11-22 ([ZC-LintView] Linter notes left of the log; [ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-21 ([ZC-TplSearch] search row in the Templates panel, [ZC-TplFast] search timer); 2026-11-16 ([ZC-Palette], [ZC-Sticky], [ZC-XmlPreview]); 2026-11-13 ([ZC-FlowBtn]; 2026-11-11 [ZC-Versions]; 2026-11-05 [ZC-LogZone]).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-30 ([ZC-ApplyTime] timing marks for the slow Apply - [ZC-LogsOut] removed again 2026-11-30); before: 2026-11-29 ([ZC-Report] Help > Report a Problem...); 2026-11-28 ([ZC-QuickFix] Edit > Quick Fix (Ctrl+.), its menu items, #ZC_Event_QuickFix); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-Lang4] the log tab names in the IDE's language); 2026-11-24 ([ZC-LintKey] Run Linter menu item; [ZC-SplitDrag5] the log divider drags as a line; [ZC-LogTabs] Log | Linter | Console tabs; [ZC-Console] the console hooked in); 2026-11-23 ([ZC-ExpOpen] Open in Explorer panel in the editor menu; [ZC-ExpSearch] its search timer; [ZC-ExpMenu] Copy Path / Insert Path menu events); 2026-11-22 ([ZC-LintView] Linter notes left of the log; [ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-21 ([ZC-TplSearch] search row in the Templates panel, [ZC-TplFast] search timer); 2026-11-16 ([ZC-Palette], [ZC-Sticky], [ZC-XmlPreview]); 2026-11-13 ([ZC-FlowBtn]; 2026-11-11 [ZC-Versions]; 2026-11-05 [ZC-LogZone]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -187,8 +187,8 @@ Procedure CreateIDEMenu()
 		CompilerIf #ZC_Snippets	; [ZC-Snippets] added 25/11/2026
 			ShortcutMenuItem(#MENU_ZCSnipInsert,	Language("MenuItem","ZCSnipInsert"))	; [ZC-SnipKey] Ctrl+J
 			ShortcutMenuItem(#MENU_ZCSnipMenu,	Language("MenuItem","ZCSnipMenu"))	; [ZC-SnipGroups] Ctrl+Alt+J
-			MenuItem(#MENU_ZCSnipSave,		Language("MenuItem","ZCSnipSave"))		; [ZC-SnipSave]
-			MenuItem(#MENU_ZCSnippets,		Language("MenuItem","ZCSnippets"))
+			MenuItem(#MENU_ZCSnipSave,		Language("MenuItem","ZCSnipSave"), ToolbarMenuImage(#MENU_ZCSnipSave))		; [ZC-SnipSave] [ZC-TbMenuIcons2] + its icon
+			MenuItem(#MENU_ZCSnippets,		Language("MenuItem","ZCSnippets"), ToolbarMenuImage(#MENU_ZCSnippets))	; [ZC-TbMenuIcons2] + its icon
 		CompilerEndIf
 		CompilerIf #ZC_ReplFiles	; [ZC-ReplFiles] added 25/11/2026
 			ShortcutMenuItem(#MENU_ZCReplFiles,	Language("MenuItem","ZCReplFiles"))
@@ -306,7 +306,7 @@ Procedure CreateIDEMenu()
       ShortcutMenuItem(#MENU_StepOut, Language("MenuItem", "StepOut"))
 			MenuBar()																		; [ZC-Trace]
 			ShortcutMenuItem(#MENU_ZCTrace, Language("MenuItem", "ZCTrace"))				; [ZC-Trace] Shift+F8
-			MenuItem(#MENU_ZCTraceSpeed, Language("MenuItem", "ZCTraceSpeed"))			; [ZC-Trace]
+			MenuItem(#MENU_ZCTraceSpeed, Language("MenuItem", "ZCTraceSpeed"), ToolbarMenuImage(#MENU_ZCTraceSpeed))			; [ZC-Trace] [ZC-TbMenuIcons2] + its icon
 			MenuItem(#MENU_ZCTraceOver, Language("MenuItem", "ZCTraceOver"))				; [ZC-Trace]
 			SetMenuItemState(#MENU, #MENU_ZCTraceOver, bZCTraceOver)						; [ZC-Trace]
       MenuBar()
@@ -374,18 +374,18 @@ Procedure CreateIDEMenu()
 		ShortcutMenuItem(#MENU_FlowChartVar, Language("MenuItem","FlowChartVar"))	; [ZC-FlowVar]
 	CompilerEndIf
 	CompilerIf #ZC_Translate	; [ZC-Features]
-		MenuItem(#MENU_ZCTranslate, Language("MenuItem","ZCTranslate"))	; [ZC-Translate] ZC_Translate.pb
+		MenuItem(#MENU_ZCTranslate, Language("MenuItem","ZCTranslate"), ToolbarMenuImage(#MENU_ZCTranslate))	; [ZC-Translate] ZC_Translate.pb [ZC-TbMenuIcons2] + its icon
 	CompilerEndIf
 	CompilerIf #ZC_CodeStyleCore	; [ZC-PBNames] ZC_PBNames.pbi (included by ZC_CodeStyle.pb)
-		MenuItem(#MENU_ZCPBNames, Language("MenuItem","ZCPBNames"))
+		MenuItem(#MENU_ZCPBNames, Language("MenuItem","ZCPBNames"), ToolbarMenuImage(#MENU_ZCPBNames))	; [ZC-TbMenuIcons2] + its icon
 	CompilerEndIf
 	CompilerIf #ZC_XmlPreview		; [ZC-Features]
-		MenuItem(#MENU_ZCXmlPreview, Language("MenuItem","ZCXmlPreview"))	; [ZC-XmlPreview] added - ZC_XmlPreview.pb
+		MenuItem(#MENU_ZCXmlPreview, Language("MenuItem","ZCXmlPreview"), ToolbarMenuImage(#MENU_ZCXmlPreview))	; [ZC-XmlPreview] added - ZC_XmlPreview.pb [ZC-TbMenuIcons2] + its icon
 	CompilerEndIf					; [ZC-XmlPreview]
 	CompilerIf #ZC_CallMap			; [ZC-Features]
-		MenuItem(#MENU_ZCCallMap, Language("MenuItem","ZCCallMap"))		; [ZC-CallMap] added - ZC_CallMap.pb
+		MenuItem(#MENU_ZCCallMap, Language("MenuItem","ZCCallMap"), ToolbarMenuImage(#MENU_ZCCallMap))		; [ZC-CallMap] added - ZC_CallMap.pb [ZC-TbMenuIcons2] + its icon
 	CompilerEndIf					; [ZC-CallMap]
-	MenuItem(#MENU_ZCGUIBuilder, Language("MenuItem","ZCGUIBuilder"))	; [ZC-GUILink] added 26/11/2026 - ZC_GUIBuilderLink.pb
+	MenuItem(#MENU_ZCGUIBuilder, Language("MenuItem","ZCGUIBuilder"), ToolbarMenuImage(#MENU_ZCGUIBuilder))	; [ZC-GUILink] added 26/11/2026 - ZC_GUIBuilderLink.pb [ZC-TbMenuIcons2] + its icon
 	CompilerIf #ZC_Rules			; [ZC-LintKey] added 24/11/2026 - Tools > Run Linter (Ctrl+Alt+L)
 		ShortcutMenuItem(#MENU_ZCLint, Language("MenuItem","ZCLint"))
 	CompilerEndIf					; [ZC-LintKey]
@@ -406,10 +406,10 @@ Procedure CreateIDEMenu()
     
     MenuTitle(Language("MenuTitle","Help"))
     ShortcutMenuItem(#MENU_Help , Language("MenuItem","Help"))
-    MenuItem(#MENU_ZCGuide, Language("MenuItem","ZCGuide"))	; [ZC-GuideMenu] the E-PBIde guide, Help\E-PBIde-Guide.pdf
-    MenuItem(#MENU_ZCDarkGuide, Language("MenuItem","ZCDarkGuide"))	; [ZC-GuideMenu] the DarkMode reference, Help\Module_DarkMode.pdf
+    MenuItem(#MENU_ZCGuide, Language("MenuItem","ZCGuide"), ToolbarMenuImage(#MENU_ZCGuide))	; [ZC-GuideMenu] the E-PBIde guide, Help\E-PBIde-Guide.pdf [ZC-TbMenuIcons2] + its icon
+    MenuItem(#MENU_ZCDarkGuide, Language("MenuItem","ZCDarkGuide"), ToolbarMenuImage(#MENU_ZCDarkGuide))	; [ZC-GuideMenu] the DarkMode reference, Help\Module_DarkMode.pdf [ZC-TbMenuIcons2] + its icon
 	MenuBar()																	; [ZC-Report] added 29/11/2026
-	MenuItem(#MENU_ZCReport, Language("MenuItem","ZCReport"))				; [ZC-Report] everything a bug report needs, ready to paste
+	MenuItem(#MENU_ZCReport, Language("MenuItem","ZCReport"), ToolbarMenuImage(#MENU_ZCReport))				; [ZC-Report] everything a bug report needs, ready to paste [ZC-TbMenuIcons2] + its icon
     
     If AddHelpFiles_Count > 0
       MenuBar()
@@ -466,24 +466,24 @@ Procedure CreateIDEPopupMenu()
 			ShortcutMenuItem(#MENU_ZCExtract,	Language("MenuItem", "ZCExtract"))
 		CompilerEndIf
 		CompilerIf #ZC_Snippets	; [ZC-SnipSave] added 25/11/2026 - greyed out with nothing selected (ZC_Nav_PopupPrepare)
-			MenuItem(#MENU_ZCSnipSave,		Language("MenuItem", "ZCSnipSave"))
+			MenuItem(#MENU_ZCSnipSave,		Language("MenuItem", "ZCSnipSave"), ToolbarMenuImage(#MENU_ZCSnipSave))	; [ZC-TbMenuIcons2] + its icon
 		CompilerEndIf
 		ShortcutMenuItem(#MENU_ZCHighlight,	Language("MenuItem", "ZCHighlight"))
-		MenuItem(#MENU_ZCFindWord,			Language("MenuItem", "ZCFindWord"))
+		MenuItem(#MENU_ZCFindWord,			Language("MenuItem", "ZCFindWord"), ToolbarMenuImage(#MENU_ZCFindWord))	; [ZC-TbMenuIcons2] + its icon
 		MenuBar()
 		; [ZC-NavNoHelp] 25/11/2026 Help taken out (easy to click by mistake) - F1 gives Help for the word at the cursor
 		OpenSubMenu(Language("MenuItem", "ZCMore"))
 			CompilerIf #ZC_FlowChart
-				MenuItem(#MENU_ZCFlowWord,	Language("MenuItem", "ZCFlowWord"))
+				MenuItem(#MENU_ZCFlowWord,	Language("MenuItem", "ZCFlowWord"), ToolbarMenuImage(#MENU_ZCFlowWord))	; [ZC-TbMenuIcons2] + its icon
 			CompilerEndIf
-			MenuItem(#MENU_ZCStructWord,	Language("MenuItem", "ZCStructWord"))
-			MenuItem(#MENU_ZCAddWatch,		Language("MenuItem", "ZCAddWatch"))
+			MenuItem(#MENU_ZCStructWord,	Language("MenuItem", "ZCStructWord"), ToolbarMenuImage(#MENU_ZCStructWord))	; [ZC-TbMenuIcons2] + its icon
+			MenuItem(#MENU_ZCAddWatch,		Language("MenuItem", "ZCAddWatch"), ToolbarMenuImage(#MENU_ZCAddWatch))	; [ZC-TbMenuIcons2] + its icon
 			CompilerIf #ZC_VarPanel
-				MenuItem(#MENU_ZCShowVar,	Language("MenuItem", "ZCShowVar"))
+				MenuItem(#MENU_ZCShowVar,	Language("MenuItem", "ZCShowVar"), ToolbarMenuImage(#MENU_ZCShowVar))	; [ZC-TbMenuIcons2] + its icon
 			CompilerEndIf
-			MenuItem(#MENU_ZCOpenInclude,	Language("MenuItem", "ZCOpenInclude"))
-			MenuItem(#MENU_ZCCopyName,		Language("MenuItem", "ZCCopyName"))
-			MenuItem(#MENU_ZCSearchForum,	Language("MenuItem", "ZCSearchForum"))
+			MenuItem(#MENU_ZCOpenInclude,	Language("MenuItem", "ZCOpenInclude"), ToolbarMenuImage(#MENU_ZCOpenInclude))	; [ZC-TbMenuIcons2] + its icon
+			MenuItem(#MENU_ZCCopyName,		Language("MenuItem", "ZCCopyName"), ToolbarMenuImage(#MENU_ZCCopyName))	; [ZC-TbMenuIcons2] + its icon
+			MenuItem(#MENU_ZCSearchForum,	Language("MenuItem", "ZCSearchForum"), ToolbarMenuImage(#MENU_ZCSearchForum))	; [ZC-TbMenuIcons2] + its icon
 		CloseSubMenu()
 		MenuBar()
 	CompilerEndIf			; [ZC-Navigate]
@@ -495,7 +495,7 @@ Procedure CreateIDEPopupMenu()
     ; [ZC-FindMenu] Find/Replace in the editor's right-click menu (selected text goes into the search box)
     ShortcutMenuItem(#MENU_Find,    Language("MenuItem", "Find"))
     ShortcutMenuItem(#MENU_Replace, Language("MenuItem", "Replace"))
-		MenuItem(#MENU_ZCOpenExplorer, Language("MenuItem", "ZCOpenExplorer"))	; [ZC-ExpOpen] the Explorer panel at the path under the mouse (ZC_ExpSearch.pb)
+		MenuItem(#MENU_ZCOpenExplorer, Language("MenuItem", "ZCOpenExplorer"), ToolbarMenuImage(#MENU_ZCOpenExplorer))	; [ZC-ExpOpen] the Explorer panel at the path under the mouse (ZC_ExpSearch.pb) [ZC-TbMenuIcons2] + its icon
     MenuBar()
     ShortcutMenuItem(#MENU_CommentSelection,   Language("MenuItem", "InsertComment"))
     ShortcutMenuItem(#MENU_UnCommentSelection, Language("MenuItem", "RemoveComment"))
@@ -3112,7 +3112,6 @@ EndProcedure
 
 Procedure ResizeMainWindow()
 	Protected iZCTbThick.i	; [ZC-Toolbar] room our toolbar takes (window units), 0 when hidden
-	ZC_TB_Log("ResizeMainWindow: start")	; [ZC-TbLog]
 	
   EditorWindowWidth  = WindowWidth(#WINDOW_Main)   ; update the global variables to speed up things like splitter movement
   EditorWindowHeight = WindowHeight(#WINDOW_Main)
@@ -3277,7 +3276,6 @@ Procedure ResizeMainWindow()
 	CompilerIf #ZC_LogTabs	; [ZC-LogTabs] changed 24/11/2026 (was ZC_LintView_Layout() + ZC_Console_Layout(): the splits' shares)
 		ZC_LogTabs_Layout()		; [ZC-LogTabs] each tab's gadget fills the tabs; the console's buttons, columns / rows
 	CompilerEndIf			; [ZC-LogTabs]
-	ZC_TB_Log("ResizeMainWindow: end")	; [ZC-TbLog]
   
 EndProcedure
 

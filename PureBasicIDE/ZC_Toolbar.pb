@@ -5,12 +5,15 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ; [ZC-Toolbar] New file - not part of the official PureBasic source. Added by Zeb & Claude.
-; Last updated:	25/11/2026 11:13 UK   (version 2 - [ZC-TbWrap] a long text under an icon goes onto two lines);  2026-11-05
+; Last updated:	30/11/2026 08:27 UK   (version 10 - [ZC-LogsOut] the temporary [ZC-TbLog] log lines removed);  30/11/2026 08:17 UK   (version 9 - [ZC-MenuFont5] the menu icons grow with the Windows font);  30/11/2026 08:07 UK   (version 8 - [ZC-MenuFont4] iZC_TB_MenuIconFor(): the pictures for DarkMode's menu drawing);  30/11/2026 07:08 UK   (version 7 - [ZC-ToolIcons] the Configure Tools entries show their program's icon);  30/11/2026 07:01 UK   (version 6 - [ZC-TbMenuIcons2] every menu item gets an icon: sZC_TB_MenuIdAction() for items not in the toolbar list);  30/11/2026 06:46 UK   (version 5 - [ZC-TbMenuIcons] the main menu's icons follow the style);  30/11/2026 06:38 UK   (version 4 - [ZC-TbVector] a third style, "ZC Vector": our own icons, ZC_TbIcons.pbi);  30/11/2026 06:45 UK   (version 3 - [ZC-TbModern] "Modern" icon style: drawn from Windows' icon font, sharp at any size);  25/11/2026 11:13 UK   (version 2 - [ZC-TbWrap] a long text under an icon goes onto two lines);  2026-11-05
 ;
 ; The main toolbar, drawn by us (Windows), so it can go anywhere:
 ;   - Top, Bottom, Left or Right of the main window (Left / Right: the icons in a column)
 ;   - icon size 16, 24, 32 or 48
 ;   - text under the icons (on / off)
+;   - [ZC-TbModern] icon style: Classic (the theme's pictures, resized) or Modern (Windows' own icon font,
+;     Segoe Fluent Icons / Segoe MDL2 Assets - drawn at the size shown, so sharp at 48 and at any DPI)
+;     [ZC-TbVector] or ZC Vector (our own drawings, ZC_TbIcons.pbi, also sharp; Modern glyph where we have none)
 ; Right-click the toolbar for all of these (and to hide it); also in Preferences > Toolbar.
 ;
 ; How it works: the IDE still makes its normal toolbar (CreateIDEToolBar), which keeps doing its
@@ -35,6 +38,9 @@
 #ZC_TbMenuSize48	= #ZC_TbMenuFirst + 7
 #ZC_TbMenuText		= #ZC_TbMenuFirst + 8
 #ZC_TbMenuHide		= #ZC_TbMenuFirst + 9
+#ZC_TbMenuClassic	= #ZC_TbMenuFirst + 10	; [ZC-TbModern]
+#ZC_TbMenuModern	= #ZC_TbMenuFirst + 11	; [ZC-TbModern]
+#ZC_TbMenuVector	= #ZC_TbMenuFirst + 12	; [ZC-TbVector]
 
 #ZC_TbKindButton	= 0
 #ZC_TbKindSep		= 1
@@ -46,6 +52,7 @@ Structure ZC_TbButton
 	iImage.i	; the IDE's image (theme icon), 0 = none
 	iScaled.i	; our copy at the chosen size
 	sTip.s		; tooltip
+	sAction.s	; [ZC-TbModern] added - the toolbar action ("Menu:Save"), picks the Modern glyph
 	sLabel.s	; text under the icon (first line)
 	sLabel2.s	; [ZC-TbWrap] added - its second line, "" = one line
 	sFull.s		; [ZC-TbWrap] added - the whole text (sLabel / sLabel2 are made from it each time it is measured)
@@ -64,6 +71,10 @@ Global iZCTbDown.i = -1				; [ZC-Toolbar] button being pressed, -1 = none
 Global sZCTbStates.s				; [ZC-Toolbar] the buttons' states last drawn (to repaint only on a change)
 Global iZCTbPopup.i					; [ZC-Toolbar] the right-click menu
 Global iZCTbThickPx.i				; [ZC-Toolbar] toolbar height (Top / Bottom) or width (Left / Right), pixels
+Global giZCTbGlyphFont.i			; [ZC-TbModern] the icon font, loaded at the icon size
+Global giZCTbGlyphSize.i			; [ZC-TbModern] the size it was loaded at
+Global gsZCTbGlyphName.s			; [ZC-TbModern] "Segoe Fluent Icons" (Windows 11) or "Segoe MDL2 Assets" (10); "" = none found
+Global gbZCTbGlyphLooked.b			; [ZC-TbModern] looked for it already
 
 
 CompilerIf #CompileWindows
@@ -104,7 +115,6 @@ CompilerIf #CompileWindows
 
 	; [ZC-Toolbar] CreateIDEToolBar() calls these while it builds the (hidden) IDE toolbar
 	Procedure ZC_TB_Reset()
-		ZC_TB_Log("Reset (buttons before: " + Str(ListSize(ZCTb())) + ")")	; [ZC-TbLog]
 		ZC_TB_FreeScaled()
 		ClearList(ZCTb())
 		iZCTbHot	= -1
@@ -113,16 +123,142 @@ CompilerIf #CompileWindows
 	EndProcedure
 
 
-	Procedure ZC_TB_AddButton(iId.i, iImage.i, sTip.s)
+	Procedure ZC_TB_AddButton(iId.i, iImage.i, sTip.s, sAction.s = "")	; [ZC-TbModern] + sAction
 		Protected sLabel.s = Trim(RemoveString(RemoveString(sTip, "&"), "..."))
 
 		AddElement(ZCTb())
 		ZCTb()\iKind	= #ZC_TbKindButton
 		ZCTb()\iId		= iId
 		ZCTb()\iImage	= iImage
+		ZCTb()\sAction	= sAction		; [ZC-TbModern]
 		ZCTb()\sTip		= RemoveString(sTip, "&")
 		ZCTb()\sLabel	= sLabel
 		ZCTb()\sFull	= sLabel		; [ZC-TbWrap] added
+	EndProcedure
+
+
+	; [ZC-TbModern] added 30/11/2026 - the glyph (Segoe Fluent Icons / MDL2 Assets code) for a toolbar action, 0 = none (Classic picture)
+	Procedure.i iZC_TB_Glyph(sAction.s)
+
+		Select sAction
+			Case "Menu:New", "Menu:NewForm"							:	ProcedureReturn $E8A5	; Document
+			Case "Menu:Open"										:	ProcedureReturn $E8E5	; OpenFile
+			Case "Menu:Save"										:	ProcedureReturn $E74E	; Save
+			Case "Menu:SaveAs"										:	ProcedureReturn $E792	; SaveAs
+			Case "Menu:SaveAll"										:	ProcedureReturn $E78C	; SaveLocal
+			Case "Menu:Reload"										:	ProcedureReturn $E72C	; Refresh
+			Case "Menu:Close", "Menu:CloseAll", "Menu:CloseProject"	:	ProcedureReturn $E711	; Cancel
+			Case "Menu:Preferences", "Menu:ProjectOptions"			:	ProcedureReturn $E713	; Setting
+			Case "Menu:EditHistory", "Menu:History"					:	ProcedureReturn $E81C	; History
+			Case "Menu:Quit"										:	ProcedureReturn $E7E8	; PowerButton
+			Case "Menu:Undo"										:	ProcedureReturn $E7A7	; Undo
+			Case "Menu:Redo"										:	ProcedureReturn $E7A6	; Redo
+			Case "Menu:Cut"											:	ProcedureReturn $E8C6	; Cut
+			Case "Menu:Copy"										:	ProcedureReturn $E8C8	; Copy
+			Case "Menu:Paste"										:	ProcedureReturn $E77F	; Paste
+			Case "Menu:InsertComment", "Menu:RemoveComment"			:	ProcedureReturn $E90A	; Comment
+			Case "Menu:SelectAll"									:	ProcedureReturn $E8B3	; SelectAll
+			Case "Menu:Goto", "Menu:LastViewedLine"					:	ProcedureReturn $E8AD	; Go
+			Case "Menu:AddMarker", "Menu:JumpToMarker"				:	ProcedureReturn $E8EC	; Tag
+			Case "Menu:ClearMarkers", "Menu:BreakClear", "Menu:ClearLog", "Menu:ClearErrorMarks"	:	ProcedureReturn $E894	; Clear
+			Case "Menu:Find", "Menu:FindNext", "Menu:FindPrevious", "Menu:FindInFiles"				:	ProcedureReturn $E721	; Find
+			Case "Menu:Replace"										:	ProcedureReturn $E8AB	; Switch
+			Case "Menu:NewProject"									:	ProcedureReturn $E8F4	; NewFolder
+			Case "Menu:OpenProject", "Menu:OpenProjectFolder", "Menu:ShowInFolder", "Menu:Explorer"	:	ProcedureReturn $E8B7	; Folder
+			Case "Menu:Compile", "Menu:RunExe", "Menu:Run", "Menu:DebuggerCompile", "Menu:NoDebuggerCompile"	:	ProcedureReturn $E768	; Play
+			Case "Menu:SyntaxCheck"									:	ProcedureReturn $E73E	; CheckMark
+			Case "Menu:CompilerOptions"								:	ProcedureReturn $E90F	; Repair
+			Case "Menu:CreateEXE", "Menu:BuildAllTargets"			:	ProcedureReturn $E7B8	; Package
+			Case "Menu:Debugger"									:	ProcedureReturn $EBE8	; Bug
+			Case "Menu:Stop"										:	ProcedureReturn $E769	; Pause
+			Case "Menu:Kill"										:	ProcedureReturn $E71A	; Stop
+			Case "Menu:Step", "Menu:StepX"							:	ProcedureReturn $E76C	; ChevronRight
+			Case "Menu:StepOver"									:	ProcedureReturn $E72A	; Forward
+			Case "Menu:StepOut"										:	ProcedureReturn $E74A	; Up
+			Case "Menu:BreakPoint"									:	ProcedureReturn $E91F	; a filled circle
+			Case "Menu:DebugOutput", "Menu:ShowLog"					:	ProcedureReturn $E756	; CommandPrompt
+			Case "Menu:WatchList"									:	ProcedureReturn $E890	; View
+			Case "Menu:VariableList", "Menu:VariableViewer", "Menu:ProcedureBrowser", "Menu:TodoList"	:	ProcedureReturn $E8FD	; List
+			Case "Menu:Profiler"									:	ProcedureReturn $E9D9	; Diagnostic
+			Case "Menu:ColorPicker"									:	ProcedureReturn $E790	; Color
+			Case "Menu:AsciiTable"									:	ProcedureReturn $E8D2	; Font
+			Case "Menu:Templates"									:	ProcedureReturn $E8F1	; Library
+			Case "Menu:Issues"										:	ProcedureReturn $E7BA	; Warning
+			Case "Menu:WebView"										:	ProcedureReturn $E774	; Globe
+			Case "Menu:FlowChart", "Menu:FlowChartVar"				:	ProcedureReturn $E8A9	; ViewAll
+		EndSelect
+
+		ProcedureReturn 0
+	EndProcedure
+
+	; [ZC-TbModern] its colour: Run green, Pause amber, Kill red, Debugger blue, the rest the toolbar's text colour
+	Procedure.i iZC_TB_GlyphColour(sAction.s)
+		Protected lText.i = RGB(30, 30, 30)
+
+		If DarkMode::IsEnabled()
+			lText = DarkMode::#TextColor
+		EndIf
+
+		Select sAction
+			Case "Menu:Compile", "Menu:RunExe", "Menu:Run", "Menu:DebuggerCompile", "Menu:NoDebuggerCompile"	:	ProcedureReturn RGB(63, 185, 80)
+			Case "Menu:Stop"										:	ProcedureReturn RGB(210, 153, 34)
+			Case "Menu:Kill"										:	ProcedureReturn RGB(229, 83, 75)
+			Case "Menu:Debugger"									:	ProcedureReturn RGB(88, 166, 255)
+		EndSelect
+
+		ProcedureReturn lText
+	EndProcedure
+
+	; [ZC-TbModern] the icon drawn from the icon font at iPx pixels, on a see-through image; 0 = can't (no font / no glyph)
+	Procedure.i iZC_TB_GlyphImage(sAction.s, iPx.i)
+		Protected iCode.i = iZC_TB_Glyph(sAction), iImage.i, sChar.s, lColour.i, sFonts.s
+
+		If iCode = 0
+			ProcedureReturn 0
+		EndIf
+
+		If gbZCTbGlyphLooked = #False								; which icon font this Windows has (looked for once)
+			gbZCTbGlyphLooked	= #True
+			sFonts				= GetEnvironmentVariable("WINDIR") + "\Fonts\"
+
+			If FileSize(sFonts + "SegoeIcons.ttf") > 0
+				gsZCTbGlyphName = "Segoe Fluent Icons"
+			ElseIf FileSize(sFonts + "segmdl2.ttf") > 0
+				gsZCTbGlyphName = "Segoe MDL2 Assets"
+			EndIf
+
+		EndIf
+
+		If gsZCTbGlyphName = ""
+			ProcedureReturn 0
+		EndIf
+
+		If giZCTbGlyphFont = 0 Or giZCTbGlyphSize <> iPx			; the font at this pixel size (points = pixels x 72 / the screen's DPI)
+
+			If giZCTbGlyphFont And IsFont(giZCTbGlyphFont)
+				FreeFont(giZCTbGlyphFont)
+			EndIf
+
+			giZCTbGlyphFont = LoadFont(#PB_Any, gsZCTbGlyphName, iPx * 72 / DesktopResolutionY() / 96 * 0.85, #PB_Font_HighQuality)
+			giZCTbGlyphSize = iPx
+		EndIf
+
+		If giZCTbGlyphFont = 0
+			ProcedureReturn 0
+		EndIf
+
+		iImage = CreateImage(#PB_Any, iPx, iPx, 32, #PB_Image_Transparent)
+
+		If iImage And StartDrawing(ImageOutput(iImage))
+			sChar	= Chr(iCode)
+			lColour	= iZC_TB_GlyphColour(sAction)
+			DrawingMode(#PB_2DDrawing_AlphaBlend | #PB_2DDrawing_Transparent)
+			DrawingFont(FontID(giZCTbGlyphFont))
+			DrawText((iPx - TextWidth(sChar)) / 2, (iPx - TextHeight(sChar)) / 2, sChar, RGBA(Red(lColour), Green(lColour), Blue(lColour), 255))
+			StopDrawing()
+		EndIf
+
+		ProcedureReturn iImage
 	EndProcedure
 
 
@@ -319,8 +455,6 @@ CompilerIf #CompileWindows
 			Next
 
 			StopDrawing()
-		Else																; [ZC-TbLog]
-			ZC_TB_Log("Measure: StartDrawing on the measuring image FAILED")	; [ZC-TbLog]
 		EndIf
 
 		If iMeasure
@@ -336,7 +470,15 @@ CompilerIf #CompileWindows
 		; the icons at the chosen size (smooth resize of a copy; the IDE's own images are left alone)
 		ForEach ZCTb()
 
-			If ZCTb()\iKind = #ZC_TbKindButton And ZCTb()\iImage And IsImage(ZCTb()\iImage)
+			If ZCTb()\iKind = #ZC_TbKindButton And iZCTbStyle = 2					; [ZC-TbVector] our own vector icon, when there is one
+				ZCTb()\iScaled = iZC_TbVec_Image(ZCTb()\sAction, iIcon)
+			EndIf
+
+			If ZCTb()\iKind = #ZC_TbKindButton And iZCTbStyle >= 1 And ZCTb()\iScaled = 0	; [ZC-TbModern] the Modern glyph, when it has one ([ZC-TbVector] >= 1: also when ZC Vector has none)
+				ZCTb()\iScaled = iZC_TB_GlyphImage(ZCTb()\sAction, iIcon)
+			EndIf
+
+			If ZCTb()\iKind = #ZC_TbKindButton And ZCTb()\iScaled = 0 And ZCTb()\iImage And IsImage(ZCTb()\iImage)	; [ZC-TbModern] + iScaled = 0 (no glyph: the picture)
 				ZCTb()\iScaled = CopyImage(ZCTb()\iImage, #PB_Any)
 
 				If ZCTb()\iScaled And (ImageWidth(ZCTb()\iScaled) <> iIcon Or ImageHeight(ZCTb()\iScaled) <> iIcon)
@@ -347,7 +489,6 @@ CompilerIf #CompileWindows
 
 		Next
 
-		ZC_TB_Log("Measure: pos " + Str(iZCTbPos) + ", size " + Str(iZCTbSize) + ", text " + Str(bZCTbText) + ", buttons " + Str(ListSize(ZCTb())) + ", thick px " + Str(iZCTbThickPx))	; [ZC-TbLog]
 
 	EndProcedure
 
@@ -361,7 +502,6 @@ CompilerIf #CompileWindows
 			ProcedureReturn
 		EndIf
 		
-		ZC_TB_Log("Draw: start")	; [ZC-TbLog]
 
 		If DarkMode::IsEnabled()
 			lBack		= DarkMode::#BackColor
@@ -477,7 +617,6 @@ CompilerIf #CompileWindows
 			StopDrawing()
 		EndIf
 		
-		ZC_TB_Log("Draw: end")	; [ZC-TbLog]
 
 	EndProcedure
 
@@ -503,6 +642,290 @@ CompilerIf #CompileWindows
 
 
 	; [ZC-Toolbar] the toolbar's place, size or text changed: measure again and lay the window out again
+	Procedure ZC_TB_RetireMenuImages()	; [ZC-TbMenuIcons2] style change: put the old menu icons aside (not freed - a menu made
+		; earlier, like the Project panel's right-click menu, may still show them) - freed when the IDE closes
+
+		ForEach mp_ZCTbMenuImg()
+
+			If mp_ZCTbMenuImg()
+				AddElement(gll_ZCTbMenuOld())
+				gll_ZCTbMenuOld() = mp_ZCTbMenuImg()
+			EndIf
+
+		Next
+
+		ClearMap(mp_ZCTbMenuImg())
+	EndProcedure
+
+	Procedure ZC_TB_FreeMenuImages()	; [ZC-TbMenuIcons] free the menu icons when the IDE closes ([ZC-TbMenuIcons2] + the put-aside ones)
+		ZC_TB_RetireMenuImages()
+
+		ForEach gll_ZCTbMenuOld()
+
+			If IsImage(gll_ZCTbMenuOld())
+				FreeImage(gll_ZCTbMenuOld())
+			EndIf
+
+		Next
+
+		ClearList(gll_ZCTbMenuOld())
+	EndProcedure
+
+	; [ZC-TbMenuIcons2] 30/11/2026 - the icon action for menu items that are not in the toolbar list (ToolbarMenuName$()),
+	; plus #MENU_History, which the list names twice ("Menu:EditHistory" comes first, so the Debugger's History got the
+	; Session History picture). "" = use the toolbar list as before.
+	Procedure.s sZC_TB_MenuIdAction(iMenu.i)
+		Select iMenu
+			Case #MENU_EditHistory		:	ProcedureReturn "ZC:EditHistory"
+			Case #MENU_History			:	ProcedureReturn "Menu:History"
+			Case #MENU_ZCOpenExplorer	:	ProcedureReturn "ZC:OpenExplorer"
+			Case #MENU_ZCCodeStyle		:	ProcedureReturn "ZC:CodeStyle"
+			Case #MENU_ZCFormat			:	ProcedureReturn "ZC:Format"
+			Case #MENU_ZCPalette			:	ProcedureReturn "ZC:Palette"
+			Case #MENU_ZCGotoDef			:	ProcedureReturn "ZC:GotoDef"
+			Case #MENU_ZCPeekDef			:	ProcedureReturn "ZC:PeekDef"
+			Case #MENU_ZCFindRefs		:	ProcedureReturn "ZC:FindRefs"
+			Case #MENU_ZCRename			:	ProcedureReturn "ZC:Rename"
+			Case #MENU_ZCExtract			:	ProcedureReturn "ZC:Extract"
+			Case #MENU_ZCSnipInsert		:	ProcedureReturn "ZC:SnipInsert"
+			Case #MENU_ZCSnipMenu		:	ProcedureReturn "ZC:SnipMenu"
+			Case #MENU_ZCSnipSave		:	ProcedureReturn "ZC:SnipSave"
+			Case #MENU_ZCSnippets		:	ProcedureReturn "ZC:Snippets"
+			Case #MENU_ZCReplFiles		:	ProcedureReturn "ZC:ReplFiles"
+			Case #MENU_ZCQuickFix		:	ProcedureReturn "ZC:QuickFix"
+			Case #MENU_ZCSymbols			:	ProcedureReturn "ZC:Symbols"
+			Case #MENU_ZCHighlight		:	ProcedureReturn "ZC:Highlight"
+			Case #MENU_ZCNavBack			:	ProcedureReturn "ZC:NavBack"
+			Case #MENU_ZCNavFwd			:	ProcedureReturn "ZC:NavFwd"
+			Case #MENU_ZCTraceSpeed		:	ProcedureReturn "ZC:TraceSpeed"
+			Case #MENU_ZCGUIBuilder		:	ProcedureReturn "ZC:GUIBuilder"
+			Case #MENU_ZCTranslate		:	ProcedureReturn "ZC:Translate"
+			Case #MENU_ZCPBNames			:	ProcedureReturn "ZC:PBNames"
+			Case #MENU_ZCXmlPreview		:	ProcedureReturn "ZC:XmlPreview"
+			Case #MENU_ZCCallMap			:	ProcedureReturn "ZC:CallMap"
+			Case #MENU_ZCLint			:	ProcedureReturn "ZC:Lint"
+			Case #MENU_ZCCleanup			:	ProcedureReturn "ZC:Cleanup"
+			Case #MENU_ZCGuide			:	ProcedureReturn "ZC:Guide"
+			Case #MENU_ZCDarkGuide		:	ProcedureReturn "ZC:DarkGuide"
+			Case #MENU_ZCReport			:	ProcedureReturn "ZC:Report"
+			Case #MENU_ZCFindWord		:	ProcedureReturn "ZC:FindWord"
+			Case #MENU_ZCFlowWord		:	ProcedureReturn "ZC:FlowWord"
+			Case #MENU_ZCStructWord		:	ProcedureReturn "ZC:StructWord"
+			Case #MENU_ZCAddWatch		:	ProcedureReturn "ZC:AddWatch"
+			Case #MENU_ZCShowVar			:	ProcedureReturn "ZC:ShowVar"
+			Case #MENU_ZCOpenInclude		:	ProcedureReturn "ZC:OpenInclude"
+			Case #MENU_ZCCopyName		:	ProcedureReturn "ZC:CopyName"
+			Case #MENU_ZCSearchForum		:	ProcedureReturn "ZC:SearchForum"
+		EndSelect
+
+		ProcedureReturn ""
+	EndProcedure
+
+	; [ZC-ToolIcons] 30/11/2026 - a Configure Tools entry's icon for its menu item: the program's own icon (or the icon
+	; Windows shows for that kind of file, e.g. a script), copied pixel by pixel into an iPx x iPx see-through image.
+	; 0 = none. The caller (iZC_TB_MenuImage) keeps the image.
+	Procedure.i iZC_TB_ToolIcon(sPath.s, iPx.i)
+		Protected sfi.SHFILEINFO, ii.ICONINFO, bm.BITMAP, bmi.BITMAPINFO
+		Protected hDC.i, iW.i, iH.i, x.i, y.i, iImage.i, bAlpha.b, lPix.l, iAlpha.i, iSize.i	; [ZC-MenuFont5] + iSize
+
+		sPath = Trim(Trim(sPath), Chr(34))												; the command may be in quotes
+
+		If sPath = ""
+			ProcedureReturn 0
+		EndIf
+
+		If iPx > GetSystemMetrics_(#SM_CXSMICON)										; [ZC-MenuFont5] bigger than the small icon: start from the large one (sharper)
+			iSize = #SHGFI_LARGEICON
+		Else
+			iSize = #SHGFI_SMALLICON
+		EndIf
+
+		If SHGetFileInfo_(sPath, 0, @sfi, SizeOf(SHFILEINFO), #SHGFI_ICON | iSize) = 0 Or sfi\hIcon = 0
+			SHGetFileInfo_(sPath, #FILE_ATTRIBUTE_NORMAL, @sfi, SizeOf(SHFILEINFO), #SHGFI_ICON | iSize | #SHGFI_USEFILEATTRIBUTES)	; not found: the icon for its file type
+		EndIf
+
+		If sfi\hIcon = 0
+			ProcedureReturn 0
+		EndIf
+
+		If GetIconInfo_(sfi\hIcon, @ii) And ii\hbmColor
+			GetObject_(ii\hbmColor, SizeOf(BITMAP), @bm)
+			iW = bm\bmWidth
+			iH = bm\bmHeight
+
+			If iW > 0 And iH > 0 And iW <= 256 And iH <= 256
+				Protected Dim arr_ZCCol.l(iW * iH - 1)
+				Protected Dim arr_ZCMask.l(iW * iH - 1)
+
+				bmi\bmiHeader\biSize			= SizeOf(BITMAPINFOHEADER)
+				bmi\bmiHeader\biWidth			= iW
+				bmi\bmiHeader\biHeight		= -iH											; top-down rows
+				bmi\bmiHeader\biPlanes		= 1
+				bmi\bmiHeader\biBitCount		= 32
+				bmi\bmiHeader\biCompression	= #BI_RGB
+
+				hDC = GetDC_(0)
+				GetDIBits_(hDC, ii\hbmColor, 0, iH, @arr_ZCCol(0), @bmi, #DIB_RGB_COLORS)
+
+				If ii\hbmMask
+					bmi\bmiHeader\biHeight	= -iH
+					bmi\bmiHeader\biBitCount	= 32
+					GetDIBits_(hDC, ii\hbmMask, 0, iH, @arr_ZCMask(0), @bmi, #DIB_RGB_COLORS)
+				EndIf
+
+				ReleaseDC_(0, hDC)
+
+				For x = 0 To iW * iH - 1											; does the icon have its own see-through (alpha) part?
+
+					If arr_ZCCol(x) & $FF000000
+						bAlpha = #True
+						Break
+					EndIf
+
+				Next
+
+				iImage = CreateImage(#PB_Any, iW, iH, 32, #PB_Image_Transparent)
+
+				If iImage
+
+					If StartDrawing(ImageOutput(iImage))
+						DrawingMode(#PB_2DDrawing_AllChannels)
+
+						For y = 0 To iH - 1
+
+							For x = 0 To iW - 1
+								lPix = arr_ZCCol(y * iW + x)
+
+								If bAlpha
+									iAlpha = (lPix >> 24) & $FF
+								ElseIf arr_ZCMask(y * iW + x) & $FFFFFF					; old icons: the mask's white = see-through
+									iAlpha = 0
+								Else
+									iAlpha = 255
+								EndIf
+
+								Plot(x, y, RGBA((lPix >> 16) & $FF, (lPix >> 8) & $FF, lPix & $FF, iAlpha))
+							Next
+
+						Next
+
+						StopDrawing()
+
+						If iW <> iPx Or iH <> iPx
+							ResizeImage(iImage, iPx, iPx, #PB_Image_Smooth)
+						EndIf
+
+					Else
+						FreeImage(iImage)
+						iImage = 0
+					EndIf
+
+				EndIf
+
+				FreeArray(arr_ZCCol())
+				FreeArray(arr_ZCMask())
+			EndIf
+
+		EndIf
+
+		If ii\hbmColor
+			DeleteObject_(ii\hbmColor)
+		EndIf
+
+		If ii\hbmMask
+			DeleteObject_(ii\hbmMask)
+		EndIf
+
+		DestroyIcon_(sfi\hIcon)
+		ProcedureReturn iImage
+	EndProcedure
+
+	; [ZC-TbMenuIcons] 30/11/2026 - the main menu's icons in the toolbar's style (Modern / ZC Vector), so they match.
+	; sAction = "Menu:..." (ToolbarMenuName$()); returns an ImageID, or 0 = use the classic picture. The images are
+	; kept until the style / theme / DPI changes, then freed and made again (CreateIDEMenu() asks for them all
+	; again straight after making the new menu, so no old menu still shows the freed ones).
+	Procedure.i iZC_TB_MenuImage(sAction.s)
+		Protected sKey.s, iPx.i, iImage.i
+
+		If iZCTbStyle = 0 And Left(sAction, 5) <> "Tool:"					; [ZC-ToolIcons] + tools get their icon in every style (they have no classic one)
+			ProcedureReturn 0
+		EndIf
+
+		iPx		= DesktopScaledX(16)
+
+		If giZCUIFont And giZCUIFontSize > 9 And DarkMode::IsEnabled()		; [ZC-MenuFont5] DarkMode draws the menus in the Windows font: the icons grow with it (9 pt = Windows' menu font)
+			iPx = DesktopScaledX(16 * giZCUIFontSize / 9)
+
+			If iPx > DesktopScaledX(48)
+				iPx = DesktopScaledX(48)
+			EndIf
+
+		EndIf
+
+		sKey	= Str(iZCTbStyle) + "|" + Str(iPx) + "|" + Str(DarkMode::IsEnabled())
+
+		If sKey <> gsZCTbMenuKey											; style / size / theme changed: start again
+			gsZCTbMenuKey = sKey
+			ZC_TB_RetireMenuImages()										; [ZC-TbMenuIcons2] was ZC_TB_FreeMenuImages()
+		EndIf
+
+		If FindMapElement(mp_ZCTbMenuImg(), sAction) = 0					; not made yet (0 is kept too: "has none")
+
+			If Left(sAction, 5) = "Tool:"									; [ZC-ToolIcons] a Configure Tools entry: its program's icon
+				iImage = iZC_TB_ToolIcon(Mid(sAction, 6), iPx)
+			ElseIf iZCTbStyle = 2
+				iImage = iZC_TbVec_Image(sAction, iPx)
+			EndIf
+
+			If iImage = 0
+				iImage = iZC_TB_GlyphImage(sAction, iPx)
+			EndIf
+
+			If iImage = 0 And iZCTbStyle = 1								; [ZC-TbMenuIcons2] Modern has no glyph for it: the ZC Vector icon, not a classic / blank one
+				iImage = iZC_TbVec_Image(sAction, iPx)
+			EndIf
+
+			mp_ZCTbMenuImg(sAction) = iImage
+		EndIf
+
+		iImage = mp_ZCTbMenuImg(sAction)
+
+		If iImage And IsImage(iImage)
+			ProcedureReturn ImageID(iImage)
+		EndIf
+
+		ProcedureReturn 0
+	EndProcedure
+
+	; [ZC-MenuFont4] 30/11/2026 - DarkMode draws the menus itself when the Windows font is set (SetMenuFont), but PureBasic's
+	; image menus keep their pictures to themselves: this tells it each item's picture (the ImageID, 0 = none) - the same
+	; ones ShortcutMenuItem() / AddTools give the menu, no picture for the ticked items (their tick shows instead)
+	Procedure.i iZC_TB_MenuIconFor(iMenuItem.i)
+
+		Select iMenuItem
+			Case #MENU_Debugger, #MENU_EncodingPlain, #MENU_EncodingUtf8, #MENU_NewlineWindows, #MENU_NewlineLinux, #MENU_NewlineMacOS, #MENU_ShowLog, #MENU_ZCTrace, #MENU_ZCTraceOver, #MENU_ZCSpellToggle
+				ProcedureReturn 0
+		EndSelect
+
+		If iMenuItem >= #MENU_AddTools_Start And iMenuItem <= #MENU_AddTools_End		; a Configure Tools entry: its program's icon
+
+			If iMenuItem - #MENU_AddTools_Start < ListSize(ToolsList()) And SelectElement(ToolsList(), iMenuItem - #MENU_AddTools_Start)
+				ProcedureReturn iZC_TB_MenuImage("Tool:" + ToolsList()\CommandLine$)
+			EndIf
+
+			ProcedureReturn 0
+		EndIf
+
+		ProcedureReturn ToolbarMenuImage(iMenuItem)
+	EndProcedure
+
+	Procedure ZC_TB_RemakeMenu()	; [ZC-TbMenuIcons] the style changed: make the main menu again so its icons match
+		StartFlickerFix(#WINDOW_Main)
+		CreateIDEMenu()
+		CreateIDEPopupMenu()	; [ZC-TbMenuIcons2] the editor's right-click menu has the icons too
+		StopFlickerFix(#WINDOW_Main, 1)
+	EndProcedure
+
 	Procedure ZC_TB_Changed()
 		ZC_TB_Measure()
 		ResizeMainWindow()
@@ -511,7 +934,6 @@ CompilerIf #CompileWindows
 
 
 	Procedure ZC_TB_MenuEvent()	; [ZC-Toolbar] the right-click menu
-		ZC_TB_Log("Menu: item " + Str(EventMenu()))	; [ZC-TbLog]
 
 		Select EventMenu()
 			Case #ZC_TbMenuTop		:	iZCTbPos	= 0
@@ -523,6 +945,9 @@ CompilerIf #CompileWindows
 			Case #ZC_TbMenuSize32	:	iZCTbSize	= 32
 			Case #ZC_TbMenuSize48	:	iZCTbSize	= 48
 			Case #ZC_TbMenuText		:	bZCTbText	= 1 - bZCTbText
+			Case #ZC_TbMenuClassic	:	iZCTbStyle	= 0	: ZC_TB_RemakeMenu()	; [ZC-TbModern] [ZC-TbMenuIcons] + the menu's icons follow
+			Case #ZC_TbMenuModern	:	iZCTbStyle	= 1	: ZC_TB_RemakeMenu()	; [ZC-TbModern] [ZC-TbMenuIcons]
+			Case #ZC_TbMenuVector	:	iZCTbStyle	= 2	: ZC_TB_RemakeMenu()	; [ZC-TbVector] [ZC-TbMenuIcons]
 
 			Case #ZC_TbMenuHide		; Preferences > General > "Show main Toolbar" brings it back
 				ShowMainToolbar = 0
@@ -556,6 +981,10 @@ CompilerIf #CompileWindows
 			MenuBar()
 			MenuItem(#ZC_TbMenuText,	"Text under the icons")
 			MenuBar()
+			MenuItem(#ZC_TbMenuClassic,	"Classic icons")				; [ZC-TbModern]
+			MenuItem(#ZC_TbMenuModern,	"Modern icons (sharp at any size)")	; [ZC-TbModern]
+			MenuItem(#ZC_TbMenuVector,	"ZC Vector icons (our own, in colour)")	; [ZC-TbVector]
+			MenuBar()
 			MenuItem(#ZC_TbMenuHide,	"Hide the toolbar")
 
 			SetMenuItemState(iZCTbPopup, #ZC_TbMenuTop + iZCTbPos, #True)
@@ -568,8 +997,9 @@ CompilerIf #CompileWindows
 			EndSelect
 
 			SetMenuItemState(iZCTbPopup, #ZC_TbMenuText, bZCTbText)
+			SetMenuItemState(iZCTbPopup, #ZC_TbMenuClassic + iZCTbStyle, #True)	; [ZC-TbModern] [ZC-TbVector] 0 / 1 / 2
 
-			For iItem = #ZC_TbMenuTop To #ZC_TbMenuHide
+			For iItem = #ZC_TbMenuTop To #ZC_TbMenuVector	; [ZC-TbModern] [ZC-TbVector] was To #ZC_TbMenuHide
 				BindMenuEvent(iZCTbPopup, iItem, @ZC_TB_MenuEvent())
 			Next
 
@@ -582,9 +1012,6 @@ CompilerIf #CompileWindows
 	Procedure ZC_TB_CanvasEvent()	; [ZC-Toolbar] mouse on the toolbar
 		Protected iHit.i
 		
-		If EventType() <> #PB_EventType_MouseMove					; [ZC-TbLog]
-			ZC_TB_Log("Canvas event " + Str(EventType()))	; [ZC-TbLog]
-		EndIf													; [ZC-TbLog]
 
 		Select EventType()
 
@@ -651,7 +1078,6 @@ CompilerIf #CompileWindows
 		Next
 
 		If sStates <> sZCTbStates
-			ZC_TB_Log("Timer: states changed")	; [ZC-TbLog]
 			sZCTbStates = sStates
 			ZC_TB_Draw()
 		EndIf
@@ -669,7 +1095,6 @@ CompilerIf #CompileWindows
 
 	; [ZC-Toolbar] the IDE toolbar was built: measure ours and keep the IDE's own one hidden
 	Procedure ZC_TB_Built()
-		ZC_TB_Log("Built: start, IDE toolbar handle " + Str(*MainToolbar))	; [ZC-TbLog]
 
 		If *MainToolbar
 			ShowWindow_(*MainToolbar, #SW_HIDE)
@@ -677,7 +1102,6 @@ CompilerIf #CompileWindows
 
 		ZC_TB_Measure()
 		sZCTbStates = ""	; draw at the next check for sure
-		ZC_TB_Log("Built: end")	; [ZC-TbLog]
 	EndProcedure
 
 
@@ -696,7 +1120,6 @@ CompilerIf #CompileWindows
 
 
 	Procedure ZC_TB_Place(iX.i, iY.i, iWidth.i, iHeight.i)	; [ZC-Toolbar] ResizeMainWindow(): put the toolbar there
-		ZC_TB_Log("Place: " + Str(iX) + ", " + Str(iY) + ", " + Str(iWidth) + " x " + Str(iHeight) + "  (show " + Str(ShowMainToolbar) + ")")	; [ZC-TbLog]
 
 		If IsGadget(iZCTbCanvas) = 0
 			ProcedureReturn
@@ -718,10 +1141,22 @@ CompilerIf #CompileWindows
 
 CompilerElse	; Linux / macOS: the normal toolbar
 
+	Procedure.i iZC_TB_MenuImage(sAction.s)	; [ZC-TbMenuIcons] Linux / macOS: the classic menu pictures
+		ProcedureReturn 0
+	EndProcedure
+
+	Procedure.i iZC_TB_MenuIconFor(iMenuItem.i)	; [ZC-MenuFont4] Linux / macOS: not used
+		ProcedureReturn 0
+	EndProcedure
+
+	Procedure.s sZC_TB_MenuIdAction(iMenu.i)	; [ZC-TbMenuIcons2] Linux / macOS: none
+		ProcedureReturn ""
+	EndProcedure
+
 	Procedure ZC_TB_Reset()
 	EndProcedure
 
-	Procedure ZC_TB_AddButton(iId.i, iImage.i, sTip.s)
+	Procedure ZC_TB_AddButton(iId.i, iImage.i, sTip.s, sAction.s = "")	; [ZC-TbModern] + sAction
 	EndProcedure
 
 	Procedure ZC_TB_AddSeparator()

@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-05 ([ZC-Toolbar]).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-30 ([ZC-TbModern] Modern toolbar icons); before: 2026-11-05 ([ZC-Toolbar]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -50,11 +50,30 @@ EndProcedure
 
 Procedure ToolbarMenuImage(MenuItem)
   Image = 0
+	
+	Protected sZCAction.s = sZC_TB_MenuIdAction(MenuItem)	; [ZC-TbMenuIcons2] items not in the toolbar list (and #MENU_History) get their own icon
+	
+	If sZCAction <> ""
+		Image = iZC_TB_MenuImage(sZCAction)
+		
+		If Image Or Left(sZCAction, 3) = "ZC:"	; a ZC item has no classic picture to look for
+			ProcedureReturn Image
+		EndIf
+		
+	EndIf
   
   For i = 1 To #NB_ToolbarMenuItems
-    If MenuItem = ToolbarMenuID(i) And ToolbarMenuIcon(i)
-      Image = ImageID(ToolbarMenuIcon(i))
-      Break
+    If MenuItem = ToolbarMenuID(i)
+			Image = iZC_TB_MenuImage(ToolbarMenuName$(i))	; [ZC-TbMenuIcons] Modern / ZC Vector style, 0 = the classic picture
+			
+			If Image = 0 And ToolbarMenuIcon(i)	; [ZC-TbMenuIcons] was part of the If above
+				Image = ImageID(ToolbarMenuIcon(i))
+			EndIf
+			
+			If Image	; [ZC-TbMenuIcons] keep looking when this entry has no picture (as before)
+				Break
+			EndIf
+			
     EndIf
   Next i
   
@@ -124,7 +143,7 @@ Procedure CreateIDEToolBar()
             Toolbar(i)\Image = LoadImage(#PB_Any, Right(Toolbar(i)\Name$, Len(Toolbar(i)\Name$)-9))
             If Toolbar(i)\Image
               ToolBarImageButton(MenuID, ImageID(Toolbar(i)\Image), Flag)
-							ZC_TB_AddButton(MenuID, Toolbar(i)\Image, ToolTip$)	; [ZC-Toolbar]
+							ZC_TB_AddButton(MenuID, Toolbar(i)\Image, ToolTip$, Toolbar(i)\Action$)	; [ZC-Toolbar] [ZC-TbModern] + the action
               Found = 1
             Else
               MessageRequester(#ProductName$,Language("Misc","ToolbarError")+":"+#NewLine+Right(Toolbar(i)\Name$, Len(Toolbar(i)\Name$)-9), #FLAG_Error)
@@ -139,7 +158,7 @@ Procedure CreateIDEToolBar()
             For a = 1 To #NB_ToolbarMenuItems
               If Toolbar(i)\Name$ = ToolbarMenuName$(a) And ToolbarMenuIcon(a)
                 ToolBarImageButton(MenuID, ImageID(ToolbarMenuIcon(a)), Flag)
-								ZC_TB_AddButton(MenuID, ToolbarMenuIcon(a), ToolTip$)	; [ZC-Toolbar]
+								ZC_TB_AddButton(MenuID, ToolbarMenuIcon(a), ToolTip$, Toolbar(i)\Action$)	; [ZC-Toolbar] [ZC-TbModern] + the action
                 Found = 1
                 Break
               EndIf
@@ -147,7 +166,7 @@ Procedure CreateIDEToolBar()
             
             If Found = 0
               ToolBarImageButton(MenuID, ImageID(#IMAGE_ToolBar_Missing), Flag)
-							ZC_TB_AddButton(MenuID, #IMAGE_ToolBar_Missing, ToolTip$)	; [ZC-Toolbar]
+							ZC_TB_AddButton(MenuID, #IMAGE_ToolBar_Missing, ToolTip$, Toolbar(i)\Action$)	; [ZC-Toolbar] [ZC-TbModern] + the action
             EndIf
             
           EndIf

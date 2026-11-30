@@ -3686,3 +3686,89 @@ settings, Translate, Code Format, the Flow Chart's Web button and the ZC Studio 
 preferences file - new sZC_SettingsPath() in PureBasicConfigPath.pb (falls back to PureBasicConfigPath() in the
 standalone tools). Normal installs: no change (same folder). ZC_CodeFormat.pb, ZC_GUIBuilderLink.pb, ZC_Snippets.pb,
 ZC_Spell.pb, ZC_Translate.pb, ZC_FlowChart.pb, PureBasicConfigPath.pb. (Asked for by Michael Vogel on the forum.)
+[ZC-HexBoth] (30/11/2026) Debugger Variable Viewer: Preferences > Debugger > Variable Viewer > "Decimal and hex together -
+255 ($FF)" shows every whole number both ways (bytes, words, longs, quads, integers, pointers, characters; a negative
+byte as -1 ($FF)). Overrides "Display Hex values"; sorting by value reads the decimal part. New sZC_VarInt() +
+VariableHexBoth in PureBasicDebugger\DebuggerCommon.pb; VariableGadget.pb uses it (16 places); saved as
+ZC_VariableHexBoth (Preferences.pb, Standalone_Preferences.pb); Common.pb #GADGET_Preferences_ZCVariableHexBoth,
+Language.pb "ZCHexBoth", dialogs\Preferences.xml. (GitHub issue #2, tutankino.)
+[ZC-ApplyTime] (30/11/2026) Timing marks in Preferences > Apply (ZC_TB_Log to %TEMP%\ZC-Toolbar.txt, now with the exact
+ms count): ApplyPreferences(), UpdateMainWindow(), ToolsPanel_Update() / _Create() per tool. They showed Apply took 13 s,
+12 of them destroying and refilling the Templates panel (the module templates make it big).
+[ZC-PanelKeep] (30/11/2026) Apply keeps the tool panels when nothing they show changed: sZC_PanelSig() (Preferences.pb)
+= tools + order, side, auto hide, theme, language, colours, tool panel font; compared with the one the panels were last
+built with (gsZCPanelBuilt, set at the end of ToolsPanel_Create()). A tool's own settings changed (PreferenceChanged)
+also rebuilds. ToolsPanel_Update() returns early when gbZCPanelsKeep. Common.pb, Declarations.pb, Preferences.pb,
+ToolsPanel.pb.
+[ZC-TbModern] (30/11/2026) Toolbar icon style: Classic (the theme's 16 px pictures, resized - soft at 32 / 48) or Modern
+(drawn from Windows' icon font, Segoe Fluent Icons on Windows 11 / Segoe MDL2 Assets on 10, at the size shown: sharp at
+any size and DPI). Right-click the toolbar or Preferences > Toolbar. A glyph per toolbar action (iZC_TB_Glyph()), Run
+green / Pause amber / Kill red / Debugger blue, the rest the toolbar's text colour; an action without a glyph keeps its
+picture. ZC_Toolbar.pb v3 (iZC_TB_Glyph, iZC_TB_GlyphColour, iZC_TB_GlyphImage; ZC_TB_AddButton + sAction),
+ToolbarManagement.pb (passes Toolbar(i)\Action$), Declarations.pb, Common.pb (iZCTbStyle, #GADGET_Preferences_ZCToolbarStyle),
+Language.pb, Preferences.pb (ZCToolbarStyle), dialogs\Preferences.xml. (GitHub issue #2.)
+
+[ZC-TbVector] (30/11/2026) A third toolbar icon style, "ZC Vector": our own icons (27 actions), drawn with the
+VectorDrawing library at the size shown (sharp at 16 / 24 / 32 / 48 and any DPI), in colour. An action with no ZC Vector icon
+uses the Modern glyph, then the classic picture. New file ZC_TbIcons.pbi (iZC_TbVec_Image, ZC_TbVec_RBox), included in
+PureBasic.pb; ZC_Toolbar.pb v4 (style 2, right-click "ZC Vector icons"), Common.pb, Language.pb (ZCToolbarVector),
+dialogs\Preferences.xml (third style item). (GitHub issue #2.)
+
+[ZC-TbMenuIcons] (30/11/2026) The main menu's icons follow the toolbar style: Modern or ZC Vector icons in the menus too
+(16 px, scaled for DPI), the classic pictures for Classic or where a style has no icon. Made once per style / theme / size
+and kept; switching style from the toolbar's right-click menu remakes the menu. ZC_Toolbar.pb v5 (iZC_TB_MenuImage,
+ZC_TB_FreeMenuImages, ZC_TB_RemakeMenu), ToolbarManagement.pb (ToolbarMenuImage asks it first), Common.pb
+(gsZCTbMenuKey, mp_ZCTbMenuImg), Declarations.pb, PureBasic.pb (freed at exit).
+
+[ZC-TbMenuIcons2] (30/11/2026) An icon for every menu item: 91 more ZC Vector icons (ZC_TbIcons.pbi v2, 118 in all) for the
+File, Edit, Project, Form, Compiler, Debugger, Tools and Help menus and the editor's right-click menu - also used on the toolbar
+when such a button is added. Items not in the toolbar list (the ZC additions, Session History) are named "ZC:..." by
+sZC_TB_MenuIdAction(); the Debugger's History now gets its own icon (the toolbar list names #MENU_History twice). In the
+Modern style an item with no Windows glyph uses its ZC Vector icon. A style change also remakes the right-click menu; old icons
+are put aside, not freed, until the IDE closes (a menu made earlier may still show them). ZC_Toolbar.pb v6, ToolbarManagement.pb,
+UserInterface.pb (21 plain MenuItem() calls pass ToolbarMenuImage()), Common.pb (gll_ZCTbMenuOld), Declarations.pb, PureBasic.pb.
+
+[ZC-ToolIcons] (30/11/2026) The tools added in Tools > Configure Tools show their program's own icon in the Tools menu (or the
+icon Windows shows for that kind of file, e.g. a script), in every icon style. iZC_TB_ToolIcon() in ZC_Toolbar.pb v7 copies the
+icon (SHGetFileInfo + GetDIBits, alpha or mask) into a see-through image, kept with the other menu icons; AddTools.pb passes it.
+
+[ZC-MapYellow] (30/11/2026) Minimap: the procedure names on the strip are yellow so they stand out (a darker amber on a light
+background). ZC_Minimap.pb v22.
+
+[ZC-UIFont] (30/11/2026) Preferences > Tools panel (the font list): "Windows font (dialogs, Preferences, debugger)" - a font and
+size for the IDE's windows and dialogs, for big / high-DPI screens (GitHub issue #2). SetGadgetFont(#PB_Default) at start-up
+(before CreateGUI) and on Apply; windows opened after Apply get it, the Dialog library sizes them to fit. Old fonts are kept
+until the IDE closes. Preferences.pb (ZC_UIFont_Apply, ZC_UIFont_Free; ZCUIFont* prefs), Common.pb, Language.pb (ZCUIFont),
+dialogs\Preferences.xml, PureBasic.pb.
+
+[ZC-MenuFont] (30/11/2026) DarkMode 0.3.4 (PureBasicIDE\Module_DarkMode.pbi): + DarkMode::SetMenuFont(hFont) and
+MenuFontPause(). Windows draws the IDE's drop-down menu items itself in its own menu font, so on WM_INITMENUPOPUP each item of
+the menu opening is made owner-drawn (MFT_OWNERDRAW; text and picture kept in lstMenuItem()) and drawn by MenuItemMeasure() /
+MenuItemDraw() in the chosen font: picture (AlphaBlend) or tick, label, shortcut, dark colours. Separators and other people's
+owner-drawn items are left alone; ZC_ExpShellMenu.pb v3 pauses it for the Explorer's shell menu. Dark mode only. The IDE's
+Windows font ([ZC-UIFont], ZC_UIFont_Apply in Preferences.pb) sets it. The menu bar is unchanged.
+
+[ZC-MenuFont2] (30/11/2026) Menu font, first test fixes (Module_DarkMode.pbi): the pictures show (a bitmap handle can be a negative
+number - the check was hBmp > 11; a picture given as the check-mark bitmap is used too); separators drawn by us as a thin line
+(Windows drew them thick and light); the submenu arrow drawn by us and always shown (Windows' only showed under the mouse);
+quicker: "is it ours?" looked up in a map (was a walk through the list on every item drawn), the two brushes made once.
+
+[ZC-MenuFont3] (30/11/2026) Menu font: the pictures stayed away - each opening read the picture again without the check-mark
+bitmap fallback (MenuOwnerDraw), so it was cleared from the 2nd opening on.
+
+[ZC-MenuFont4] (30/11/2026) Menu font: the pictures. A log showed PureBasic's image menu items hold no bitmap at all (it keeps
+them to itself), so DarkMode::SetMenuIconCallback() lets the program say which picture an item has. The IDE gives
+iZC_TB_MenuIconFor() (ZC_Toolbar.pb v8): ToolbarMenuImage(), the Configure Tools icons, none for the ticked items.
+Preferences.pb (ZC_UIFont_Apply sets it), Declarations.pb. The temporary logs are out again.
+
+[ZC-MenuFont5] (30/11/2026) Menu font: the menu window's frame dark (Windows drew a light box round the owner-drawn items):
+the CBT hook subclasses each #32768 menu window while the menu font is on, MenuWndProc() / MenuFramePaint() paint the frame
+#ControlColor with a thin grey line, on WM_NCPAINT and WM_PRINT (the opening animation). The menu icons grow with the Windows
+font (ZC_Toolbar.pb v9: 16 px x font size / 9 pt, up to 48; the Configure Tools icons start from the large icon then).
+
+[ZC-MenuFont6] (30/11/2026) Menu font: white boxes behind the menu pictures. AlphaBlend wants premultiplied colours and
+PureBasic's 32-bit images had white see-through pixels that aren't; MenuBlendIcon() blends a copy, multiplied by its alpha
+when it isn't already (Module_DarkMode.pbi).
+
+[ZC-LogsOut] (30/11/2026) The temporary %TEMP%\ZC-Toolbar.txt log is gone: ZC_TB_Log() (Common.pb) and its 52 calls
+([ZC-TbLog] from 5 Nov, [ZC-ApplyTime] from today) in Preferences.pb, ToolsPanel.pb, UserInterface.pb, ZC_Toolbar.pb v10.

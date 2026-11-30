@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-ShellMenu] New file - added by Zeb & Claude, 2026-11-23
-;  Last updated : 24/11/2026 00:06 UK   (version 2 [ZC-ShellMenu2] the paths reach Windows now (it was given the list element's address));  23/11/2026 23:59 UK   (version 1)
+;  Last updated : 30/11/2026 07:49 UK   (version 3 [ZC-MenuFont] the shell menu keeps Windows' drawing (DarkMode::MenuFontPause));  24/11/2026 00:06 UK   (version 2 [ZC-ShellMenu2] the paths reach Windows now (it was given the list element's address));  23/11/2026 23:59 UK   (version 1)
 ;
 ;  [ZC-ShellMenu] The Windows shell's own right-click menu in the Explorer panel (Windows only):
 ;    - right-click the Explorer or the search results: our items first (Copy Path, Insert Path at Cursor),
@@ -251,7 +251,9 @@ Procedure.b bZC_ShellMenu_Show(List sPaths.s())
 
 					GetCursorPos_(@ptCursor)
 					SetForegroundWindow_(hMain)	; or the menu doesn't close when clicking elsewhere
+					DarkMode::MenuFontPause(#True)	; [ZC-MenuFont] the shell draws its own items: leave this menu to Windows
 					iCmd = TrackPopupMenu_(hMenu, #TPM_RETURNCMD | #TPM_RIGHTBUTTON, ptCursor\x, ptCursor\y, 0, hMain, 0)
+					DarkMode::MenuFontPause(#False)	; [ZC-MenuFont]
 
 					SetWindowLongPtr_(hMain, #GWLP_WNDPROC, giZCShellOldProc)	; back as it was
 					giZCShellOldProc = 0

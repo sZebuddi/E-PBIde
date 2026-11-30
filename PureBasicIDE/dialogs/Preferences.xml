@@ -3,7 +3,7 @@
 <!-- Preferences Dialog for the PureBasic IDE -->
 
 <!-- [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software). -->
-<!--              Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-28 ([ZC-BulbSize] the light bulb size combo box on the Editor page); 2026-11-21 ([ZC-VarStart] Variable panel start-up option); 2026-11-17 ([ZC-Switches]); 2026-11-11 ([ZC-ModTpl]). -->
+<!--              Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-30 ([ZC-TbModern] Modern toolbar icons; [ZC-HexBoth] decimal and hex together in the Variable Viewer); before: ([ZC-BulbSize] the light bulb size combo box on the Editor page); 2026-11-21 ([ZC-VarStart] Variable panel start-up option); 2026-11-17 ([ZC-Switches]); 2026-11-11 ([ZC-ModTpl]). -->
 <!--              Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3. -->
 
 <!-- [ZC-Resize] made resizable: flags #PB_Window_SizeGadget + forcesize="yes" (never smaller than its contents) -->
@@ -224,6 +224,11 @@
 									<item lang="Preferences:ZCToolbarSize24" />
 									<item lang="Preferences:ZCToolbarSize32" />
 									<item lang="Preferences:ZCToolbarSize48" />
+								</combobox>
+								<combobox id="#GADGET_Preferences_ZCToolbarStyle" width="170">	<!-- [ZC-TbModern] -->
+									<item lang="Preferences:ZCToolbarClassic" />
+									<item lang="Preferences:ZCToolbarModern" />
+									<item lang="Preferences:ZCToolbarVector" />	<!-- [ZC-TbVector] -->
 								</combobox>
 								<checkbox id="#GADGET_Preferences_ZCToolbarText" lang="Preferences:ZCToolbarText" />
 							</hbox>
@@ -940,6 +945,7 @@
               <frame lang="Preferences:VariableViewer" margin="5">
                 <vbox expand="no" align="top">
                   <checkbox id="#GADGET_Preferences_VariableIsHex" lang="Preferences:IsHex" />
+                  <checkbox id="#GADGET_Preferences_ZCVariableHexBoth" lang="Preferences:ZCHexBoth" />	<!-- [ZC-HexBoth] -->
                 </vbox>
               </frame>
             </hbox>
@@ -1087,6 +1093,9 @@
 								<!-- [ZC-VarFont] the Variable panel's list: its own font, else the Tools panel's -->
 								<checkbox id="#GADGET_Preferences_ZCVarFontUse" lang="Preferences:ZCVarFont" text=": "/>
 								<button id="#GADGET_Preferences_ZCVarFontSelect" lang="Preferences:SelectFont" colspan="3" />
+								<!-- [ZC-UIFont] the font of the windows and dialogs opened from now on (Preferences, Find, debugger windows ...) -->
+								<checkbox id="#GADGET_Preferences_ZCUIFontUse" lang="Preferences:ZCUIFont" text=": "/>
+								<button id="#GADGET_Preferences_ZCUIFontSelect" lang="Preferences:SelectFont" colspan="3" />
                 
                 <!-- put it here for Linux, as the rest is hidden later (so it does not look too ugly) -->
                 <compiler if="#CompileLinux">
