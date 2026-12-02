@@ -26,6 +26,7 @@ Not made or supported by Fantaisie Software.
 
 ## New in 1.2.3
 
+- **The ZC Studio tools are in the zip** (`ZC_Studio\`): Designer 2.5, Constant Finder 1.8, Icon Maker 6 and MD Viewer 1.2.1 - add them with *Tools > Configure Tools*. Newer versions come out on [ZC Studio](https://github.com/sZebuddi/ZC-Studio) between E-PBIde releases. They're separate programs under the ZC Non-Commercial Licence (in each tool's folder), not the GPL.
 - **One Fonts page** (Preferences > Editor > Fonts): every font in one place, each with a sample showing its name and size
 - **Global font**: one font and size for every row in a single click (tick it to include the code editor too)
 - **Menu font** and **Toolbar font** of their own; the menu bar follows the menu font
