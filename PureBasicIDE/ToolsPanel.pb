@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-30 ([ZC-PanelKeep] keep the tool panels on Apply; [ZC-ApplyTime] timing marks for the slow Apply - [ZC-LogsOut] removed again 2026-11-30); before: 2026-10-13.
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-01 ([ZC-PanelFont] a new panel font without making the panels again; [ZC-PrefTime] timing lines - temporary, taken out 02/12); before: 2026-11-30 ([ZC-PanelKeep] keep the tool panels on Apply; [ZC-ApplyTime] timing marks for the slow Apply - [ZC-LogsOut] removed again 2026-11-30); before: 2026-10-13.
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -327,6 +327,7 @@ Procedure ToolsPanel_Create(IsUpdate)
   EndIf
 
 	gsZCPanelBuilt = sZC_PanelSig(#False)	; [ZC-PanelKeep] what these panels were made with
+	gsZCPanelBuiltNoFont = sZC_PanelSig(#False, #True)	; [ZC-PanelFont]
   
 EndProcedure
 
@@ -345,6 +346,25 @@ Procedure ToolsPanel_Update()
 	EndIf
 
 	gbZCPanelsKeep = #False
+
+	CompilerIf #CompileWindows
+		; [ZC-PanelFont] added 01/12/2026 - only the panels' font changed: put it on the gadgets they already have
+		If gbZCPanelsFontOnly And IsGadget(#GADGET_ToolsPanel)
+			gbZCPanelsFontOnly = #False
+			ZC_PanelFont_Reapply()
+			gsZCPanelBuilt = sZC_PanelSig(#False)
+
+			If ToolsPanelVisible And CurrentTool
+				CurrentTool\ResizeHandler(GetPanelWidth(#GADGET_ToolsPanel), GetPanelHeight(#GADGET_ToolsPanel))
+			EndIf
+
+			ProcedureReturn
+		EndIf
+	CompilerEndIf
+
+	gbZCPanelsFontOnly = #False
+	ClearMap(gmp_ZCPanelGadgets())	; [ZC-PanelFont] the panels are made again: their gadgets are noted again
+	ClearMap(gmp_ZCPanelFontLater())	; [ZC-PanelFontLater] (and made with the font)
   
   ; because you can also change the order of items in the ToolsPanel completely,
   ; we destroy the whole ToolsPanel and recreate it.

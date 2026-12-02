@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-13 ([ZC-FlowBtn] the debugger's Flow Chart button; before: 2026-11-05).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-01 ([ZC-PanelFont] ZC_PanelFont_Reapply(), ToolsPanel_ApplyColors() notes its gadgets; [ZC-PanelFontLater] a hidden tree gets it when shown); before: 2026-11-13 ([ZC-FlowBtn] the debugger's Flow Chart button; before: 2026-11-05).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -848,6 +848,8 @@ CompilerIf #CompileWindows
   
   Procedure ToolsPanel_ApplyColors(Gadget)
     
+		gmp_ZCPanelGadgets(Str(Gadget)) = Gadget	; [ZC-PanelFont] noted, so a new panel font can be put on it later
+
     If Gadget = propgrid
       grid_SetGadgetColor(Gadget, #Grid_Color_Background, ToolsPanelBackColor)
       grid_SetDefaultStyle(Gadget,P_FontGrid, #P_FontGridSize, ToolsPanelFrontColor)
@@ -864,6 +866,83 @@ CompilerIf #CompileWindows
       EndIf
     EndIf
     
+  EndProcedure
+  
+  
+  ; [ZC-PanelFont] added 01/12/2026 - only the Tools panel font changed in Preferences: put it (or the usual font) on every
+  ; gadget the panels were given their font through, instead of making the panels again (8.6 s)
+  ; [ZC-PanelFontLater] a tree on a panel that isn't showing gets it when its panel is first shown (ZC_PanelFont_Later()):
+  ; the Templates tree with the module templates takes 4.4 s to take a new font, hidden or not (measured)
+  Procedure ZC_PanelFont_Put(iGadget.i)
+		SendMessage_(GadgetID(iGadget), #WM_SETREDRAW, #False, 0)
+
+		If ToolsPanelFontID <> #PB_Default
+			SetGadgetFont(iGadget, ToolsPanelFontID)
+		Else
+			SetGadgetFont(iGadget, #PB_Default)
+		EndIf
+
+		SendMessage_(GadgetID(iGadget), #WM_SETREDRAW, #True, 0)
+		InvalidateRect_(GadgetID(iGadget), #Null, #True)
+  EndProcedure
+
+  ; [ZC-PanelFontLater] #True when a gadget can be seen: not on a Tools panel tab other than the one selected (PureBasic
+  ; leaves the other tabs' contents "visible" to Windows, so IsWindowVisible_() can't tell)
+  Procedure.b bZC_PanelGadgetShown(iGadget.i)
+		Protected hGadget.i = GadgetID(iGadget), iTab.i
+
+		If IsGadget(#GADGET_ToolsPanel) And IsChild_(GadgetID(#GADGET_ToolsPanel), hGadget)
+			iTab = GetGadgetState(#GADGET_ToolsPanel)
+
+			If iTab < 0
+				ProcedureReturn #False
+			EndIf
+
+			ProcedureReturn Bool(IsChild_(GadgetItemID(#GADGET_ToolsPanel, iTab), hGadget))
+		EndIf
+
+		ProcedureReturn Bool(IsWindowVisible_(hGadget))	; in a tool window of its own
+  EndProcedure
+
+  Procedure ZC_PanelFont_Reapply()
+		Protected iGadget.i
+
+		ClearMap(gmp_ZCPanelFontLater())
+
+		ForEach gmp_ZCPanelGadgets()
+			iGadget = gmp_ZCPanelGadgets()
+
+			If IsGadget(iGadget) And (propgrid = 0 Or iGadget <> propgrid)	; (the Form designer's grid has its own font)
+
+				If GadgetType(iGadget) = #PB_GadgetType_Tree And bZC_PanelGadgetShown(iGadget) = #False
+					gmp_ZCPanelFontLater(Str(iGadget)) = iGadget	; [ZC-PanelFontLater] when its panel is shown
+				Else
+					ZC_PanelFont_Put(iGadget)
+
+				EndIf
+
+			EndIf
+
+		Next
+
+  EndProcedure
+
+  ; [ZC-PanelFontLater] a Tools panel tab was clicked: the trees left waiting that are now showing get the font
+  Procedure ZC_PanelFont_Later()
+		Protected iGadget.i
+
+		ForEach gmp_ZCPanelFontLater()
+			iGadget = gmp_ZCPanelFontLater()
+
+			If IsGadget(iGadget) = 0
+				DeleteMapElement(gmp_ZCPanelFontLater())
+			ElseIf bZC_PanelGadgetShown(iGadget)
+				ZC_PanelFont_Put(iGadget)
+				DeleteMapElement(gmp_ZCPanelFontLater())
+			EndIf
+
+		Next
+
   EndProcedure
   
   

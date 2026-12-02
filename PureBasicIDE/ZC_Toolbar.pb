@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ; [ZC-Toolbar] New file - not part of the official PureBasic source. Added by Zeb & Claude.
-; Last updated:	30/11/2026 08:27 UK   (version 10 - [ZC-LogsOut] the temporary [ZC-TbLog] log lines removed);  30/11/2026 08:17 UK   (version 9 - [ZC-MenuFont5] the menu icons grow with the Windows font);  30/11/2026 08:07 UK   (version 8 - [ZC-MenuFont4] iZC_TB_MenuIconFor(): the pictures for DarkMode's menu drawing);  30/11/2026 07:08 UK   (version 7 - [ZC-ToolIcons] the Configure Tools entries show their program's icon);  30/11/2026 07:01 UK   (version 6 - [ZC-TbMenuIcons2] every menu item gets an icon: sZC_TB_MenuIdAction() for items not in the toolbar list);  30/11/2026 06:46 UK   (version 5 - [ZC-TbMenuIcons] the main menu's icons follow the style);  30/11/2026 06:38 UK   (version 4 - [ZC-TbVector] a third style, "ZC Vector": our own icons, ZC_TbIcons.pbi);  30/11/2026 06:45 UK   (version 3 - [ZC-TbModern] "Modern" icon style: drawn from Windows' icon font, sharp at any size);  25/11/2026 11:13 UK   (version 2 - [ZC-TbWrap] a long text under an icon goes onto two lines);  2026-11-05
+; Last updated:	02/12/2026 00:20 UK   ([ZC-TbFontOwn] the text under the icons in the toolbar's own font, ZC_TB_FontChanged());  01/12/2026 23:55 UK   ([ZC-MenuFontOwn] the menu icons grow with the menus' own font, not the Windows font);  30/11/2026 08:27 UK   (version 10 - [ZC-LogsOut] the temporary [ZC-TbLog] log lines removed);  30/11/2026 08:17 UK   (version 9 - [ZC-MenuFont5] the menu icons grow with the Windows font);  30/11/2026 08:07 UK   (version 8 - [ZC-MenuFont4] iZC_TB_MenuIconFor(): the pictures for DarkMode's menu drawing);  30/11/2026 07:08 UK   (version 7 - [ZC-ToolIcons] the Configure Tools entries show their program's icon);  30/11/2026 07:01 UK   (version 6 - [ZC-TbMenuIcons2] every menu item gets an icon: sZC_TB_MenuIdAction() for items not in the toolbar list);  30/11/2026 06:46 UK   (version 5 - [ZC-TbMenuIcons] the main menu's icons follow the style);  30/11/2026 06:38 UK   (version 4 - [ZC-TbVector] a third style, "ZC Vector": our own icons, ZC_TbIcons.pbi);  30/11/2026 06:45 UK   (version 3 - [ZC-TbModern] "Modern" icon style: drawn from Windows' icon font, sharp at any size);  25/11/2026 11:13 UK   (version 2 - [ZC-TbWrap] a long text under an icon goes onto two lines);  2026-11-05
 ;
 ; The main toolbar, drawn by us (Windows), so it can go anywhere:
 ;   - Top, Bottom, Left or Right of the main window (Left / Right: the icons in a column)
@@ -98,6 +98,17 @@ CompilerIf #CompileWindows
 		ProcedureReturn #ZC_TBSTATE_ENABLED
 	EndProcedure
 
+
+	; [ZC-TbFontOwn] added 02/12/2026 - the toolbar's font was changed in Preferences: the old one goes, ZC_TB_Measure() loads
+	; the new one when the toolbar is made again (ApplyPreferences() does that straight after)
+	Procedure ZC_TB_FontChanged()
+
+		If iZCTbFont And IsFont(iZCTbFont)
+			FreeFont(iZCTbFont)
+		EndIf
+
+		iZCTbFont = 0
+	EndProcedure
 
 	Procedure ZC_TB_FreeScaled()	; [ZC-Toolbar] free our resized copies of the icons
 
@@ -355,10 +366,22 @@ CompilerIf #CompileWindows
 		iSepGap		= DesktopScaledX(9)
 		iMaxText	= DesktopScaledX(84)	; longest line under an icon ([ZC-TbWrap] longer texts go onto two lines, then end in "...")
 
+		If giZCTbFontUse And gsZCTbFont <> "" And giZCTbFontSize > 8	; [ZC-TbFontOwn] a bigger toolbar font: longer lines under the icons too
+			iMaxText = DesktopScaledX(84 * giZCTbFontSize / 8)
+		EndIf
+
 		If bZCTbText
 
 			If iZCTbFont = 0
-				iZCTbFont = LoadFont(#PB_Any, "Segoe UI", 8)
+
+				If giZCTbFontUse And gsZCTbFont <> ""	; [ZC-TbFontOwn] its own font, chosen in Preferences (was always Segoe UI 8)
+					iZCTbFont = LoadFont(#PB_Any, gsZCTbFont, giZCTbFontSize, giZCTbFontStyle)
+				EndIf
+
+				If iZCTbFont = 0
+					iZCTbFont = LoadFont(#PB_Any, "Segoe UI", 8)
+				EndIf
+
 			EndIf
 
 		EndIf
@@ -853,8 +876,8 @@ CompilerIf #CompileWindows
 
 		iPx		= DesktopScaledX(16)
 
-		If giZCUIFont And giZCUIFontSize > 9 And DarkMode::IsEnabled()		; [ZC-MenuFont5] DarkMode draws the menus in the Windows font: the icons grow with it (9 pt = Windows' menu font)
-			iPx = DesktopScaledX(16 * giZCUIFontSize / 9)
+		If giZCMenuFont And giZCMenuFontSize > 9 And DarkMode::IsEnabled()	; [ZC-MenuFont5] DarkMode draws the menus in their font: the icons grow with it (9 pt = Windows' menu font) [ZC-MenuFontOwn] the menu font now (was the Windows font)
+			iPx = DesktopScaledX(16 * giZCMenuFontSize / 9)
 
 			If iPx > DesktopScaledX(48)
 				iPx = DesktopScaledX(48)
@@ -1140,6 +1163,9 @@ CompilerIf #CompileWindows
 
 
 CompilerElse	; Linux / macOS: the normal toolbar
+
+	Procedure ZC_TB_FontChanged()	; [ZC-TbFontOwn] Linux / macOS: the normal toolbar has no text font of ours
+	EndProcedure
 
 	Procedure.i iZC_TB_MenuImage(sAction.s)	; [ZC-TbMenuIcons] Linux / macOS: the classic menu pictures
 		ProcedureReturn 0

@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-30 ([ZC-LogsOut] the temporary Apply timing log lines removed; [ZC-UIFont] Windows font; [ZC-TbModern] Modern toolbar icons; [ZC-PanelKeep] keep the tool panels on Apply; [ZC-HexBoth] decimal and hex together in the Variable Viewer); before: ([ZC-BulbSize] the Linter light bulb size: read, write, the Editor page combo box); 2026-11-24 ([ZC-LogTabs] ZCLogTab; [ZC-Console] the console hooked in); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-PanelSwap] side swap keeps the panel width); 2026-11-17 ([ZC-Switches] on / off for the new extras); 2026-11-13 ([ZC-AlignEq3] [ZC-BlankGroups] AlignPlus, BlankComments, BlankGroups; [ZC-AlignEq] AlignEquals; [ZC-KeepPrefs] E-PBIde.prefs keeps our settings safe from other IDEs; before: [ZC-ModTpl] v6).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-01 ([ZC-FontsPage] [ZC-FontSample] Editor > Fonts with samples; [ZC-UIFontLive] a new windows font on the open main window; [ZC-PrefFit] this window no bigger than the screen; [ZC-MenuFontOwn] the menus' own font; [ZC-FontsAll] Global font row; [ZC-TbFontOwn] the toolbar's own font; [ZC-PanelFont]; [ZC-PrefTime] Apply timing log - temporary, taken out 02/12); before: 2026-11-30 ([ZC-LogsOut] the temporary Apply timing log lines removed; [ZC-UIFont] Windows font; [ZC-TbModern] Modern toolbar icons; [ZC-PanelKeep] keep the tool panels on Apply; [ZC-HexBoth] decimal and hex together in the Variable Viewer); before: ([ZC-BulbSize] the Linter light bulb size: read, write, the Editor page combo box); 2026-11-24 ([ZC-LogTabs] ZCLogTab; [ZC-Console] the console hooked in); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-PanelSwap] side swap keeps the panel width); 2026-11-17 ([ZC-Switches] on / off for the new extras); 2026-11-13 ([ZC-AlignEq3] [ZC-BlankGroups] AlignPlus, BlankComments, BlankGroups; [ZC-AlignEq] AlignEquals; [ZC-KeepPrefs] E-PBIde.prefs keeps our settings safe from other IDEs; before: [ZC-ModTpl] v6).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -58,6 +58,68 @@ Procedure ZC_ShowFlowFontSample()
 	EndIf
 
 	SetGadgetText(#GADGET_Preferences_CurrentFlowFont, sName + "  " + Str(iSize) + " pt   AaBbCc 01234")
+EndProcedure
+
+; [ZC-FontSample] 01/12/2026 - Editor > Fonts: the sample in the middle of an "own font" row - the font chosen, its name and
+; size written in it (a user's request). Not ticked: "The usual font". Shown no bigger than 13 pt, so it fits its row.
+Procedure ZC_ShowOneFontSample(iGadget.i, iFont.i, iUse.i, sName.s, iSize.i, iStyle.i)
+	Protected sText.s
+
+	If iUse And sName <> "" And iSize > 0
+		sText = sName + "  " + Str(iSize) + " pt"
+
+		If iStyle & #PB_Font_Bold
+			sText + "  Bold"
+		EndIf
+
+		If iStyle & #PB_Font_Italic
+			sText + "  Italic"
+		EndIf
+
+		If iSize > 13		; no bigger than 13 pt in the sample
+			iSize = 13
+		EndIf
+
+		If LoadFont(iFont, sName, iSize, iStyle)
+			SetGadgetFont(iGadget, FontID(iFont))
+		EndIf
+
+	Else
+		SetGadgetFont(iGadget, #PB_Default)
+
+		If iUse
+			sText = Language("Preferences", "ZCFontNone")
+		Else
+			sText = Language("Preferences", "ZCFontUsual")
+		EndIf
+
+	EndIf
+
+	SetGadgetText(iGadget, sText)
+EndProcedure
+
+; [ZC-FontSample] the editor font's sample: its name and size as well (it showed only "AaBbCc 01234 +-*/()")
+Procedure ZC_ShowEditorFontText()
+	SetGadgetText(#GADGET_Preferences_CurrentFont, PreferenceFontName$ + "  " + Str(PreferenceFontSize) + " pt   AaBbCc 0O 1lI +-*/()")
+EndProcedure
+
+; [ZC-FontSample] all five, from the Preferences window's copies (called when it opens and when a font or tick changes)
+Procedure ZC_ShowFontSamples()
+	ZC_ShowOneFontSample(#GADGET_Preferences_ZCSampleTools,		#FONT_Preferences_ZCSampleTools,	GetGadgetState(#GADGET_Preferences_UseToolsPanelFont),	PreferenceToolsPanelFont$,	PreferenceToolsPanelFontSize,	PreferenceToolsPanelFontStyle)
+	ZC_ShowOneFontSample(#GADGET_Preferences_ZCSampleVar,		#FONT_Preferences_ZCSampleVar,		GetGadgetState(#GADGET_Preferences_ZCVarFontUse),		gsZCVarPrefFont,			giZCVarPrefSize,				giZCVarPrefStyle)
+	ZC_ShowOneFontSample(#GADGET_Preferences_ZCSampleLint,		#FONT_Preferences_ZCSampleLint,		GetGadgetState(#GADGET_Preferences_ZCLintFontUse),		gsZCLintPrefFont,			giZCLintPrefSize,				giZCLintPrefStyle)
+	ZC_ShowOneFontSample(#GADGET_Preferences_ZCSampleDebugOut,	#FONT_Preferences_ZCSampleDebugOut,	GetGadgetState(#GADGET_Preferences_DebugOutUseFont),	PreferenceDebugOutFont$,	PreferenceDebugOutFontSize,		PreferenceDebugOutFontStyle)
+	ZC_ShowOneFontSample(#GADGET_Preferences_ZCSampleMenu,		#FONT_Preferences_ZCSampleMenu,		GetGadgetState(#GADGET_Preferences_ZCMenuFontUse),		gsZCMenuPrefFont,			giZCMenuPrefSize,				giZCMenuPrefStyle)	; [ZC-MenuFontOwn]
+	ZC_ShowOneFontSample(#GADGET_Preferences_ZCSampleTb,		#FONT_Preferences_ZCSampleTb,		GetGadgetState(#GADGET_Preferences_ZCTbFontUse),		gsZCTbPrefFont,				giZCTbPrefSize,					giZCTbPrefStyle)		; [ZC-TbFontOwn]
+
+	If gsZCGlobalPrefFont <> ""		; [ZC-FontsAll] the Global font row: the font it last gave out, else what it does
+		ZC_ShowOneFontSample(#GADGET_Preferences_ZCSampleGlobal,	#FONT_Preferences_ZCSampleGlobal,	#True,	gsZCGlobalPrefFont,	giZCGlobalPrefSize,	giZCGlobalPrefStyle)
+	Else
+		SetGadgetFont(#GADGET_Preferences_ZCSampleGlobal, #PB_Default)
+		SetGadgetText(#GADGET_Preferences_ZCSampleGlobal, Language("Preferences", "ZCFontsGlobalHint"))
+	EndIf
+
+	ZC_ShowOneFontSample(#GADGET_Preferences_ZCSampleUI,		#FONT_Preferences_ZCSampleUI,		GetGadgetState(#GADGET_Preferences_ZCUIFontUse),		gsZCUIPrefFont,				giZCUIPrefSize,					giZCUIPrefStyle)
 EndProcedure
 
 
@@ -998,6 +1060,23 @@ Procedure LoadPreferences()
 	giZCUIFontSize             = ReadPreferenceLong  ("ZCUIFontSize",    11)
 	giZCUIFontStyle            = ReadPreferenceLong  ("ZCUIFontStyle",   0)
 	If giZCUIFontSize < 6 Or giZCUIFontSize > 36 : giZCUIFontSize = 11 : EndIf	; [ZC-UIFont] a bad value in the file
+	giZCMenuFontUse            = ReadPreferenceLong  ("ZCMenuFontUse",   -1)	; [ZC-MenuFontOwn] the menus' own font
+	If giZCMenuFontUse = -1				; [ZC-MenuFontOwn] not saved yet: the menus keep what they had (the Windows font)
+		giZCMenuFontUse   = giZCUIFontUse
+		gsZCMenuFont      = gsZCUIFont
+		giZCMenuFontSize  = giZCUIFontSize
+		giZCMenuFontStyle = giZCUIFontStyle
+	Else
+		gsZCMenuFont      = ReadPreferenceString("ZCMenuFont",      "")
+		giZCMenuFontSize  = ReadPreferenceLong  ("ZCMenuFontSize",  11)
+		giZCMenuFontStyle = ReadPreferenceLong  ("ZCMenuFontStyle", 0)
+	EndIf
+	If giZCMenuFontSize < 6 Or giZCMenuFontSize > 36 : giZCMenuFontSize = 11 : EndIf	; [ZC-MenuFontOwn] a bad value in the file
+	giZCTbFontUse              = ReadPreferenceLong  ("ZCTbFontUse",     0)	; [ZC-TbFontOwn] the toolbar's own font (0 = Segoe UI 8)
+	gsZCTbFont                 = ReadPreferenceString("ZCTbFont",        "")
+	giZCTbFontSize             = ReadPreferenceLong  ("ZCTbFontSize",    8)
+	giZCTbFontStyle            = ReadPreferenceLong  ("ZCTbFontStyle",   0)
+	If giZCTbFontSize < 6 Or giZCTbFontSize > 36 : giZCTbFontSize = 8 : EndIf	; [ZC-TbFontOwn] a bad value in the file
   ToolsPanelUseFont          = ReadPreferenceLong("UseFont", 0)
   ToolsPanelUseColors        = ReadPreferenceLong("UseColors", 1)
   ToolsPanelFontName$        = ReadPreferenceString("Font", "")
@@ -1901,6 +1980,14 @@ Procedure SavePreferences()
 		WritePreferenceString("ZCUIFont",         gsZCUIFont)			; [ZC-UIFont]
 		WritePreferenceLong  ("ZCUIFontSize",     giZCUIFontSize)		; [ZC-UIFont]
 		WritePreferenceLong  ("ZCUIFontStyle",    giZCUIFontStyle)		; [ZC-UIFont]
+		WritePreferenceLong  ("ZCMenuFontUse",    giZCMenuFontUse)		; [ZC-MenuFontOwn]
+		WritePreferenceString("ZCMenuFont",       gsZCMenuFont)			; [ZC-MenuFontOwn]
+		WritePreferenceLong  ("ZCMenuFontSize",   giZCMenuFontSize)		; [ZC-MenuFontOwn]
+		WritePreferenceLong  ("ZCMenuFontStyle",  giZCMenuFontStyle)	; [ZC-MenuFontOwn]
+		WritePreferenceLong  ("ZCTbFontUse",      giZCTbFontUse)		; [ZC-TbFontOwn]
+		WritePreferenceString("ZCTbFont",         gsZCTbFont)			; [ZC-TbFontOwn]
+		WritePreferenceLong  ("ZCTbFontSize",     giZCTbFontSize)		; [ZC-TbFontOwn]
+		WritePreferenceLong  ("ZCTbFontStyle",    giZCTbFontStyle)		; [ZC-TbFontOwn]
     WritePreferenceLong  ("UseFont",          ToolsPanelUseFont)
     WritePreferenceLong  ("UseColors",        ToolsPanelUseColors)
     WritePreferenceString("Font",             ToolsPanelFontName$)
@@ -2596,6 +2683,14 @@ Procedure IsPreferenceChanged()
 	If gsZCUIFont			<> gsZCUIPrefFont										: ProcedureReturn 1 : EndIf	; [ZC-UIFont]
 	If giZCUIFontSize		<> giZCUIPrefSize										: ProcedureReturn 1 : EndIf	; [ZC-UIFont]
 	If giZCUIFontStyle		<> giZCUIPrefStyle										: ProcedureReturn 1 : EndIf	; [ZC-UIFont]
+	If giZCMenuFontUse		<> GetGadgetState(#GADGET_Preferences_ZCMenuFontUse)	: ProcedureReturn 1 : EndIf	; [ZC-MenuFontOwn]
+	If gsZCMenuFont			<> gsZCMenuPrefFont										: ProcedureReturn 1 : EndIf	; [ZC-MenuFontOwn]
+	If giZCMenuFontSize		<> giZCMenuPrefSize										: ProcedureReturn 1 : EndIf	; [ZC-MenuFontOwn]
+	If giZCMenuFontStyle	<> giZCMenuPrefStyle									: ProcedureReturn 1 : EndIf	; [ZC-MenuFontOwn]
+	If giZCTbFontUse		<> GetGadgetState(#GADGET_Preferences_ZCTbFontUse)		: ProcedureReturn 1 : EndIf	; [ZC-TbFontOwn]
+	If gsZCTbFont			<> gsZCTbPrefFont										: ProcedureReturn 1 : EndIf	; [ZC-TbFontOwn]
+	If giZCTbFontSize		<> giZCTbPrefSize										: ProcedureReturn 1 : EndIf	; [ZC-TbFontOwn]
+	If giZCTbFontStyle		<> giZCTbPrefStyle										: ProcedureReturn 1 : EndIf	; [ZC-TbFontOwn]
   
   ; Toolspanel cloring not working on Linux/OSX
   If ToolsPanelUseColors  <> GetGadgetState(#GADGET_Preferences_UseToolsPanelColors): ProcedureReturn 1: EndIf
@@ -2674,8 +2769,13 @@ EndProcedure
 ; [ZC-PanelKeep] added 30/11/2026 - everything the tool panels take from the preferences when they are made: which tools
 ; and their order (bNew: the list chosen in Preferences, else the one in use), the side, auto hide, theme, language,
 ; colours and font. ApplyPreferences() keeps the panels when this is the same as when they were last built.
-Procedure.s sZC_PanelSig(bNew.b)
-	Protected sSig.s = Str(ToolsPanelSide) + "|" + Str(ToolsPanelAutoHide) + "|" + CurrentTheme$ + "|" + CurrentLanguage$ + "|" + gsZCPanelFontKey + "|" + Str(ToolsPanelUseColors) + "|" + Str(NoIndependentToolsColors) + "|" + Str(ToolsPanelFrontColor) + "|" + Str(ToolsPanelBackColor) + "|"
+; [ZC-PanelFont] bNoFont: without the font - the same as before but for the font means only the font changed
+Procedure.s sZC_PanelSig(bNew.b, bNoFont.b = #False)
+	Protected sFont.s = gsZCPanelFontKey
+	If bNoFont
+		sFont = ""
+	EndIf
+	Protected sSig.s = Str(ToolsPanelSide) + "|" + Str(ToolsPanelAutoHide) + "|" + CurrentTheme$ + "|" + CurrentLanguage$ + "|" + sFont + "|" + Str(ToolsPanelUseColors) + "|" + Str(NoIndependentToolsColors) + "|" + Str(ToolsPanelFrontColor) + "|" + Str(ToolsPanelBackColor) + "|"
 	Protected iColor.i
 
 	For iColor = 0 To #COLOR_Last
@@ -2705,8 +2805,33 @@ EndProcedure
 ; windows ...), for big / high-DPI screens. SetGadgetFont(#PB_Default) gives it to every gadget made from now on, and the
 ; Dialog library sizes its windows to fit. Called before CreateGUI() and by ApplyPreferences(). The old font is kept until
 ; the IDE closes (windows still open use it).
+; [ZC-UIFontLive] 01/12/2026 - a new windows font while the IDE is running: the main window's gadgets still using the old
+; one get the new one (the Tools panel's tabs, the log's tabs, buttons ...) - they kept the font they were made with
+; (a user's report: after going back to 12 pt the tabs stayed huge). EnumChildWindows_() calls this for every child.
+Global giZCUIOldID.i, giZCUINewID.i
+
+Procedure.i iZC_UIFont_SwapCB(hWnd.i, lParam.i)
+
+	If SendMessage_(hWnd, #WM_GETFONT, 0, 0) = giZCUIOldID
+		SendMessage_(hWnd, #WM_SETFONT, giZCUINewID, #True)
+	EndIf
+
+	ProcedureReturn #True	; go on to the next child
+EndProcedure
+
+; [ZC-UIFontLive] the height of the file tabs for the windows' font (25 at the usual 9 pt, more for a bigger font)
+Procedure.i iZC_TabBarHeight()
+	Protected iHeight.i = 25
+
+	If giZCUIFontUse And gsZCUIFont <> "" And giZCUIFontSize > 9
+		iHeight = Round(25 * giZCUIFontSize / 9.0, #PB_Round_Nearest)
+	EndIf
+
+	ProcedureReturn iHeight
+EndProcedure
+
 Procedure ZC_UIFont_Apply()
-	Protected iNew.i
+	Protected iNew.i, iOldID.i = GetGadgetFont(#PB_Default)	; [ZC-UIFontLive] the font the gadgets were made with
 
 	If giZCUIFontUse And gsZCUIFont <> ""
 		iNew = LoadFont(#PB_Any, gsZCUIFont, giZCUIFontSize, giZCUIFontStyle)
@@ -2721,10 +2846,21 @@ Procedure ZC_UIFont_Apply()
 	CompilerIf #CompileWindows
 		DarkMode::SetMenuIconCallback(@iZC_TB_MenuIconFor())	; [ZC-MenuFont4] the menu pictures (PureBasic's image menus don't hand them over)
 		
-		If iNew												; [ZC-MenuFont] the drop-down menus in it too (dark mode; the menus are made again after this)
-			DarkMode::SetMenuFont(FontID(iNew))
-		Else
-			DarkMode::SetMenuFont(0)
+		; [ZC-MenuFontOwn] the drop-down menus have their own font now (ZC_MenuFont_Apply()) - was set here from this one
+
+		; [ZC-UIFontLive] the IDE is running: the main window's gadgets with the old font get the new one, and the file tabs
+		If IsWindow(#WINDOW_Main) And iOldID <> GetGadgetFont(#PB_Default)
+			giZCUIOldID = iOldID
+			giZCUINewID = GetGadgetFont(#PB_Default)
+			EnumChildWindows_(WindowID(#WINDOW_Main), @iZC_UIFont_SwapCB(), 0)
+
+			If IsGadget(#GADGET_FilesPanel)
+				TabBarGadgetInclude\DefaultFontID = giZCUINewID
+				SetTabBarGadgetFont(#GADGET_FilesPanel, #PB_Default)
+				ResizeGadget(#GADGET_FilesPanel, #PB_Ignore, #PB_Ignore, #PB_Ignore, iZC_TabBarHeight())
+				UpdateTabBarGadget(#GADGET_FilesPanel)
+			EndIf
+
 		EndIf
 	CompilerEndIf
 
@@ -2736,6 +2872,33 @@ Procedure ZC_UIFont_Apply()
 	giZCUIFont = iNew
 EndProcedure
 
+; [ZC-MenuFontOwn] added 01/12/2026 - the drop-down menus' own font: DarkMode draws the menu items in it (dark mode only;
+; Windows draws them itself otherwise). Called before CreateGUI() and by ApplyPreferences() (the menus are made again after).
+Procedure ZC_MenuFont_Apply()
+	Protected iNew.i
+
+	If giZCMenuFontUse And gsZCMenuFont <> ""
+		iNew = LoadFont(#PB_Any, gsZCMenuFont, giZCMenuFontSize, giZCMenuFontStyle)
+	EndIf
+
+	CompilerIf #CompileWindows
+
+		If iNew
+			DarkMode::SetMenuFont(FontID(iNew))
+		Else
+			DarkMode::SetMenuFont(0)
+		EndIf
+
+	CompilerEndIf
+
+	If giZCMenuFont				; the old one kept until the IDE closes (a menu may still be using it)
+		AddElement(gll_ZCUIFontOld())
+		gll_ZCUIFontOld() = giZCMenuFont
+	EndIf
+
+	giZCMenuFont = iNew
+EndProcedure
+
 ; [ZC-UIFont] free the windows' fonts when the IDE closes
 Procedure ZC_UIFont_Free()
 
@@ -2744,6 +2907,12 @@ Procedure ZC_UIFont_Free()
 	EndIf
 
 	giZCUIFont = 0
+
+	If giZCMenuFont And IsFont(giZCMenuFont)	; [ZC-MenuFontOwn]
+		FreeFont(giZCMenuFont)
+	EndIf
+
+	giZCMenuFont = 0
 
 	ForEach gll_ZCUIFontOld()
 
@@ -2756,6 +2925,8 @@ Procedure ZC_UIFont_Free()
 	FreeList(gll_ZCUIFontOld())
 EndProcedure
 
+; [ZC-PrefTime] 01/12/2026 - a temporary timing log found what made Apply slow (the Tools panels made again: 8.6 s,
+; the Templates tree taking a new font: 4.4 s - see [ZC-PanelFont] [ZC-PanelFontLater]); taken out 02/12/2026.
 Procedure ApplyPreferences()
   
   If IsPreferenceChanged() = 0 Or IsApplyPreferences ; Ensures there is not a recursive call as we are processing event in the apply
@@ -3254,6 +3425,24 @@ Procedure ApplyPreferences()
 		giZCUIFontStyle		= giZCUIPrefStyle
 		ZC_UIFont_Apply()
 	EndIf
+
+	; [ZC-MenuFontOwn] the menus' font: only when it changed (the menus are made again further down)
+	If giZCMenuFontUse <> GetGadgetState(#GADGET_Preferences_ZCMenuFontUse) Or gsZCMenuFont <> gsZCMenuPrefFont Or giZCMenuFontSize <> giZCMenuPrefSize Or giZCMenuFontStyle <> giZCMenuPrefStyle
+		giZCMenuFontUse		= GetGadgetState(#GADGET_Preferences_ZCMenuFontUse)
+		gsZCMenuFont		= gsZCMenuPrefFont
+		giZCMenuFontSize	= giZCMenuPrefSize
+		giZCMenuFontStyle	= giZCMenuPrefStyle
+		ZC_MenuFont_Apply()
+	EndIf
+
+	; [ZC-TbFontOwn] the toolbar's font: only when it changed - the old one goes, the toolbar made again below loads the new one
+	If giZCTbFontUse <> GetGadgetState(#GADGET_Preferences_ZCTbFontUse) Or gsZCTbFont <> gsZCTbPrefFont Or giZCTbFontSize <> giZCTbPrefSize Or giZCTbFontStyle <> giZCTbPrefStyle
+		giZCTbFontUse		= GetGadgetState(#GADGET_Preferences_ZCTbFontUse)
+		gsZCTbFont			= gsZCTbPrefFont
+		giZCTbFontSize		= giZCTbPrefSize
+		giZCTbFontStyle		= giZCTbPrefStyle
+		ZC_TB_FontChanged()
+	EndIf
   
   ToolsPanelUseColors  = GetGadgetState(#GADGET_Preferences_UseToolsPanelColors)
   NoIndependentToolsColors  = GetGadgetState(#GADGET_Preferences_NoIndependentToolsColors)
@@ -3363,6 +3552,9 @@ Procedure ApplyPreferences()
   ; updating of the main window must be before the hilighning
   ;
 	gbZCPanelsKeep = Bool(bZCToolChanged = #False And sZC_PanelSig(#True) = gsZCPanelBuilt)	; [ZC-PanelKeep] nothing the panels show changed: keep them
+	CompilerIf #CompileWindows	; [ZC-PanelFont] only their font changed: keep them, with the new font
+		gbZCPanelsFontOnly = Bool(gbZCPanelsKeep = #False And bZCToolChanged = #False And sZC_PanelSig(#True, #True) = gsZCPanelBuiltNoFont)
+	CompilerEndIf
   UpdateMainWindow()
   
   ; update the menus
@@ -3583,6 +3775,10 @@ Procedure ApplyPreferences()
   SavePreferences()
   
   StopFlickerFix(#WINDOW_Main, 1)
+
+	CompilerIf #CompileWindows	; [ZC-MenuBarFont] the window drew nothing while it was locked (StartFlickerFix): the menu bar's
+		DarkMode::MenuBarFont(WindowID(#WINDOW_Main))	; empty part came back light - painted dark again now it shows
+	CompilerEndIf
   
   ; We changed the Compilers() linked list, so go back to the default
   ; compiler as this one is always present.
@@ -3602,17 +3798,92 @@ Procedure ApplyPreferences()
 EndProcedure
 
 
+; [ZC-PrefFit] 01/12/2026 - the Preferences window never bigger than the screen (a user's report: with a big windows font it
+; went past the screen's edges and OK could only be reached with Tab). The screen's working area (no taskbar), in window units.
+Global giZCWorkW.i, giZCWorkH.i, giZCPrefFont.i
+
+Procedure ZC_PrefFit_WorkArea()
+	giZCWorkW = 100000
+	giZCWorkH = 100000
+
+	CompilerIf #CompileWindows
+		Protected rcWork.RECT
+
+		If SystemParametersInfo_(#SPI_GETWORKAREA, 0, @rcWork, 0)
+			giZCWorkW = DesktopUnscaledX(rcWork\right - rcWork\left)
+			giZCWorkH = DesktopUnscaledY(rcWork\bottom - rcWork\top)
+		EndIf
+	CompilerEndIf
+EndProcedure
+
 Procedure OpenPreferencesWindow()
+	Protected iZCSize.i, fZCScale.f	; [ZC-PrefFit]
   
   If IsWindow(#WINDOW_Preferences) <> 0
     SetWindowForeground(#WINDOW_Preferences)
     ProcedureReturn
   EndIf
+
+	; [ZC-PrefFit] a remembered size no bigger than the screen
+	ZC_PrefFit_WorkArea()
+
+	If PreferenceWindowPosition\Width > giZCWorkW
+		PreferenceWindowPosition\Width = giZCWorkW
+	EndIf
+
+	If PreferenceWindowPosition\Height > giZCWorkH
+		PreferenceWindowPosition\Height = giZCWorkH
+	EndIf
   
   PreferenceWindowDialog = OpenDialog(?Dialog_Preferences, WindowID(#WINDOW_Main), @PreferenceWindowPosition)
   If PreferenceWindowDialog = 0
     ProcedureReturn
   EndIf
+
+	; [ZC-PrefFit] still too big for the screen (its contents need more room with the windows' font): made again with that
+	; font made smaller to fit - only this window; the font goes back for the next windows at the end of this procedure
+	If giZCUIFont And IsFont(giZCUIFont)
+		iZCSize = giZCUIFontSize
+
+		While iZCSize > 7 And (WindowWidth(#WINDOW_Preferences, #PB_Window_FrameCoordinate) > giZCWorkW Or WindowHeight(#WINDOW_Preferences, #PB_Window_FrameCoordinate) > giZCWorkH)
+			fZCScale = giZCWorkW * 1.0 / WindowWidth(#WINDOW_Preferences, #PB_Window_FrameCoordinate)
+
+			If giZCWorkH * 1.0 / WindowHeight(#WINDOW_Preferences, #PB_Window_FrameCoordinate) < fZCScale
+				fZCScale = giZCWorkH * 1.0 / WindowHeight(#WINDOW_Preferences, #PB_Window_FrameCoordinate)
+			EndIf
+
+			If Int(iZCSize * fZCScale) < iZCSize
+				iZCSize = Int(iZCSize * fZCScale)
+			Else
+				iZCSize - 1
+			EndIf
+
+			If iZCSize < 7
+				iZCSize = 7
+			EndIf
+
+			PreferenceWindowDialog\Close()
+
+			If giZCPrefFont And IsFont(giZCPrefFont)
+				FreeFont(giZCPrefFont)
+			EndIf
+
+			giZCPrefFont = LoadFont(#PB_Any, gsZCUIFont, iZCSize, giZCUIFontStyle)
+
+			If giZCPrefFont
+				SetGadgetFont(#PB_Default, FontID(giZCPrefFont))
+			EndIf
+
+			PreferenceWindowDialog = OpenDialog(?Dialog_Preferences, WindowID(#WINDOW_Main), @PreferenceWindowPosition)
+
+			If PreferenceWindowDialog = 0
+				SetGadgetFont(#PB_Default, FontID(giZCUIFont))
+				ProcedureReturn
+			EndIf
+
+		Wend
+
+	EndIf
   
   EnsureWindowOnDesktop(#WINDOW_Preferences)
   
@@ -3747,6 +4018,7 @@ Procedure OpenPreferencesWindow()
   If LoadFont(#FONT_Preferences_CurrentFont, PreferenceFontName$, PreferenceFontSize, PreferenceFontStyle)
     SetGadgetFont(#GADGET_Preferences_CurrentFont, FontID(#FONT_Preferences_CurrentFont))
   EndIf
+	ZC_ShowEditorFontText()				; [ZC-FontSample]
 	sPrefFlowFontName	= sFlowFontName	; [ZC-FlowFont]
 	iPrefFlowFontSize	= iFlowFontSize
 	ZC_ShowFlowFontSample()
@@ -3928,7 +4200,7 @@ Procedure OpenPreferencesWindow()
   ; the option gadgets have other gadgets created in between them due to the layout, so
   ; they do not belong to the same option group.
   ; so re-create them here manually to have one group
-  OpenGadgetList(#GADGET_Preferences_FirstContainer+13)
+  OpenGadgetList(#GADGET_Preferences_FirstContainer+14)	; [ZC-FontsPage] (was +13: Editor > Fonts came in before it)
   OptionGadget(#GADGET_Preferences_IssueCodeNoColor, 0, 0, 0, 0, Language("Preferences","IssueCodeNoColor"))
   OptionGadget(#GADGET_Preferences_IssueCodeBack, 0, 0, 0, 0, Language("Preferences","IssueCodeBack"))
   OptionGadget(#GADGET_Preferences_IssueCodeLine, 0, 0, 0, 0, Language("Preferences","IssueCodeLine"))
@@ -3974,7 +4246,7 @@ Procedure OpenPreferencesWindow()
   ; the option gadgets have text gadgets created in between them due to the layout, so
   ; they do not belong to the same option group.
   ; so re-create them here manually to have one group
-  OpenGadgetList(#GADGET_Preferences_FirstContainer+14)
+  OpenGadgetList(#GADGET_Preferences_FirstContainer+15)	; [ZC-FontsPage] (was +14)
   OptionGadget(#GADGET_Preferences_HistoryPurgeNever, 0, 0, 0, 0, Language("Preferences","PurgeNever"))
   OptionGadget(#GADGET_Preferences_HistoryPurgeByCount, 0, 0, 0, 0, Language("Preferences","PurgeByCount1"))
   OptionGadget(#GADGET_Preferences_HistoryPurgeByDays, 0, 0, 0, 0, Language("Preferences","PurgeByDays1"))
@@ -4327,6 +4599,16 @@ Procedure OpenPreferencesWindow()
 	HideGadget(#GADGET_Preferences_ZCVarFontSelect,		1)	; [ZC-VarFont]
 	HideGadget(#GADGET_Preferences_ZCUIFontUse,			1)	; [ZC-UIFont]
 	HideGadget(#GADGET_Preferences_ZCUIFontSelect,		1)	; [ZC-UIFont]
+	HideGadget(#GADGET_Preferences_ZCSampleTools,		1)	; [ZC-FontSample]
+	HideGadget(#GADGET_Preferences_ZCSampleVar,			1)
+	HideGadget(#GADGET_Preferences_ZCSampleLint,		1)
+	HideGadget(#GADGET_Preferences_ZCSampleUI,			1)
+	HideGadget(#GADGET_Preferences_ZCMenuFontUse,		1)	; [ZC-MenuFontOwn]
+	HideGadget(#GADGET_Preferences_ZCMenuFontSelect,	1)
+	HideGadget(#GADGET_Preferences_ZCSampleMenu,		1)
+	HideGadget(#GADGET_Preferences_ZCTbFontUse,			1)	; [ZC-TbFontOwn]
+	HideGadget(#GADGET_Preferences_ZCTbFontSelect,		1)
+	HideGadget(#GADGET_Preferences_ZCSampleTb,			1)
   CompilerEndIf
   
   PreferenceToolsPanelFrontColor = ToolsPanelFrontColor
@@ -4369,6 +4651,22 @@ Procedure OpenPreferencesWindow()
 	giZCUIPrefStyle		= giZCUIFontStyle
 	SetGadgetState(#GADGET_Preferences_ZCUIFontUse, giZCUIFontUse)
 	DisableGadget(#GADGET_Preferences_ZCUIFontSelect, Bool(giZCUIFontUse = 0))
+
+	; [ZC-MenuFontOwn] the menus' font: the same way
+	gsZCMenuPrefFont	= gsZCMenuFont
+	giZCMenuPrefSize	= giZCMenuFontSize
+	giZCMenuPrefStyle	= giZCMenuFontStyle
+	SetGadgetState(#GADGET_Preferences_ZCMenuFontUse, giZCMenuFontUse)
+	DisableGadget(#GADGET_Preferences_ZCMenuFontSelect, Bool(giZCMenuFontUse = 0))
+
+	; [ZC-TbFontOwn] the toolbar's font: the same way
+	gsZCTbPrefFont		= gsZCTbFont
+	giZCTbPrefSize		= giZCTbFontSize
+	giZCTbPrefStyle		= giZCTbFontStyle
+	SetGadgetState(#GADGET_Preferences_ZCTbFontUse, giZCTbFontUse)
+	DisableGadget(#GADGET_Preferences_ZCTbFontSelect, Bool(giZCTbFontUse = 0))
+	gsZCGlobalPrefFont	= ""		; [ZC-FontsAll] nothing given out yet in this window
+	ZC_ShowFontSamples()	; [ZC-FontSample] (the Debug output's copies were made further up)
   
   If ToolsPanelUseColors = 0
     DisableGadget(#GADGET_Preferences_ToolsPanelFrontColorSelect, 1)
@@ -4459,6 +4757,10 @@ Procedure OpenPreferencesWindow()
   
   SetActiveWindow(#WINDOW_Preferences) ;TODO: check why preferences loose focus when they are opened.
   SetActiveGadget(#GADGET_Preferences_Tree)
+
+	If giZCPrefFont And giZCUIFont And IsFont(giZCUIFont)	; [ZC-PrefFit] the windows' own font again for the next windows
+		SetGadgetFont(#PB_Default, FontID(giZCUIFont))
+	EndIf
   
 EndProcedure
 
@@ -5042,6 +5344,7 @@ Procedure Preferences_AddNewCompiler(Executable$)
 EndProcedure
 
 Procedure PreferencesWindowEvents(EventID)
+	Protected sZCAllName.s, iZCAllSize.i, iZCAllStyle.i	; [ZC-FontsAll] (typed here: the IDE has no EnableExplicit)
   Static DragItem
   
   ; Note: on linux there seems to be an event sometimes after the window closed.. to be investigated
@@ -5332,7 +5635,7 @@ Procedure PreferencesWindowEvents(EventID)
       Case #GADGET_Preferences_Tree
         index = GetGadgetState(#GADGET_Preferences_Tree)
         CompilerIf #SpiderBasic
-          If index > 16 : index + 4 : EndIf ; As we have remove some tree item, we need to shift them
+          If index > 17 : index + 4 : EndIf ; As we have remove some tree item, we need to shift them	; [ZC-FontsPage] (was > 16: one more page before them)
         CompilerEndIf
         If index <> -1 And index <> PreferenceCurrentPage
           HideGadget(#GADGET_Preferences_FirstContainer+index, 0)
@@ -5452,6 +5755,7 @@ Procedure PreferencesWindowEvents(EventID)
             PreferenceFontName$ = SelectedFontName()
             PreferenceFontSize  = SelectedFontSize()
             PreferenceFontStyle = SelectedFontStyle()
+						ZC_ShowEditorFontText()	; [ZC-FontSample]
           Else
             LoadFont(#FONT_Preferences_CurrentFont, PreferenceFontName$, PreferenceFontSize, PreferenceFontStyle)
             SetGadgetFont(#GADGET_Preferences_CurrentFont, FontID(#FONT_Preferences_CurrentFont))
@@ -5742,10 +6046,12 @@ Procedure PreferencesWindowEvents(EventID)
           PreferenceToolsPanelFontSize = SelectedFontSize()
           PreferenceToolsPanelFontStyle = SelectedFontStyle()
         EndIf
+				ZC_ShowFontSamples()	; [ZC-FontSample]
         
       Case #GADGET_Preferences_UseToolsPanelFont
         state = GetGadgetState(#GADGET_Preferences_UseToolsPanelFont)
         DisableGadget(#GADGET_Preferences_SelectToolsPanelFont, 1-state)
+				ZC_ShowFontSamples()	; [ZC-FontSample]
 
 			Case #GADGET_Preferences_ZCLintFontSelect	; [ZC-LintFont] choose the Linter notes' font (starts from the editor's if none yet)
 
@@ -5760,8 +6066,11 @@ Procedure PreferencesWindowEvents(EventID)
 					giZCLintPrefStyle	= SelectedFontStyle()
 				EndIf
 
+				ZC_ShowFontSamples()	; [ZC-FontSample]
+
 			Case #GADGET_Preferences_ZCLintFontUse		; [ZC-LintFont]
 				DisableGadget(#GADGET_Preferences_ZCLintFontSelect, Bool(GetGadgetState(#GADGET_Preferences_ZCLintFontUse) = 0))
+				ZC_ShowFontSamples()	; [ZC-FontSample]
 
 			Case #GADGET_Preferences_ZCVarFontSelect	; [ZC-VarFont] choose the Variable panel's font (starts from the Tools panel's, or the editor's)
 
@@ -5783,8 +6092,11 @@ Procedure PreferencesWindowEvents(EventID)
 					giZCVarPrefStyle	= SelectedFontStyle()
 				EndIf
 
+				ZC_ShowFontSamples()	; [ZC-FontSample]
+
 			Case #GADGET_Preferences_ZCVarFontUse		; [ZC-VarFont]
 				DisableGadget(#GADGET_Preferences_ZCVarFontSelect, Bool(GetGadgetState(#GADGET_Preferences_ZCVarFontUse) = 0))
+				ZC_ShowFontSamples()	; [ZC-FontSample]
 
 			Case #GADGET_Preferences_ZCUIFontSelect		; [ZC-UIFont] choose the windows' font (starts from Segoe UI 11)
 
@@ -5799,8 +6111,114 @@ Procedure PreferencesWindowEvents(EventID)
 					giZCUIPrefStyle		= SelectedFontStyle()
 				EndIf
 
+				ZC_ShowFontSamples()	; [ZC-FontSample]
+
+			Case #GADGET_Preferences_ZCFontsAll		; [ZC-FontsAll] added 01/12/2026 - the Global font row's Select Font: one font and size for every
+														; row (a user's request): each row ticked and given it; the Code rows only when Global font is
+														; ticked. Nothing is applied until OK / Apply. (02/12/2026: a row like the others, was a button)
+				sZCAllName = gsZCGlobalPrefFont
+				iZCAllSize = giZCGlobalPrefSize
+				iZCAllStyle = giZCGlobalPrefStyle
+
+				If sZCAllName = ""
+					sZCAllName = gsZCUIPrefFont
+					iZCAllSize = giZCUIPrefSize
+					iZCAllStyle = giZCUIPrefStyle
+				EndIf
+
+				If sZCAllName = ""
+					sZCAllName = "Segoe UI"
+					iZCAllSize = 10
+				EndIf
+
+				If FontRequester(sZCAllName, iZCAllSize, 0, 0, iZCAllStyle) <> 0 And SelectedFontName() <> ""
+					sZCAllName	= SelectedFontName()
+					iZCAllSize	= SelectedFontSize()
+					iZCAllStyle	= SelectedFontStyle()
+
+					PreferenceToolsPanelFont$		= sZCAllName : PreferenceToolsPanelFontSize	= iZCAllSize : PreferenceToolsPanelFontStyle	= iZCAllStyle
+					gsZCVarPrefFont					= sZCAllName : giZCVarPrefSize				= iZCAllSize : giZCVarPrefStyle					= iZCAllStyle
+					gsZCLintPrefFont				= sZCAllName : giZCLintPrefSize				= iZCAllSize : giZCLintPrefStyle				= iZCAllStyle
+					PreferenceDebugOutFont$			= sZCAllName : PreferenceDebugOutFontSize	= iZCAllSize : PreferenceDebugOutFontStyle		= iZCAllStyle
+					gsZCMenuPrefFont				= sZCAllName : giZCMenuPrefSize				= iZCAllSize : giZCMenuPrefStyle				= iZCAllStyle
+					gsZCTbPrefFont					= sZCAllName : giZCTbPrefSize				= iZCAllSize : giZCTbPrefStyle					= iZCAllStyle	; [ZC-TbFontOwn]
+					gsZCGlobalPrefFont				= sZCAllName : giZCGlobalPrefSize			= iZCAllSize : giZCGlobalPrefStyle				= iZCAllStyle	; its own sample
+					gsZCUIPrefFont					= sZCAllName : giZCUIPrefSize				= iZCAllSize : giZCUIPrefStyle					= iZCAllStyle
+
+					SetGadgetState(#GADGET_Preferences_UseToolsPanelFont,	#True) : DisableGadget(#GADGET_Preferences_SelectToolsPanelFont,	#False)
+					SetGadgetState(#GADGET_Preferences_ZCVarFontUse,		#True) : DisableGadget(#GADGET_Preferences_ZCVarFontSelect,		#False)
+					SetGadgetState(#GADGET_Preferences_ZCLintFontUse,		#True) : DisableGadget(#GADGET_Preferences_ZCLintFontSelect,		#False)
+					SetGadgetState(#GADGET_Preferences_DebugOutUseFont,		#True) : DisableGadget(#GADGET_Preferences_DebugOutFont,			#False)
+					SetGadgetState(#GADGET_Preferences_ZCMenuFontUse,		#True) : DisableGadget(#GADGET_Preferences_ZCMenuFontSelect,		#False)
+					SetGadgetState(#GADGET_Preferences_ZCTbFontUse,			#True) : DisableGadget(#GADGET_Preferences_ZCTbFontSelect,		#False)	; [ZC-TbFontOwn]
+					SetGadgetState(#GADGET_Preferences_ZCUIFontUse,			#True) : DisableGadget(#GADGET_Preferences_ZCUIFontSelect,		#False)
+
+					If GetGadgetState(#GADGET_Preferences_ZCFontsAllCode)	; the editor and the flow chart too
+
+						If LoadFont(#FONT_Preferences_CurrentFont, sZCAllName, iZCAllSize, iZCAllStyle)
+							SetGadgetFont(#GADGET_Preferences_CurrentFont, FontID(#FONT_Preferences_CurrentFont))
+							PreferenceFontName$	= sZCAllName
+							PreferenceFontSize	= iZCAllSize
+							PreferenceFontStyle	= iZCAllStyle
+							ZC_ShowEditorFontText()
+						EndIf
+
+						sPrefFlowFontName	= sZCAllName
+						iPrefFlowFontSize	= iZCAllSize
+						ZC_ShowFlowFontSample()
+					EndIf
+
+					ZC_ShowFontSamples()
+				EndIf
+
+			Case #GADGET_Preferences_ZCTbFontSelect		; [ZC-TbFontOwn] choose the toolbar's font (starts from Segoe UI 8)
+
+				If gsZCTbPrefFont = ""
+					gsZCTbPrefFont = "Segoe UI"
+					giZCTbPrefSize = 8
+				EndIf
+
+				If FontRequester(gsZCTbPrefFont, giZCTbPrefSize, 0, 0, giZCTbPrefStyle) <> 0 And SelectedFontName() <> ""
+					gsZCTbPrefFont		= SelectedFontName()
+					giZCTbPrefSize		= SelectedFontSize()
+					giZCTbPrefStyle		= SelectedFontStyle()
+				EndIf
+
+				ZC_ShowFontSamples()
+
+			Case #GADGET_Preferences_ZCTbFontUse		; [ZC-TbFontOwn]
+				DisableGadget(#GADGET_Preferences_ZCTbFontSelect, Bool(GetGadgetState(#GADGET_Preferences_ZCTbFontUse) = 0))
+				ZC_ShowFontSamples()
+
+			Case #GADGET_Preferences_ZCMenuFontSelect	; [ZC-MenuFontOwn] choose the menus' font (starts from the Windows font, or Segoe UI 11)
+
+				If gsZCMenuPrefFont = ""
+
+					If gsZCUIFont <> ""
+						gsZCMenuPrefFont = gsZCUIFont
+						giZCMenuPrefSize = giZCUIFontSize
+					Else
+						gsZCMenuPrefFont = "Segoe UI"
+						giZCMenuPrefSize = 11
+					EndIf
+
+				EndIf
+
+				If FontRequester(gsZCMenuPrefFont, giZCMenuPrefSize, 0, 0, giZCMenuPrefStyle) <> 0 And SelectedFontName() <> ""
+					gsZCMenuPrefFont	= SelectedFontName()
+					giZCMenuPrefSize	= SelectedFontSize()
+					giZCMenuPrefStyle	= SelectedFontStyle()
+				EndIf
+
+				ZC_ShowFontSamples()
+
+			Case #GADGET_Preferences_ZCMenuFontUse		; [ZC-MenuFontOwn]
+				DisableGadget(#GADGET_Preferences_ZCMenuFontSelect, Bool(GetGadgetState(#GADGET_Preferences_ZCMenuFontUse) = 0))
+				ZC_ShowFontSamples()
+
 			Case #GADGET_Preferences_ZCUIFontUse		; [ZC-UIFont]
 				DisableGadget(#GADGET_Preferences_ZCUIFontSelect, Bool(GetGadgetState(#GADGET_Preferences_ZCUIFontUse) = 0))
+				ZC_ShowFontSamples()	; [ZC-FontSample]
         
       Case #GADGET_Preferences_UseToolsPanelColors
         state = GetGadgetState(#GADGET_Preferences_UseToolsPanelColors)
@@ -6002,6 +6420,7 @@ Procedure PreferencesWindowEvents(EventID)
       Case #GADGET_Preferences_DebugOutUseFont
         state = GetGadgetState(#GADGET_Preferences_DebugOutUseFont)
         DisableGadget(#GADGET_Preferences_DebugOutFont, 1-state)
+				ZC_ShowFontSamples()	; [ZC-FontSample]
         
       Case #GADGET_Preferences_DebugOutFont
         If FontRequester(PreferenceDebugOutFont$, PreferenceDebugOutFontSize, 0, 0, PreferenceDebugOutFontStyle) <> 0 And SelectedFontName() <> ""
@@ -6009,6 +6428,7 @@ Procedure PreferencesWindowEvents(EventID)
           PreferenceDebugOutFontSize = SelectedFontSize()
           PreferenceDebugOutFontStyle = SelectedFontStyle()
         EndIf
+				ZC_ShowFontSamples()	; [ZC-FontSample]
         
       Case #GADGET_Preferences_ColorSchemes
         index = GetGadgetState(#GADGET_Preferences_ColorSchemes)
@@ -6342,6 +6762,20 @@ Procedure PreferencesWindowEvents(EventID)
       FreeFont(#FONT_Preferences_CurrentFont)
     EndIf
 		If IsFont(#FONT_Preferences_CurrentFlowFont) : FreeFont(#FONT_Preferences_CurrentFlowFont) : EndIf	; [ZC-FlowFont]
+
+		If giZCPrefFont And IsFont(giZCPrefFont)	; [ZC-PrefFit] the smaller font made for this window
+			FreeFont(giZCPrefFont)
+		EndIf
+
+		giZCPrefFont = 0
+
+		For i = #FONT_Preferences_ZCSampleTools To #FONT_Preferences_ZCSampleUI	; [ZC-FontSample] the samples' fonts
+
+			If IsFont(i)
+				FreeFont(i)
+			EndIf
+
+		Next i
     
     ClearList(NewUsedPanelTools())
     ClearList(PreferenceCompilers())

@@ -4,7 +4,7 @@ An enhanced build of the [PureBasic](https://www.purebasic.com) IDE, made by **Z
 [PureBasic IDE](https://github.com/fantaisie-software/purebasic): a dark theme and a long list of extras.
 Not made or supported by Fantaisie Software.
 
-**Download (1.2.2 Beta):** [E-PBIde-1.2.2-Beta-install.zip](https://github.com/sZebuddi/E-PBIde/raw/main/downloads/E-PBIde-1.2.2-Beta-install.zip)
+**Download (1.2.3 Beta):** [E-PBIde-1.2.3-Beta-install.zip](https://github.com/sZebuddi/E-PBIde/raw/main/downloads/E-PBIde-1.2.3-Beta-install.zip)
 
 ## Before you start
 
@@ -18,11 +18,19 @@ Not made or supported by Fantaisie Software.
 1. Close PureBasic.
 2. In your PureBasic folder, keep a copy of `PureBasic.exe` and `Compilers\PBDebugger.exe` (e.g. rename them to `PureBasic_original.exe` / `PBDebugger_original.exe`).
 3. Unzip everything into your PureBasic folder, with its folders, and let it replace those two files.
-4. Start `PureBasic.exe` - the title bar shows `[E-PBIde 1.2.2 Beta ...]`.
+4. Start `PureBasic.exe` - the title bar shows `[E-PBIde 1.2.3 Beta ...]`.
 
 **Portable:** start it with `PureBasic.exe /PORTABLE` and every setting (PureBasic's and E-PBIde's own) stays in the program folder - nothing goes to `%APPDATA%`.
 
 **Going back:** delete the two files and rename your copies back. Delete `%APPDATA%\E-PBIde\` too if you want it all gone.
+
+## New in 1.2.3
+
+- **One Fonts page** (Preferences > Editor > Fonts): every font in one place, each with a sample showing its name and size
+- **Global font**: one font and size for every row in a single click (tick it to include the code editor too)
+- **Menu font** and **Toolbar font** of their own; the menu bar follows the menu font
+- No more freeze / white title bars when changing fonts - Apply takes about a second
+- The Preferences window never grows bigger than the screen
 
 ## New in 1.2.2
 

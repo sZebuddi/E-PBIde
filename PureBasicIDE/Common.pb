@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-30 ([ZC-TbModern] Modern toolbar icons; [ZC-PanelKeep] keep the tool panels on Apply; [ZC-HexBoth] decimal and hex together in the Variable Viewer); before: ([ZC-Report] #MENU_ZCReport); 2026-11-29 ([ZC-SpeedWorth] #MARKER_LastIssue 9 (was 10): marker 10 is the Linter's teal bulb); 2026-11-28 ([ZC-BulbSize] #GADGET_Preferences_ZCBulbSize, giZCBulbSize; [ZC-QuickFix] #MENU_ZCQuickFix (Ctrl+.), #MENU_ZCQuickFirst - Last / Ignore / Check, #ZC_Event_QuickFix); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-Spell] #INDICATOR_ZCSpell, #MENU_ZCSpell...; [ZC-ReplFiles] #MENU_ZCReplFiles; [ZC-SnipGroups] #MENU_ZCSnipMenu; [ZC-SnipSave] #MENU_ZCSnipSave; [ZC-SnipKey] #MENU_ZCSnipInsert, #MENU_ZCSnipFirst - Last; [ZC-Snippets] #MENU_ZCSnippets, #INDICATOR_ZCSnippet; [ZC-Extract] #MENU_ZCExtract; [ZC-LintFix] #MENU_ZCLintFix / Ignore / Go; [ZC-NavNoHelp] #MENU_ZCHelpWord out; [ZC-Format] #MENU_ZCFormat); 2026-11-24 ([ZC-NavMenu] right-click menu items, Highlight indicator, Peek flag; [ZC-Navigate] menu items, References tab gadgets, its event, the right-click position; [ZC-ProcFilter] the Procedure Browser filter's Regex tick box; [ZC-LintList] the Linter list's gadgets; [ZC-LintKey] #MENU_ZCLint, #MENU_ZCCleanup moved into the shortcut items; [ZC-LogTabs] the tabs; [ZC-Console] the console hooked in); 2026-11-23 ([ZC-ExpSearch] Explorer search gadgets, timer, event, global; [ZC-ExpOpen] #MENU_ZCOpenExplorer, giZCExpPopupPos; [ZC-ExpMenu] #MENU_ZCExpCopyPath / InsertPath); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option; [ZC-LintView] Linter notes left of the log); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-TplSearch] Templates search row, [ZC-TplResults] its results list, [ZC-TplThread] search thread, [ZC-TplFast] its timer); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars: switches, timer, indicator, event); 2026-11-17 ([ZC-Switches] Preferences gadgets + globals); 2026-11-16 ([ZC-Palette] #MENU_ZCPalette, [ZC-XmlPreview] #MENU_ZCXmlPreview); 2026-11-15 ([ZC-Swatch] #INDICATOR_ZCSwatch); 2026-11-13 ([ZC-FlowBtn] the debugger's Flow Chart button; 2026-11-11 [ZC-ModTpl]; 2026-11-10 [ZC-Tools] the Code Styler options moved to ZC_CodeStyleOpts.pbi).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-01 ([ZC-FontsPage] one more Preferences page; [ZC-FontSample] [ZC-PanelFont] gadgets, fonts, globals); before: 2026-11-30 ([ZC-TbModern] Modern toolbar icons; [ZC-PanelKeep] keep the tool panels on Apply; [ZC-HexBoth] decimal and hex together in the Variable Viewer); before: ([ZC-Report] #MENU_ZCReport); 2026-11-29 ([ZC-SpeedWorth] #MARKER_LastIssue 9 (was 10): marker 10 is the Linter's teal bulb); 2026-11-28 ([ZC-BulbSize] #GADGET_Preferences_ZCBulbSize, giZCBulbSize; [ZC-QuickFix] #MENU_ZCQuickFix (Ctrl+.), #MENU_ZCQuickFirst - Last / Ignore / Check, #ZC_Event_QuickFix); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-Spell] #INDICATOR_ZCSpell, #MENU_ZCSpell...; [ZC-ReplFiles] #MENU_ZCReplFiles; [ZC-SnipGroups] #MENU_ZCSnipMenu; [ZC-SnipSave] #MENU_ZCSnipSave; [ZC-SnipKey] #MENU_ZCSnipInsert, #MENU_ZCSnipFirst - Last; [ZC-Snippets] #MENU_ZCSnippets, #INDICATOR_ZCSnippet; [ZC-Extract] #MENU_ZCExtract; [ZC-LintFix] #MENU_ZCLintFix / Ignore / Go; [ZC-NavNoHelp] #MENU_ZCHelpWord out; [ZC-Format] #MENU_ZCFormat); 2026-11-24 ([ZC-NavMenu] right-click menu items, Highlight indicator, Peek flag; [ZC-Navigate] menu items, References tab gadgets, its event, the right-click position; [ZC-ProcFilter] the Procedure Browser filter's Regex tick box; [ZC-LintList] the Linter list's gadgets; [ZC-LintKey] #MENU_ZCLint, #MENU_ZCCleanup moved into the shortcut items; [ZC-LogTabs] the tabs; [ZC-Console] the console hooked in); 2026-11-23 ([ZC-ExpSearch] Explorer search gadgets, timer, event, global; [ZC-ExpOpen] #MENU_ZCOpenExplorer, giZCExpPopupPos; [ZC-ExpMenu] #MENU_ZCExpCopyPath / InsertPath); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option; [ZC-LintView] Linter notes left of the log); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-TplSearch] Templates search row, [ZC-TplResults] its results list, [ZC-TplThread] search thread, [ZC-TplFast] its timer); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars: switches, timer, indicator, event); 2026-11-17 ([ZC-Switches] Preferences gadgets + globals); 2026-11-16 ([ZC-Palette] #MENU_ZCPalette, [ZC-XmlPreview] #MENU_ZCXmlPreview); 2026-11-15 ([ZC-Swatch] #INDICATOR_ZCSwatch); 2026-11-13 ([ZC-FlowBtn] the debugger's Flow Chart button; 2026-11-11 [ZC-ModTpl]; 2026-11-10 [ZC-Tools] the Code Styler options moved to ZC_CodeStyleOpts.pbi).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -327,6 +327,14 @@ Runtime Enumeration 1 ; 0 is reserved for uninitialized #PB_Any
 	#GADGET_Preferences_ZCVarFontSelect	; [ZC-VarFont] Variable panel: choose it
 	#GADGET_Preferences_ZCUIFontUse		; [ZC-UIFont] the windows' font (Preferences, dialogs, debugger windows): its own
 	#GADGET_Preferences_ZCUIFontSelect	; [ZC-UIFont] choose it
+	#GADGET_Preferences_ZCMenuFontUse		; [ZC-MenuFontOwn] the drop-down menus' own font
+	#GADGET_Preferences_ZCFontsAll			; [ZC-FontsAll] one font for every row
+	#GADGET_Preferences_ZCFontsAllCode		; [ZC-FontsAll] ... the Code rows too
+	#GADGET_Preferences_ZCSampleGlobal		; [ZC-FontsAll] its sample: the last font given to every row
+	#GADGET_Preferences_ZCTbFontUse			; [ZC-TbFontOwn] the toolbar's own font (the text under the icons)
+	#GADGET_Preferences_ZCTbFontSelect
+	#GADGET_Preferences_ZCSampleTb
+	#GADGET_Preferences_ZCMenuFontSelect	; [ZC-MenuFontOwn] choose it
   #GADGET_Preferences_UseToolsPanelColors
   #GADGET_Preferences_ToolsPanelFrontColor
   #GADGET_Preferences_ToolsPanelFrontColorText
@@ -457,6 +465,12 @@ Runtime Enumeration 1 ; 0 is reserved for uninitialized #PB_Any
   #GADGET_Preferences_CurrentFont
 	#GADGET_Preferences_SelectFlowFont	; [ZC-FlowFont] the flow chart's font: button + sample
 	#GADGET_Preferences_CurrentFlowFont
+	#GADGET_Preferences_ZCSampleTools		; [ZC-FontSample] Editor > Fonts: the samples of the "own font" rows
+	#GADGET_Preferences_ZCSampleVar
+	#GADGET_Preferences_ZCSampleLint
+	#GADGET_Preferences_ZCSampleDebugOut
+	#GADGET_Preferences_ZCSampleMenu		; [ZC-MenuFontOwn]
+	#GADGET_Preferences_ZCSampleUI
   #GADGET_Preferences_BoxWidth
   #GADGET_Preferences_BoxHeight
   #GADGET_Preferences_AutoPopup
@@ -507,7 +521,7 @@ Runtime Enumeration 1 ; 0 is reserved for uninitialized #PB_Any
   #GADGET_Preferences_LastColorCheck  = #GADGET_Preferences_FirstColorCheck + #COLOR_Last
   #GADGET_Preferences_TemplatesAskDelete
   #GADGET_Preferences_FirstContainer
-  #GADGET_Preferences_LastContainer   = #GADGET_Preferences_FirstContainer + 24
+  #GADGET_Preferences_LastContainer   = #GADGET_Preferences_FirstContainer + 25	; [ZC-FontsPage] (was + 24) one more page: Editor > Fonts
   #GADGET_Preferences_ToolsPanelDelayText
   #GADGET_Preferences_ToolSettingsTitle
   #GADGET_Preferences_AutoPopupText
@@ -1432,6 +1446,14 @@ Enumeration 1 ; 0 is reserved for uninitialized #PB_Any objects
   #FONT_Editor_Bold
   #FONT_Preferences_CurrentFont
 	#FONT_Preferences_CurrentFlowFont	; [ZC-FlowFont] the flow chart font sample in Preferences
+	#FONT_Preferences_ZCSampleTools		; [ZC-FontSample] the samples of the "own font" rows in Preferences
+	#FONT_Preferences_ZCSampleVar
+	#FONT_Preferences_ZCSampleLint
+	#FONT_Preferences_ZCSampleDebugOut
+	#FONT_Preferences_ZCSampleMenu			; [ZC-MenuFontOwn] (before ZCSampleUI: the samples are freed Tools To UI)
+	#FONT_Preferences_ZCSampleTb			; [ZC-TbFontOwn]
+	#FONT_Preferences_ZCSampleGlobal		; [ZC-FontsAll]
+	#FONT_Preferences_ZCSampleUI
   #FONT_ToolsPanel
   #FONT_DebugOut
   
@@ -2850,6 +2872,19 @@ Global NewList gll_ZCUIFontOld.i()	; [ZC-UIFont] fonts of an earlier choice, kep
 Global gsZCUIPrefFont.s			; [ZC-UIFont] the Preferences window's copies until Apply / OK
 Global giZCUIPrefSize.i
 Global giZCUIPrefStyle.i
+; [ZC-MenuFontOwn] added 01/12/2026 - the drop-down menus' own font (it was the Windows font): a user's request
+Global giZCMenuFontUse.i			; #True: DarkMode draws the menu items in gsZCMenuFont, #False: Windows' own drawing
+Global gsZCMenuFont.s				; its name, size and style
+Global giZCMenuFontSize.i = 11
+Global giZCMenuFontStyle.i
+Global giZCMenuFont.i				; the loaded font (#PB_Any number, 0 = none); older ones go in gll_ZCUIFontOld()
+Global gsZCMenuPrefFont.s			; the Preferences window's copies until Apply / OK
+Global giZCMenuPrefSize.i
+Global giZCMenuPrefStyle.i
+; [ZC-TbFontOwn] added 02/12/2026 - the toolbar's own font for the text under its icons (it was always Segoe UI 8): a user's request
+Global giZCTbFontUse.i, gsZCTbFont.s, giZCTbFontSize.i = 8, giZCTbFontStyle.i
+Global gsZCTbPrefFont.s, giZCTbPrefSize.i, giZCTbPrefStyle.i	; the Preferences window's copies until Apply / OK
+Global gsZCGlobalPrefFont.s, giZCGlobalPrefSize.i, giZCGlobalPrefStyle.i	; [ZC-FontsAll] the last font the Global font row gave out (this window only)
 ; [ZC-Toolbar] our own toolbar (ZC_Toolbar.pb) - here, as Preferences.pb and UserInterface.pb use them
 Global iZCTbPos.i				; [ZC-Toolbar] 0 = top, 1 = bottom, 2 = left, 3 = right
 Global iZCTbSize.i = 16			; [ZC-Toolbar] icon size: 16, 24, 32 or 48
@@ -3088,7 +3123,13 @@ Global CurrentTheme$, CodeFileExtensions$
 ; (the Templates panel alone took 12 s to destroy and refill)
 Global gsZCPanelFontKey.s		; the tool panel font in use: "usefont|name|size|style"
 Global gsZCPanelBuilt.s			; sZC_PanelSig() of the panels as last built
+Global gsZCPanelBuiltNoFont.s	; [ZC-PanelFont] the same without the font
 Global gbZCPanelsKeep.b			; set by ApplyPreferences(): ToolsPanel_Update() keeps the panels as they are
+; [ZC-PanelFont] added 01/12/2026 - only the Tools panel font changed: the panels keep their gadgets and get the new font
+; (rebuilding them took 8.6 s - the Templates and Procedure Browser panels refill themselves; a user's report)
+Global gbZCPanelsFontOnly.b		; set by ApplyPreferences(): ToolsPanel_Update() just changes the panels' font
+Global NewMap gmp_ZCPanelGadgets.i()	; every gadget given the panels' colours and font (ToolsPanel_ApplyColors()), by number
+Global NewMap gmp_ZCPanelFontLater.i()	; [ZC-PanelFontLater] trees that get the new font when their panel is shown
 
 Global AutoCompleteAddBrackets, AutoCompleteAddSpaces, AutoCompleteAddEndKeywords
 Global AutoCompleteWindowWidth

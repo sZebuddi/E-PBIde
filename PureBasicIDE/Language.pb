@@ -1056,7 +1056,19 @@ DataSection
 	Data$ "ZCLogBottom",		"Error log under the editor"			; [ZC-LogZone]
 	Data$ "ZCLintFont",		"Linter notes font"				; [ZC-LintFont]
 	Data$ "ZCVarFont",		"Variable panel font"				; [ZC-VarFont]
-	Data$ "ZCUIFont",		"Windows font (dialogs, Preferences, debugger)"	; [ZC-UIFont]
+	Data$ "ZCUIFont",		"Windows font (dialogs, Preferences, tabs)"	; [ZC-UIFont] [ZC-MenuFontOwn] was "... debugger)" - the menus have their own now
+	Data$ "ZCMenuFont",		"Menu font (the drop-down menus)"				; [ZC-MenuFontOwn]
+	Data$ "ZCFontsAllCode",	"Global font - every row (ticked: Code too)"	; [ZC-FontsAll] (was a "One font for all..." button + "Code too")
+	Data$ "ZCFontsGlobalHint",	"Pick one font for every row"				; [ZC-FontsAll]
+	Data$ "ZCTbFont",			"Toolbar font (the text under the icons)"	; [ZC-TbFontOwn]
+	Data$ "ZCFonts",			"Fonts"											; [ZC-FontsPage] Editor > Fonts
+	Data$ "ZCFontsCode",		"Code"											; [ZC-FontsPage]
+	Data$ "ZCFontsOwn",		"Their own font (ticked), else the usual one"	; [ZC-FontsPage]
+	Data$ "ZCEditorFont",		"Editor font"									; [ZC-FontsPage]
+	Data$ "ZCToolsPanelFont",	"Tools panel font"								; [ZC-FontsPage]
+	Data$ "ZCDebugOutFont",	"Debug output font"								; [ZC-FontsPage]
+	Data$ "ZCFontUsual",		"The usual font"								; [ZC-FontSample]
+	Data$ "ZCFontNone",		"None chosen yet - click Select Font"			; [ZC-FontSample]
 	Data$ "ZCLogLeft",			"Error log on the left side"			; [ZC-LogZone]
 	Data$ "ZCLogRight",		"Error log on the right side"		; [ZC-LogZone]
   Data$ "ToolsFrontColor",  "Front Color"

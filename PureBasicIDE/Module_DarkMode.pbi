@@ -6,7 +6,7 @@
 ; --------------------------------------------------------------------------------------------
 ; [ZC-DarkMode] New file - not part of the official PureBasic source. Dark theme module used by the IDE and debugger.
 ;
-;  DarkMode.pbi  -  version 0.3.4 (30 Nov 2026)	[ZC-MenuFont] + SetMenuFont();		0.3.3 (22 Nov 2026) [ZC-StatusColour] + StatusTextColour();		[ZC-Version] was "0.2 (prototype, 7 Oct 2026)" - see #Version$ below
+;  DarkMode.pbi  -  version 0.3.5 (01 Dec 2026)	[ZC-MenuBarFont] + MenuBarFont(), Alt+letter for the items it draws;		0.3.4 (30 Nov 2026)	[ZC-MenuFont] + SetMenuFont();		0.3.3 (22 Nov 2026) [ZC-StatusColour] + StatusTextColour();		[ZC-Version] was "0.2 (prototype, 7 Oct 2026)" - see #Version$ below
 ;
 ;  Dark theme for PureBasic programs on Windows 10 (1809) and later.
 ;
@@ -70,7 +70,7 @@ DeclareModule DarkMode
 
 	;[ZC-Version] this DarkMode's version - quote it when reporting a problem; raised with every release
 	;(listed at the top of CHANGES-DarkMode.txt). Library users: DarkModeVersion() gives #Version.
-	#Version$	= "0.3.4"		;major.minor.patch
+	#Version$	= "0.3.5"		;major.minor.patch	[ZC-MenuBarFont] was "0.3.4"
 	#Version	= 304			;the same as a number: major * 10000 + minor * 100 + patch
 
 	Declare.i iVersion()		;[ZC-Version] #Version, for code that only has the library
@@ -90,6 +90,7 @@ DeclareModule DarkMode
 	Declare SetMenuIconCallback(*Proc)			;[ZC-MenuFont4] Procedure.i Icon(iMenuItem.i): the ImageID of a menu item's picture (0 = none), for SetMenuFont()'s drawing
 	Declare MenuFontPause(bPause.i = #True)		;[ZC-MenuFont] #True: menus opened now keep Windows' drawing (e.g. a shell context menu), #False: the font again
 	Declare StatusTextColour(iStatusBar.i, iField.i, lColour.l = -1)	;[ZC-StatusColour] one StatusBar field's text in its own colour (-1 = the theme's again; dark mode only)
+	Declare MenuBarFont(hWnd.i)					;[ZC-MenuBarFont] the window's menu bar (File, Edit ...) in SetMenuFont()'s font too - call after the menu is made; dark mode only
 
 EndDeclareModule
 
@@ -154,6 +155,9 @@ Module DarkMode
 		EndProcedure
 
 		Procedure SetMenuIconCallback(*Proc)	;[ZC-MenuFont4] nothing to do outside Windows
+		EndProcedure
+
+		Procedure MenuBarFont(hWnd.i)			;[ZC-MenuBarFont] nothing to do outside Windows
 		EndProcedure
 
 	CompilerElse
@@ -539,6 +543,16 @@ Module DarkMode
 			lPosition.l
 		EndStructure
 		
+		Structure DM_MENUINFO Align #PB_Structure_AlignC	;[ZC-MenuBarFont] MENUINFO: a menu's background brush (SetMenuInfo)
+			cbSize.l
+			fMask.l
+			dwStyle.l
+			cyMax.l
+			hbrBack.i
+			dwContextHelpID.l
+			dwMenuData.i
+		EndStructure
+
 		Structure DM_MENUBARINFO
 			lSize.l
 			rcBar.RECT
@@ -623,6 +637,7 @@ Module DarkMode
 			hBmp.i
 			bSep.i				;[ZC-MenuFont2] a separator line
 			bSub.i				;[ZC-MenuFont2] opens a submenu (we draw its arrow)
+			bBar.i				;[ZC-MenuBarFont] a title on the menu bar (File, Edit ...)
 		EndStructure
 
 		Global NewList lstMenuItem.DM_MenuItem()	;[ZC-MenuFont] its address is the item's dwItemData
@@ -3402,6 +3417,46 @@ Module DarkMode
 			DrawText_(*Item\dis\hDC, @sText, -1, @*Item\dis\rcItem, lFlags)
 		EndProcedure
 		
+		;[ZC-MenuBarFont] added 02/12/2026 - with the titles drawn by us (MenuBarFont()) Windows paints the rest of the bar itself,
+		;light: painted dark here, from the last title to the bar's right end (each row of titles, if the bar wraps)
+		Declare.i MenuBarItemOurs(hMenu.i, iPos.i)	;[ZC-MenuBarFont] (further down)
+
+		Procedure MenuBarRest(hWnd, hDC, *rcWindow.RECT)
+			Protected mbi.DM_MENUBARINFO, mbiItem.DM_MENUBARINFO, rc.RECT, iCount.i, i.i, hMenu.i = GetMenu_(hWnd)
+
+			If hMenuFont = 0 Or hMenu = 0 Or MenuBarItemOurs(hMenu, 0) = #False
+				ProcedureReturn
+			EndIf
+
+			mbi\lSize = SizeOf(DM_MENUBARINFO)
+
+			If GetMenuBarInfo_(hWnd, #DM_OBJID_Menu, 0, @mbi) = 0
+				ProcedureReturn
+			EndIf
+
+			iCount = GetMenuItemCount_(hMenu)
+
+			For i = 1 To iCount												;the last title of each row: the space after it
+				mbiItem\lSize = SizeOf(DM_MENUBARINFO)
+
+				If GetMenuBarInfo_(hWnd, #DM_OBJID_Menu, i, @mbiItem)
+					mbi\lSize = SizeOf(DM_MENUBARINFO)
+
+					If i = iCount Or GetMenuBarInfo_(hWnd, #DM_OBJID_Menu, i + 1, @mbi) = 0 Or mbi\rcBar\top <> mbiItem\rcBar\top
+						GetMenuBarInfo_(hWnd, #DM_OBJID_Menu, 0, @mbi)		;the whole bar again
+						rc\left	= mbiItem\rcBar\right - *rcWindow\left
+						rc\top		= mbiItem\rcBar\top - *rcWindow\top
+						rc\bottom	= mbiItem\rcBar\bottom - *rcWindow\top
+						rc\right	= mbi\rcBar\right - *rcWindow\left
+						FillRect_(hDC, @rc, iBrushBack)
+					EndIf
+
+				EndIf
+
+			Next
+
+		EndProcedure
+
 		;Windows draws a light line between the menu bar and the window contents, paint over it
 		Procedure MenuBarLine(hWnd)
 			Protected rcClient.RECT, rcWindow.RECT, rcLine.RECT, hDC.i
@@ -3417,6 +3472,7 @@ Module DarkMode
 				rcLine\top    = rcClient\top - 1
 				hDC = GetWindowDC_(hWnd)
 				FillRect_(hDC, @rcLine, iBrushBack)
+				MenuBarRest(hWnd, hDC, @rcWindow)	;[ZC-MenuBarFont] the bar's empty part, right of the last title
 				ReleaseDC_(hWnd, hDC)
 			EndIf
 		EndProcedure
@@ -4034,6 +4090,104 @@ Module DarkMode
 
 		EndProcedure
 
+		;[ZC-MenuBarFont] added 01/12/2026 - #True when the menu bar title at iPos is one we draw (owner-drawn, ours)
+		Procedure.i MenuBarItemOurs(hMenu.i, iPos.i)
+			Protected mii.DM_MENUITEMINFO
+
+			If hMenuFont = 0
+				ProcedureReturn #False
+			EndIf
+
+			mii\cbSize	= SizeOf(DM_MENUITEMINFO)
+			mii\fMask	= $100 | $20									;MIIM_FTYPE | MIIM_DATA
+
+			If GetMenuItemInfo_(hMenu, iPos, #True, @mii) And mii\fType & $100
+				ProcedureReturn MenuItemOurs(mii\dwItemData)
+			EndIf
+
+			ProcedureReturn #False
+		EndProcedure
+
+		;[ZC-MenuBarFont] added 01/12/2026 - DarkMode::MenuBarFont(): the menu bar's titles drawn here too, in SetMenuFont()'s
+		;font, so the bar grows or shrinks with it (Windows sizes it from WM_MEASUREITEM). Call after the menu is made (again).
+		;Owner-drawn titles have no text for Windows to find Alt+letter in: WM_MENUCHAR finds it (MenuCharFind()).
+		Procedure MenuBarFont(hWnd.i)
+			Protected hMenu.i, mii.DM_MENUITEMINFO, iCount.i, i.i, sBuf.s = Space(512), mi.DM_MENUINFO
+
+			hMenu = GetMenu_(hWnd)
+
+			If hMenu = 0 Or hMenuFont = 0 Or bEnabled = #False
+				ProcedureReturn
+			EndIf
+
+			iCount = GetMenuItemCount_(hMenu)
+
+			For i = 0 To iCount - 1
+				mii\cbSize		= SizeOf(DM_MENUITEMINFO)
+				mii\fMask		= $100 | $20 | $40							;MIIM_FTYPE | MIIM_DATA | MIIM_STRING
+				mii\dwTypeData	= @sBuf
+				mii\cch		= 511
+
+				If GetMenuItemInfo_(hMenu, i, #True, @mii) = 0
+					Continue
+				EndIf
+
+				If mii\fType & $100 And MenuItemOurs(mii\dwItemData)		;already ours
+					Continue
+				EndIf
+
+				If mii\dwItemData										;someone keeps their own data in it: leave it
+					Continue
+				EndIf
+
+				AddElement(lstMenuItem())
+				mpMenuItem(Str(@lstMenuItem())) = 1
+				lstMenuItem()\hMenu	= hMenu
+				lstMenuItem()\bBar		= #True
+				lstMenuItem()\sText	= PeekS(@sBuf, mii\cch)
+
+				mii\fMask		= $100 | $20									;MIIM_FTYPE | MIIM_DATA
+				mii\fType		| $100										;MFT_OWNERDRAW
+				mii\dwItemData	= @lstMenuItem()
+				SetMenuItemInfo_(hMenu, i, #True, @mii)
+			Next
+
+			mi\cbSize	= SizeOf(DM_MENUINFO)		;the bar's own background: dark, so Windows paints its empty part dark itself
+			mi\fMask	= $2						;MIM_BACKGROUND	(it flashed light during Apply - a user's report)
+			mi\hbrBack	= iBrushBack
+			SetMenuInfo_(hMenu, @mi)
+
+			DrawMenuBar_(hWnd)
+			MenuBarLine(hWnd)		;the bar's empty part dark again (Windows painted it light while redrawing the bar)
+		EndProcedure
+
+		;[ZC-MenuBarFont] WM_MENUCHAR: Alt+letter / a letter in an open menu, for the items we draw (Windows can't see their
+		;text): the item whose "&letter" it is - -1 when none of ours has it (Windows carries on as usual)
+		Procedure.i MenuCharFind(hMenu.i, iChar.i)
+			Protected mii.DM_MENUITEMINFO, iCount.i, i.i, *Item.DM_MenuItem, sKey.s = LCase(Chr(iChar)), iAmp.i, sText.s
+
+			iCount = GetMenuItemCount_(hMenu)
+
+			For i = 0 To iCount - 1
+				mii\cbSize	= SizeOf(DM_MENUITEMINFO)
+				mii\fMask	= $100 | $20
+
+				If GetMenuItemInfo_(hMenu, i, #True, @mii) And mii\fType & $100 And MenuItemOurs(mii\dwItemData)
+					*Item	= mii\dwItemData
+					sText	= ReplaceString(*Item\sText, "&&", "")
+					iAmp	= FindString(sText, "&")
+
+					If iAmp And LCase(Mid(sText, iAmp + 1, 1)) = sKey
+						ProcedureReturn i
+					EndIf
+
+				EndIf
+
+			Next
+
+			ProcedureReturn -1
+		EndProcedure
+
 		;[ZC-MenuFont] the size of a picture (0 for none or one of Windows' HBMMENU_ values -1 .. 11)
 		Procedure MenuBmpSize(hBmp.i, *Size.POINT)
 			Protected bm.BITMAP
@@ -4052,6 +4206,19 @@ Module DarkMode
 		Procedure MenuItemMeasure(*mis.MEASUREITEMSTRUCT)
 			Protected *Item.DM_MenuItem = *mis\itemData, hDC.i, hOld.i, tm.TEXTMETRIC, szL.SIZE, szS.SIZE, pt.POINT
 			Protected sLabel.s, sKey.s, iTab.i, iPad.i, iCol.i
+
+			If *Item\bBar												;[ZC-MenuBarFont] a menu bar title: its text and a little room either side
+				sLabel	= RemoveString(*Item\sText, "&")
+				hDC		= GetDC_(0)
+				hOld	= SelectObject_(hDC, hMenuFont)
+				GetTextMetrics_(hDC, @tm)
+				GetTextExtentPoint32_(hDC, sLabel, Len(sLabel), @szL)
+				SelectObject_(hDC, hOld)
+				ReleaseDC_(0, hDC)
+				*mis\itemWidth		= szL\cx + tm\tmAveCharWidth * 2
+				*mis\itemHeight	= tm\tmHeight + tm\tmHeight / 3
+				ProcedureReturn
+			EndIf
 
 			If *Item\bSep												;[ZC-MenuFont2] a separator: a thin line with a little room
 				hDC		= GetDC_(0)
@@ -4139,6 +4306,34 @@ Module DarkMode
 				hBrush = hMenuBrushSel
 			Else
 				hBrush = hMenuBrushBack
+			EndIf
+
+			If *Item\bBar												;[ZC-MenuBarFont] a menu bar title: lit when the mouse is on it or it's open
+				bSel = Bool(*dis\itemState & (#ODS_SELECTED | #DM_ODS_HotLight))
+
+				If bSel And bGrey = #False							;the bar's own colours (as MenuBarDrawItem()), not the drop-down menus'
+					FillRect_(hDC, @rc, iBrushSelect)
+				Else
+					FillRect_(hDC, @rc, iBrushBack)
+				EndIf
+
+				If bGrey Or *dis\itemState & #DM_ODS_Inactive
+					SetTextColor_(hDC, #GrayText)
+				Else
+					SetTextColor_(hDC, #TextColor)
+				EndIf
+
+				iFlags = #DT_CENTER | #DT_SINGLELINE | #DT_VCENTER
+
+				If *dis\itemState & #DM_ODS_NoAccel
+					iFlags | #DM_DT_HidePrefix
+				EndIf
+
+				hOldFont = SelectObject_(hDC, hMenuFont)
+				SetBkMode_(hDC, #TRANSPARENT)
+				DrawText_(hDC, @*Item\sText, -1, @rc, iFlags)
+				SelectObject_(hDC, hOldFont)
+				ProcedureReturn
 			EndIf
 
 			FillRect_(hDC, @rc, hBrush)
@@ -5750,7 +5945,7 @@ Module DarkMode
 					
 				Case #DM_WM_UahDrawMenuItem
 					
-					If lParam And PeekI(lParam + OffsetOf(DM_UAHDRAWMENUITEM\hMenu)) = GetMenu_(hWnd)
+					If lParam And PeekI(lParam + OffsetOf(DM_UAHDRAWMENUITEM\hMenu)) = GetMenu_(hWnd) And MenuBarItemOurs(GetMenu_(hWnd), PeekL(lParam + OffsetOf(DM_UAHDRAWMENUITEM\lPosition))) = #False	;[ZC-MenuBarFont] + not one we draw
 						MenuBarDrawItem(hWnd, lParam)
 						ProcedureReturn #True
 					EndIf
@@ -5776,6 +5971,18 @@ Module DarkMode
 						iResult = CallWindowProc_(iOld, hWnd, uMsg, wParam, lParam)
 						MenuOwnerDraw(wParam)
 						ProcedureReturn iResult
+					EndIf
+					
+				Case #WM_MENUCHAR
+					
+					;[ZC-MenuBarFont] Alt+letter on the menu bar / a letter in an open menu, for the items we draw
+					If hMenuFont And lParam
+						iResult = MenuCharFind(lParam, wParam & $FFFF)
+						
+						If iResult >= 0
+							ProcedureReturn (2 << 16) | iResult			;MNC_EXECUTE: open / choose it
+						EndIf
+						
 					EndIf
 					
 				Case #WM_MEASUREITEM

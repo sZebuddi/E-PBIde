@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-30 ([ZC-ApplyTime] timing marks for the slow Apply - [ZC-LogsOut] removed again 2026-11-30); before: 2026-11-29 ([ZC-Report] Help > Report a Problem...); 2026-11-28 ([ZC-QuickFix] Edit > Quick Fix (Ctrl+.), its menu items, #ZC_Event_QuickFix); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-Lang4] the log tab names in the IDE's language); 2026-11-24 ([ZC-LintKey] Run Linter menu item; [ZC-SplitDrag5] the log divider drags as a line; [ZC-LogTabs] Log | Linter | Console tabs; [ZC-Console] the console hooked in); 2026-11-23 ([ZC-ExpOpen] Open in Explorer panel in the editor menu; [ZC-ExpSearch] its search timer; [ZC-ExpMenu] Copy Path / Insert Path menu events); 2026-11-22 ([ZC-LintView] Linter notes left of the log; [ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-21 ([ZC-TplSearch] search row in the Templates panel, [ZC-TplFast] search timer); 2026-11-16 ([ZC-Palette], [ZC-Sticky], [ZC-XmlPreview]); 2026-11-13 ([ZC-FlowBtn]; 2026-11-11 [ZC-Versions]; 2026-11-05 [ZC-LogZone]).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-01 ([ZC-MenuBarFont] the menu bar in the Menu font; [ZC-UIFontLive] the file tabs as tall as the windows font needs; [ZC-PanelFontLater] a waiting tree gets the panel font when its tab is clicked); before: 2026-11-30 ([ZC-ApplyTime] timing marks for the slow Apply - [ZC-LogsOut] removed again 2026-11-30); before: 2026-11-29 ([ZC-Report] Help > Report a Problem...); 2026-11-28 ([ZC-QuickFix] Edit > Quick Fix (Ctrl+.), its menu items, #ZC_Event_QuickFix); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-Lang4] the log tab names in the IDE's language); 2026-11-24 ([ZC-LintKey] Run Linter menu item; [ZC-SplitDrag5] the log divider drags as a line; [ZC-LogTabs] Log | Linter | Console tabs; [ZC-Console] the console hooked in); 2026-11-23 ([ZC-ExpOpen] Open in Explorer panel in the editor menu; [ZC-ExpSearch] its search timer; [ZC-ExpMenu] Copy Path / Insert Path menu events); 2026-11-22 ([ZC-LintView] Linter notes left of the log; [ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-21 ([ZC-TplSearch] search row in the Templates panel, [ZC-TplFast] search timer); 2026-11-16 ([ZC-Palette], [ZC-Sticky], [ZC-XmlPreview]); 2026-11-13 ([ZC-FlowBtn]; 2026-11-11 [ZC-Versions]; 2026-11-05 [ZC-LogZone]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -436,6 +436,10 @@ Procedure CreateIDEMenu()
     
     UpdateMenuStates()
     SetDebuggerMenuStates()
+
+		CompilerIf #CompileWindows			; [ZC-MenuBarFont] the menu bar's titles (File, Edit ...) in the Menu font too
+			DarkMode::MenuBarFont(WindowID(#WINDOW_Main))
+		CompilerEndIf
   EndIf
   
   ProcedureReturn Result
@@ -1132,7 +1136,7 @@ Procedure CreateGUI()
       
       ; 0 height means autosize for the height (according to the used font)
       CompilerIf #CompileWindows
-        TabBarGadget(#GADGET_FilesPanel, 0, 0, 0, 25, PanelFlags, #WINDOW_Main) ; Auto height doesn't look OK on Windows
+        TabBarGadget(#GADGET_FilesPanel, 0, 0, 0, iZC_TabBarHeight(), PanelFlags, #WINDOW_Main) ; Auto height doesn't look OK on Windows	; [ZC-UIFontLive] taller for a bigger windows font (was 25)
         
       CompilerElseIf #CompileMacCocoa
         TabBarGadget(#GADGET_FilesPanel, 0, 0, 0, 27, PanelFlags, #WINDOW_Main) ; Auto height doesn't look OK on OS X
@@ -2979,6 +2983,12 @@ Procedure MainWindowEvents(EventID)
           CurrentTool = UsedPanelTools()
           CurrentTool\ResizeHandler(GetPanelWidth(#GADGET_ToolsPanel), GetPanelHeight(#GADGET_ToolsPanel))
         EndIf
+
+				CompilerIf #CompileWindows			; [ZC-PanelFontLater] a tree on this panel still waiting for a new panel font gets it now
+					If MapSize(gmp_ZCPanelFontLater())
+						ZC_PanelFont_Later()
+					EndIf
+				CompilerEndIf
         
 			; [ZC-LogTabs] the Linter notes / log split taken out (they are tabs now): its Case #GADGET_ZCLogPair went too
 

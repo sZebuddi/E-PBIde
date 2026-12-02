@@ -3772,3 +3772,53 @@ when it isn't already (Module_DarkMode.pbi).
 
 [ZC-LogsOut] (30/11/2026) The temporary %TEMP%\ZC-Toolbar.txt log is gone: ZC_TB_Log() (Common.pb) and its 52 calls
 ([ZC-TbLog] from 5 Nov, [ZC-ApplyTime] from today) in Preferences.pb, ToolsPanel.pb, UserInterface.pb, ZC_Toolbar.pb v10.
+
+E-PBIde 1.2.3 Beta (02/12/2026) - every font in one place, and a quick Apply
+--------------------------------------------------------------------------
+
+[ZC-FontsPage] (01/12/2026) Preferences > Editor > Fonts: a new page (after Editing) with every font of the IDE, a user's
+request - Code (editor, flow chart) and "Their own font (ticked), else the usual one" (Tools panel, Variable panel, Linter
+notes, Debug output, Menu, Toolbar, Windows). The gadgets moved there unchanged from Editing, Debugger and Tools panel; the
+pages after it moved down one (FirstContainer+7 is Fonts; +13/+14 -> +14/+15; SpiderBasic's shift > 16 -> > 17;
+LastContainer + 25). dialogs\Preferences.xml, Preferences.pb, Common.pb, Language.pb (ZCFonts, ZCFontsCode, ZCFontsOwn,
+ZCEditorFont, ZCToolsPanelFont, ZCDebugOutFont).
+
+[ZC-FontSample] (01/12/2026) Fonts page: a sample in the middle of each row - the font's name and size written in it (no
+bigger than 13 pt in the box); "The usual font" when not ticked. The editor's sample shows its name and size too.
+ZC_ShowOneFontSample(), ZC_ShowFontSamples(), ZC_ShowEditorFontText() in Preferences.pb.
+
+[ZC-PrefTime] (01/12/2026, out again 02/12/2026) A temporary timing log (%TEMP%\ZC_PrefTime.log) of each part of Apply found
+the slow parts: the Tools panels made again (8.6 s: the Templates and Procedure Browser panels refill) and the Templates tree
+taking a new font (4.4 s).
+
+[ZC-PanelFont] (01/12/2026) Only the Tools panel font changed: the panels keep their gadgets and get the new font
+(ZC_PanelFont_Reapply() in WindowsMisc.pb; ToolsPanel_ApplyColors() notes each gadget it colours in gmp_ZCPanelGadgets();
+sZC_PanelSig(bNew, bNoFont) tells "only the font changed"). Windows only. 10 s -> 1 s.
+
+[ZC-PanelFontLater] (01/12/2026) A tree on a Tools panel tab that isn't the one selected (the Templates tree with the module
+templates) gets a new panel font when its tab is clicked, not during Apply (bZC_PanelGadgetShown(), ZC_PanelFont_Later(),
+UserInterface.pb's #GADGET_ToolsPanel event). PureBasic leaves other tabs "visible" to Windows, so the selected tab's
+container is asked.
+
+[ZC-UIFontLive] (01/12/2026) A new Windows font while the IDE runs: the main window's gadgets still in the old font get the new
+one (EnumChildWindows_ + WM_SETFONT - the panel tabs, the log tabs, buttons); the file tabs (TabBarGadget) too, and their
+height follows the font (iZC_TabBarHeight(), also at start-up). Preferences.pb, UserInterface.pb, Declarations.pb.
+
+[ZC-PrefFit] (01/12/2026) The Preferences window is never bigger than the screen: a remembered size is cut to the working area,
+and if its contents are still too big with the Windows font it is made again with that font smaller (this window only).
+
+[ZC-MenuFontOwn] (01/12/2026) The drop-down menus have their own font: "Menu font (the drop-down menus)" (was the Windows font,
+now "Windows font (dialogs, Preferences, tabs)"). ZCMenuFont* prefs (first start: copied from the Windows font),
+ZC_MenuFont_Apply() at start-up and on Apply; the menu icons grow with it (ZC_Toolbar.pb).
+
+[ZC-MenuBarFont] (02/12/2026) DarkMode 0.3.5: + DarkMode::MenuBarFont(hWnd) - the menu bar's titles (File, Edit ...) owner-drawn
+in the menu font too, so the bar grows or shrinks with it; WM_MENUCHAR finds Alt+letter for the items it draws (MenuCharFind -
+also letters in an open menu); the bar's background brush set to the dark one (SetMenuInfo MIM_BACKGROUND - it flashed light
+during Apply) and its empty part painted dark (MenuBarRest). Called at the end of CreateIDEMenu() and after Apply.
+
+[ZC-TbFontOwn] (02/12/2026) "Toolbar font (the text under the icons)" - was always Segoe UI 8; the longest line under an icon
+grows with it. ZCTbFont* prefs, ZC_TB_FontChanged() / ZC_TB_Measure() in ZC_Toolbar.pb.
+
+[ZC-FontsAll] (02/12/2026) "Global font - every row (ticked: Code too)": the first row of the list; its Select Font gives one font
+and size to every row (and ticks them), the Code rows only when ticked. Nothing changes until OK / Apply.
+

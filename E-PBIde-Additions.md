@@ -1,7 +1,7 @@
 # E-PBIde - the additions (quick lookup)
 
 Written by Zeb & Claude. Kept up to date with every change.
-Last updated: 30/11/2026 13:32 UK  (E-PBIde 1.2.2 Beta)
+Last updated: 02/12/2026 00:45 UK  (E-PBIde 1.2.3 Beta)
 
 Each line gives: what it is - where to find it / its key - its file - its version.
 
@@ -89,7 +89,12 @@ Each line gives: what it is - where to find it / its key - its file - its versio
 - **Menu icons match the toolbar** - the main menu shows the Modern / ZC Vector icons too, follows the toolbar style - ZC_Toolbar.pb v5, ToolbarManagement.pb [ZC-TbMenuIcons]
 - **An icon for every menu item** - 91 more ZC Vector icons (118 in all), main and right-click menus - ZC_TbIcons.pbi v2, ZC_Toolbar.pb v6, UserInterface.pb [ZC-TbMenuIcons2]
 - **Tool icons** - your Configure Tools entries show their program's icon in the Tools menu - ZC_Toolbar.pb v7, AddTools.pb [ZC-ToolIcons]
-- **Windows font** - Preferences > Tools panel: a font and size for the dialogs, Preferences and debugger windows, and the drop-down menus (dark mode) - Preferences.pb, Module_DarkMode.pbi 0.3.4 [ZC-UIFont] [ZC-MenuFont]
+- **Fonts page** - Preferences > Editor > Fonts: every font in one place, each with a sample (name and size in that font): Editor, Flow chart, Tools panel, Variable panel, Linter notes, Debug output, Menu, Toolbar, Windows - Preferences.pb, dialogs\Preferences.xml [ZC-FontsPage] [ZC-FontSample] (1.2.3)
+- **Global font** - the Fonts page's first row: one font and size for every row (ticked: the Code rows too) [ZC-FontsAll] (1.2.3)
+- **Menu font** - the drop-down menus and the menu bar (File, Edit ...) in their own font, Alt+letters still work (dark mode) - Preferences.pb, Module_DarkMode.pbi 0.3.5 [ZC-MenuFontOwn] [ZC-MenuBarFont] (1.2.3)
+- **Toolbar font** - the text under the toolbar icons - ZC_Toolbar.pb [ZC-TbFontOwn] (1.2.3)
+- **Windows font** - a font and size for the dialogs, Preferences, debugger windows and the tabs; a change reaches the open main window too, and the Preferences window never grows past the screen - Preferences.pb [ZC-UIFont] [ZC-UIFontLive] [ZC-PrefFit]
+- **Quick Apply** - a font change no longer makes the Tools panels again (10 s -> 1 s); the Templates tree gets a new font when its tab is opened - ToolsPanel.pb, WindowsMisc.pb [ZC-PanelFont] [ZC-PanelFontLater] (1.2.3)
 - **Its own settings folder** - %APPDATA%\E-PBIde\ (Linux / Mac: ~/.e-pbide/), so it never changes a normal PureBasic IDE's settings; the first start copies the PureBasic settings folder in - PureBasicConfigPath.pb - [ZC-OwnSettings], 28/11/2026
 - **E-PBIde.prefs** - a safety copy of E-PBIde's settings beside PureBasic.prefs - Preferences.pb - [ZC-KeepPrefs]
 
