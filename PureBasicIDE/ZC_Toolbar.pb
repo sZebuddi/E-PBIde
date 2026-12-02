@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ; [ZC-Toolbar] New file - not part of the official PureBasic source. Added by Zeb & Claude.
-; Last updated:	02/12/2026 00:20 UK   ([ZC-TbFontOwn] the text under the icons in the toolbar's own font, ZC_TB_FontChanged());  01/12/2026 23:55 UK   ([ZC-MenuFontOwn] the menu icons grow with the menus' own font, not the Windows font);  30/11/2026 08:27 UK   (version 10 - [ZC-LogsOut] the temporary [ZC-TbLog] log lines removed);  30/11/2026 08:17 UK   (version 9 - [ZC-MenuFont5] the menu icons grow with the Windows font);  30/11/2026 08:07 UK   (version 8 - [ZC-MenuFont4] iZC_TB_MenuIconFor(): the pictures for DarkMode's menu drawing);  30/11/2026 07:08 UK   (version 7 - [ZC-ToolIcons] the Configure Tools entries show their program's icon);  30/11/2026 07:01 UK   (version 6 - [ZC-TbMenuIcons2] every menu item gets an icon: sZC_TB_MenuIdAction() for items not in the toolbar list);  30/11/2026 06:46 UK   (version 5 - [ZC-TbMenuIcons] the main menu's icons follow the style);  30/11/2026 06:38 UK   (version 4 - [ZC-TbVector] a third style, "ZC Vector": our own icons, ZC_TbIcons.pbi);  30/11/2026 06:45 UK   (version 3 - [ZC-TbModern] "Modern" icon style: drawn from Windows' icon font, sharp at any size);  25/11/2026 11:13 UK   (version 2 - [ZC-TbWrap] a long text under an icon goes onto two lines);  2026-11-05
+; Last updated:	02/12/2026 16:10 UK   ([ZC-TbIco] toolbar pictures from .ico files show again - iZC_TB_HIconImage());  02/12/2026 00:20 UK   ([ZC-TbFontOwn] the text under the icons in the toolbar's own font, ZC_TB_FontChanged());  01/12/2026 23:55 UK   ([ZC-MenuFontOwn] the menu icons grow with the menus' own font, not the Windows font);  30/11/2026 08:27 UK   (version 10 - [ZC-LogsOut] the temporary [ZC-TbLog] log lines removed);  30/11/2026 08:17 UK   (version 9 - [ZC-MenuFont5] the menu icons grow with the Windows font);  30/11/2026 08:07 UK   (version 8 - [ZC-MenuFont4] iZC_TB_MenuIconFor(): the pictures for DarkMode's menu drawing);  30/11/2026 07:08 UK   (version 7 - [ZC-ToolIcons] the Configure Tools entries show their program's icon);  30/11/2026 07:01 UK   (version 6 - [ZC-TbMenuIcons2] every menu item gets an icon: sZC_TB_MenuIdAction() for items not in the toolbar list);  30/11/2026 06:46 UK   (version 5 - [ZC-TbMenuIcons] the main menu's icons follow the style);  30/11/2026 06:38 UK   (version 4 - [ZC-TbVector] a third style, "ZC Vector": our own icons, ZC_TbIcons.pbi);  30/11/2026 06:45 UK   (version 3 - [ZC-TbModern] "Modern" icon style: drawn from Windows' icon font, sharp at any size);  25/11/2026 11:13 UK   (version 2 - [ZC-TbWrap] a long text under an icon goes onto two lines);  2026-11-05
 ;
 ; The main toolbar, drawn by us (Windows), so it can go anywhere:
 ;   - Top, Bottom, Left or Right of the main window (Left / Right: the icons in a column)
@@ -349,6 +349,8 @@ CompilerIf #CompileWindows
 
 
 	; [ZC-Toolbar] work out every button's place and the toolbar's thickness, and make the resized icons
+	Declare.i iZC_TB_HIconImage(hIcon.i, iPx.i)	; [ZC-TbIco] further down
+
 	Procedure ZC_TB_Measure()
 		Protected iIcon.i, iPad.i, iSepGap.i, iTextH.i, iMaxText.i, iBtnW.i, iBtnH.i, iColW.i
 		Protected iPos.i, iText.i, iMeasure.i, bTwoLines.b	; [ZC-TbWrap] + bTwoLines, - sLabel
@@ -502,10 +504,15 @@ CompilerIf #CompileWindows
 			EndIf
 
 			If ZCTb()\iKind = #ZC_TbKindButton And ZCTb()\iScaled = 0 And ZCTb()\iImage And IsImage(ZCTb()\iImage)	; [ZC-TbModern] + iScaled = 0 (no glyph: the picture)
-				ZCTb()\iScaled = CopyImage(ZCTb()\iImage, #PB_Any)
+				If GetObjectType_(ImageID(ZCTb()\iImage)) = #OBJ_BITMAP									; [ZC-TbIco] a picture (bmp / png ...): copy and size it
+					ZCTb()\iScaled = CopyImage(ZCTb()\iImage, #PB_Any)
 
-				If ZCTb()\iScaled And (ImageWidth(ZCTb()\iScaled) <> iIcon Or ImageHeight(ZCTb()\iScaled) <> iIcon)
-					ResizeImage(ZCTb()\iScaled, iIcon, iIcon, #PB_Image_Smooth)
+					If ZCTb()\iScaled And (ImageWidth(ZCTb()\iScaled) <> iIcon Or ImageHeight(ZCTb()\iScaled) <> iIcon)
+						ResizeImage(ZCTb()\iScaled, iIcon, iIcon, #PB_Image_Smooth)
+					EndIf
+
+				Else																						; [ZC-TbIco] an icon (.ico): DrawAlphaImage() can't draw it - make it a picture
+					ZCTb()\iScaled = iZC_TB_HIconImage(ImageID(ZCTb()\iImage), iIcon)
 				EndIf
 
 			EndIf
@@ -744,34 +751,19 @@ CompilerIf #CompileWindows
 		ProcedureReturn ""
 	EndProcedure
 
-	; [ZC-ToolIcons] 30/11/2026 - a Configure Tools entry's icon for its menu item: the program's own icon (or the icon
-	; Windows shows for that kind of file, e.g. a script), copied pixel by pixel into an iPx x iPx see-through image.
-	; 0 = none. The caller (iZC_TB_MenuImage) keeps the image.
-	Procedure.i iZC_TB_ToolIcon(sPath.s, iPx.i)
-		Protected sfi.SHFILEINFO, ii.ICONINFO, bm.BITMAP, bmi.BITMAPINFO
-		Protected hDC.i, iW.i, iH.i, x.i, y.i, iImage.i, bAlpha.b, lPix.l, iAlpha.i, iSize.i	; [ZC-MenuFont5] + iSize
+	; [ZC-TbIco] added 02/12/2026 - an icon (HICON) copied pixel by pixel into an iPx x iPx see-through 32-bit image
+	; (was part of iZC_TB_ToolIcon). DrawAlphaImage() can't draw an icon, only a bitmap: a toolbar picture loaded
+	; from a .ico file is an icon, so it goes through here too (le_magn's report, 02/12/2026). 0 = it couldn't.
+	; The caller keeps the image, and keeps (or destroys) the icon.
+	Procedure.i iZC_TB_HIconImage(hIcon.i, iPx.i)
+		Protected ii.ICONINFO, bm.BITMAP, bmi.BITMAPINFO
+		Protected hDC.i, iW.i, iH.i, x.i, y.i, iImage.i, bAlpha.b, lPix.l, iAlpha.i
 
-		sPath = Trim(Trim(sPath), Chr(34))												; the command may be in quotes
-
-		If sPath = ""
+		If hIcon = 0
 			ProcedureReturn 0
 		EndIf
 
-		If iPx > GetSystemMetrics_(#SM_CXSMICON)										; [ZC-MenuFont5] bigger than the small icon: start from the large one (sharper)
-			iSize = #SHGFI_LARGEICON
-		Else
-			iSize = #SHGFI_SMALLICON
-		EndIf
-
-		If SHGetFileInfo_(sPath, 0, @sfi, SizeOf(SHFILEINFO), #SHGFI_ICON | iSize) = 0 Or sfi\hIcon = 0
-			SHGetFileInfo_(sPath, #FILE_ATTRIBUTE_NORMAL, @sfi, SizeOf(SHFILEINFO), #SHGFI_ICON | iSize | #SHGFI_USEFILEATTRIBUTES)	; not found: the icon for its file type
-		EndIf
-
-		If sfi\hIcon = 0
-			ProcedureReturn 0
-		EndIf
-
-		If GetIconInfo_(sfi\hIcon, @ii) And ii\hbmColor
+		If GetIconInfo_(hIcon, @ii) And ii\hbmColor
 			GetObject_(ii\hbmColor, SizeOf(BITMAP), @bm)
 			iW = bm\bmWidth
 			iH = bm\bmHeight
@@ -858,6 +850,38 @@ CompilerIf #CompileWindows
 		If ii\hbmMask
 			DeleteObject_(ii\hbmMask)
 		EndIf
+
+		ProcedureReturn iImage
+	EndProcedure
+
+	; [ZC-ToolIcons] 30/11/2026 - a Configure Tools entry's icon for its menu item: the program's own icon (or the icon
+	; Windows shows for that kind of file, e.g. a script), copied pixel by pixel into an iPx x iPx see-through image.
+	; 0 = none. The caller (iZC_TB_MenuImage) keeps the image.
+	Procedure.i iZC_TB_ToolIcon(sPath.s, iPx.i)
+		Protected sfi.SHFILEINFO																; [ZC-TbIco] ii / bm / bmi / hDC ... moved to iZC_TB_HIconImage()
+		Protected iImage.i, iSize.i																; [ZC-MenuFont5] + iSize
+
+		sPath = Trim(Trim(sPath), Chr(34))												; the command may be in quotes
+
+		If sPath = ""
+			ProcedureReturn 0
+		EndIf
+
+		If iPx > GetSystemMetrics_(#SM_CXSMICON)										; [ZC-MenuFont5] bigger than the small icon: start from the large one (sharper)
+			iSize = #SHGFI_LARGEICON
+		Else
+			iSize = #SHGFI_SMALLICON
+		EndIf
+
+		If SHGetFileInfo_(sPath, 0, @sfi, SizeOf(SHFILEINFO), #SHGFI_ICON | iSize) = 0 Or sfi\hIcon = 0
+			SHGetFileInfo_(sPath, #FILE_ATTRIBUTE_NORMAL, @sfi, SizeOf(SHFILEINFO), #SHGFI_ICON | iSize | #SHGFI_USEFILEATTRIBUTES)	; not found: the icon for its file type
+		EndIf
+
+		If sfi\hIcon = 0
+			ProcedureReturn 0
+		EndIf
+
+		iImage = iZC_TB_HIconImage(sfi\hIcon, iPx)										; [ZC-TbIco] the copying moved into its own procedure
 
 		DestroyIcon_(sfi\hIcon)
 		ProcedureReturn iImage

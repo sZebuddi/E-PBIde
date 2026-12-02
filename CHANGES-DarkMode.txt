@@ -3773,6 +3773,20 @@ when it isn't already (Module_DarkMode.pbi).
 [ZC-LogsOut] (30/11/2026) The temporary %TEMP%\ZC-Toolbar.txt log is gone: ZC_TB_Log() (Common.pb) and its 52 calls
 ([ZC-TbLog] from 5 Nov, [ZC-ApplyTime] from today) in Preferences.pb, ToolsPanel.pb, UserInterface.pb, ZC_Toolbar.pb v10.
 
+E-PBIde 1.2.4 Beta (in progress)
+--------------------------------
+
+[ZC-TbIco] (02/12/2026) Toolbar pictures loaded from .ico files showed nothing (le_magn's forum report: "some are
+displayed and others aren't ... .ico files such as SpikeuiLogo.ico don't show up, even though they do appear in the
+original IDE"). E-PBIde draws its own toolbar with DrawAlphaImage(), which draws bitmaps only - an image loaded from a
+.ico is a Windows icon (HICON), so it was drawn as nothing; the original IDE hands it to Windows' toolbar, which takes
+both. ZC_TB_Measure() now turns an icon into a 32-bit see-through picture first. The icon-to-picture copying of
+iZC_TB_ToolIcon() moved into its own procedure, iZC_TB_HIconImage(hIcon, iPx), which both use. ZC_Toolbar.pb.
+
+[ZC-TbIcoName] (02/12/2026) Preferences > Toolbar: an "Icon File" entry showed "Icon File: C" - the original IDE cut
+"External:C:\...\x.ico" at the next ":", which is the drive's. It now shows the whole path (Mid(Name$, 10)).
+ToolbarManagement.pb.
+
 E-PBIde 1.2.3 Beta (02/12/2026) - every font in one place, and a quick Apply
 --------------------------------------------------------------------------
 

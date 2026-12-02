@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-11-30 ([ZC-TbModern] Modern toolbar icons); before: 2026-11-05 ([ZC-Toolbar]).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-02 ([ZC-TbIcoName] the Icon File path shown whole); before: 2026-11-30 ([ZC-TbModern] Modern toolbar icons); before: 2026-11-05 ([ZC-Toolbar]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -288,7 +288,7 @@ Procedure UpdatePrefsToolbarList()
         Text$ = Language("Preferences","ThemeIcon") + ": " + StringField(PreferenceToolbar(i)\Name$, 2, ":")
         
       Case "External"
-        Text$ = Language("Preferences","ExternalIcon") + ": " + StringField(PreferenceToolbar(i)\Name$, 2, ":")
+        Text$ = Language("Preferences","ExternalIcon") + ": " + Mid(PreferenceToolbar(i)\Name$, 10)	; [ZC-TbIcoName] the whole path (StringField(..., 2, ":") stopped at the drive's ":" - "Icon File: C")
         
       Default: Text$ = ""
     EndSelect
