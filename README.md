@@ -11,6 +11,7 @@ Not made or supported by Fantaisie Software.
 - **It's a beta - keep backups of your sources.**
 - **Windows only** for the moment.
 - Built with **PureBasic 6.50 beta 8**; also tested over the **PureBasic 6.41** release.
+- **No PureBasic licence?** Try the free **[PureBasic demo](https://www.purebasic.com/download.php)** from Fantaisie Software's Download page (limited to small programs). E-PBIde installs over it the same way. If you like PureBasic, please [buy the full version](https://www.purebasic.com/pricing.php) to support its development. Building E-PBIde from the source needs the full version, because the IDE's code is far bigger than the demo allows.
 - **Your normal PureBasic settings are safe:** E-PBIde keeps its settings in `%APPDATA%\E-PBIde\`. The first start copies your PureBasic settings in; it never writes to `%APPDATA%\PureBasic\`.
 
 ## Install
