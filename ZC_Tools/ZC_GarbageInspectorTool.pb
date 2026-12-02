@@ -1977,5 +1977,4 @@ EndDataSection
 ; DPIAware
 ; DllProtection
 ; SharedUCRT
-; Executable = C:\Users\Test\AppData\Roaming\PureBasic\PB_Tools\GarbageIdentifier\ZC_GarbageInspector.exe
 ; Compiler = PureBasic 6.50 beta 6 - C Backend (Windows - x64)

@@ -155,5 +155,4 @@ End
 ; DPIAware
 ; DllProtection
 ; SharedUCRT
-; Executable = C:\Users\Test\AppData\Roaming\PureBasic\PB_Tools\FlowChart\FlowChart.exe
 ; Compiler = PureBasic 6.50 beta 5 - C Backend (Windows - x64)

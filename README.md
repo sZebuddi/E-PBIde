@@ -24,6 +24,24 @@ Not made or supported by Fantaisie Software.
 
 **Going back:** delete the two files and rename your copies back. Delete `%APPDATA%\E-PBIde\` too if you want it all gone.
 
+## Building it yourself
+
+Everything needed to build E-PBIde is in this repo, the same way it's built for the releases. Click **Code > Download ZIP**, or `git clone` it.
+
+**You need**
+- **PureBasic 6.50 beta 8 or later** (Windows x64). The source is merged from Fantaisie's newest code, so older versions can fail on constants they don't have yet.
+- **A separate copy of PureBasic to build into.** Copy your PureBasic folder (e.g. to `D:\PB_Dev`) rather than using your main one.
+- **Rust is optional.** The fast project search, `ZCSearch\ZCSearch.dll`, comes ready-made. Install Rust only if you want to rebuild it from `ZCSearch\src`.
+
+**Steps**
+1. Run **`Setup.cmd`**. It compiles the **E-PBIde Builder** (`ZC_BuildSetup.pb`) with your PureBasic, asking for the folder if it isn't in `Program Files\PureBasic`, and starts it.
+2. In the Builder, pick the PureBasic copy to build into, tick the parts you want (the extras are optional), and press **Build**. It builds the IDE, the debugger and the DarkMode library, and puts them into that copy.
+3. Start that copy's `PureBasic.exe`. The title bar shows `[E-PBIde ...]`.
+
+`SetupEPBIde.cmd` does the same build in a console window, without the Builder.
+
+The source here can be a little ahead of the last install zip: fixes go in as they're made, and the zip comes with the next release.
+
 ## New in 1.2.3
 
 - **The ZC Studio tools are in the zip** (`ZC_Studio\`): Designer 2.5, Constant Finder 1.8, Icon Maker 6 and MD Viewer 1.2.1 - add them with *Tools > Configure Tools*. Newer versions come out on [ZC Studio](https://github.com/sZebuddi/ZC-Studio) between E-PBIde releases. They're separate programs under the ZC Non-Commercial Licence (in each tool's folder), not the GPL.

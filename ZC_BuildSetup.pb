@@ -1970,5 +1970,4 @@ EndDataSection
 ; EnableXP
 ; DPIAware
 ; UseIcon = PureBasicIDE\data\E-PBIde.ico
-; Executable = C:\Users\Test\Desktop\Rust_PBIde_Builder.exe
 ; Compiler = PureBasic 6.50 beta 4 (Windows - x64)

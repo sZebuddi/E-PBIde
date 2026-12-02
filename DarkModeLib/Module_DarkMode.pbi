@@ -6380,4 +6380,3 @@ EndModule
 ; Folding = ----------------------------------
 ; EnableXP
 ; DPIAware
-; Executable = C:\Users\Test\AppData\Roaming\PureBasic\PB_Tools\GarbageIdentifier\ZC_FreeCheck.exe

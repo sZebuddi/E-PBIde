@@ -1034,5 +1034,4 @@ EndDataSection
 ; DPIAware
 ; DllProtection
 ; SharedUCRT
-; Executable = C:\Users\Test\AppData\Roaming\PureBasic\PB_Tools\IconMaker\IconMaker.exe
 ; Compiler = PureBasic 6.50 beta 6 - C Backend (Windows - x64)
