@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Palette] New file - added by Zeb & Claude, 2026-11-16
-;  Last updated : 26/11/2026 14:20 UK   (version 4 [ZC-Lang5] its texts in the IDE's language);  25/11/2026 09:14 UK   ([ZC-DlgLang] version 3 the window's texts in the IDE's language);  16/11/2026 23:20 UK   (version 2 [ZC-XmlPreview] + Tools > Dialog XML Preview);  15/11/2026 22:52 UK   (version 1)
+;  Last updated : 03/12/2026 10:30 UK   (version 5 [ZC-Toolchain] + Compiler > Advanced C Options);  26/11/2026 14:20 UK   (version 4 [ZC-Lang5] its texts in the IDE's language);  25/11/2026 09:14 UK   ([ZC-DlgLang] version 3 the window's texts in the IDE's language);  16/11/2026 23:20 UK   (version 2 [ZC-XmlPreview] + Tools > Dialog XML Preview);  15/11/2026 22:52 UK   (version 1)
 ;
 ;  The Command Palette (Edit > Command Palette..., Ctrl+Shift+P): type a few letters and every IDE
 ;  command that matches is listed, best first, with its shortcut. Enter (or a double-click) runs it.
@@ -69,6 +69,10 @@ Procedure ZC_Pal_Fill(List stCmd.ZC_PalCmd())
 
 	CompilerIf #ZC_Translate
 		ZC_Pal_Add(stCmd(), #MENU_ZCTranslate, Language("MenuTitle", "Tools") + " > " + Language("MenuItem", "ZCTranslate"), 0)
+	CompilerEndIf
+
+	CompilerIf #ZC_Toolchain And #CompileWindows	; [ZC-Toolchain] added 03/12/2026
+		ZC_Pal_Add(stCmd(), #MENU_ZCToolchain, Language("MenuTitle", "Compiler") + " > " + Language("MenuItem", "ZCToolchain"), 0)
 	CompilerEndIf
 
 	CompilerIf #ZC_XmlPreview	; [ZC-XmlPreview] added

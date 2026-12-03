@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-01 ([ZC-MenuFontOwn] ZC_MenuFont_Apply() at start); before: 2026-11-29 ([ZC-Report] ZC_Report.pb included); 2026-11-28 ([ZC-BulbMargin] Declare ZC_Rules_SetupMargin() (was iZC_Rules_MarginWidth()); [ZC-QuickFix] ZC_QuickFix.pb included, its Declares, ZC_QF_Free() at shutdown); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-LogTabs] ZC_LogTabs.pb, #ZC_LogTabs / #ZC_LogUnit / tab numbers; [ZC-Console] ZC_Console.pb included; 2026-11-23 [ZC-ShellMenu] ZC_ExpShellMenu.pb included; [ZC-ExpSearch] ZC_ExpSearch.pb included, freed at shutdown); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-11 ([ZC-ModTpl], [ZC-Versions]).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-Toolchain] ZC_Toolchain.pb declared and included); before: 2026-12-01 ([ZC-MenuFontOwn] ZC_MenuFont_Apply() at start); before: 2026-11-29 ([ZC-Report] ZC_Report.pb included); 2026-11-28 ([ZC-BulbMargin] Declare ZC_Rules_SetupMargin() (was iZC_Rules_MarginWidth()); [ZC-QuickFix] ZC_QuickFix.pb included, its Declares, ZC_QF_Free() at shutdown); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-LogTabs] ZC_LogTabs.pb, #ZC_LogTabs / #ZC_LogUnit / tab numbers; [ZC-Console] ZC_Console.pb included; 2026-11-23 [ZC-ShellMenu] ZC_ExpShellMenu.pb included; [ZC-ExpSearch] ZC_ExpSearch.pb included, freed at shutdown); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-11 ([ZC-ModTpl], [ZC-Versions]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ; --------------------------------------------------------------------------------------------
 
@@ -227,6 +227,9 @@ CompilerIf #ZC_XmlPreview	; [ZC-Features]
 	Declare ZC_XmlPreviewOpen()	; [ZC-XmlPreview] added - called by MainMenuEvent() (UserInterface.pb), it is in ZC_XmlPreview.pb (included near the end)
 CompilerEndIf
 Declare ZC_ReportOpen()	; [ZC-Report] added 29/11/2026 - called by MainMenuEvent() (UserInterface.pb), it is in ZC_Report.pb (included near the end)
+CompilerIf #ZC_Toolchain And #CompileWindows	; [ZC-Toolchain] added 03/12/2026
+	Declare ZC_ToolchainOpen()	; [ZC-Toolchain] called by MainMenuEvent() (UserInterface.pb), it is in ZC_Toolchain.pb (included near the end)
+CompilerEndIf
 Declare ZC_GUIBuilderOpen()	; [ZC-GUILink] added 26/11/2026 - called by MainMenuEvent() (UserInterface.pb), it is in ZC_GUIBuilderLink.pb (included near the end)
 CompilerIf #ZC_Palette	; [ZC-Features]
 	Declare ZC_PaletteOpen()	; [ZC-Palette] added - called by MainMenuEvent() (UserInterface.pb), it is in ZC_Palette.pb (included near the end)
@@ -372,6 +375,10 @@ CompilerEndIf
 
 CompilerIf #ZC_XmlPreview	; [ZC-Features]
 	XIncludeFile "ZC_XmlPreview.pb"	; [ZC-XmlPreview] added - Tools > Dialog XML Preview
+CompilerEndIf
+
+CompilerIf #ZC_Toolchain And #CompileWindows	; [ZC-Toolchain] added 03/12/2026
+	XIncludeFile "ZC_Toolchain.pb"	; [ZC-Toolchain] Compiler > Advanced C Options (+ ZC_Toolchain.xml)
 CompilerEndIf
 
 XIncludeFile "ZC_GUIBuilderLink.pb"	; [ZC-GUILink] added 26/11/2026 - Tools > GUI Builder... (starts ZC GUI Builder, its own program)

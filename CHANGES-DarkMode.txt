@@ -3776,6 +3776,27 @@ when it isn't already (Module_DarkMode.pbi).
 E-PBIde 1.2.4 Beta (in progress)
 --------------------------------
 
+[ZC-TcInputs] (03/12/2026) Advanced C Options v2: each preset remembers its input files - choosing a preset brings
+its files back (built-ins too, saved by name in [BuiltInInputs]); Add / Remove / Clear save the list at once; New
+preset copies the files with the steps; a C file open in the IDE is only added when the preset has none.
+ZC_Toolchain.pb, ZC_Version.pbi.
+
+[ZC-Toolchain] (03/12/2026) Compiler > Advanced C Options...: ZC Studio Toolchain 2.9 built into the IDE (all its 12
+tests passed as the standalone tool). A front-end for PureBasic's C tools - gcc, ar, polink, lld-link, pbcompilerc -
+and clang if installed: a list of steps (a preset) runs with your own flags, in a thread (the IDE never freezes; Stop).
+C libs and DLLs to use with ImportC / OpenLibrary, your own gcc flags on PureBasic's generated C, debug builds (a PDB
+with function names from gcc, or with source lines from clang). Built-in presets can't be changed; edited steps are
+saved when a run ends OK, or with Save. gcc steps get -B"<gcc's folder>/" (PureBasic's cut-down gcc keeps cc1 / as
+beside gcc.exe); a program that can't start says why in the output (no Windows error box). The current saved source
+is %FILE% (the work folder is its "build" folder), taken again when the window is activated. The warnings are shown
+once. Settings: ZC_Toolchain.prefs beside the IDE's preferences (the first open takes the standalone tool's presets
+and tool paths). Windows only; #ZC_Toolchain in ZC_Features.pb, a Builder tick box (v36). The splitter is double-
+buffered (WS_EX_COMPOSITED) - the standalone tool's cure for the white flash while dragging.
+New: ZC_Toolchain.pb, ZC_Toolchain.xml. Changed: Common.pb (#MENU_ZCToolchain, #ZC_Event_TcLog / TcDone),
+UserInterface.pb (menu item + event), PureBasic.pb (Declare + XIncludeFile), Language.pb ("ZCToolchain"),
+ZC_Features.pb, ZC_Version.pbi (#ZC_Ver_Toolchain$ 1, Palette 5), ZC_Palette.pb (its command), ZC_BuildSetup.pb /
+.xml (v36 tick box).
+
 [ZC-TbIco] (02/12/2026) Toolbar pictures loaded from .ico files showed nothing (le_magn's forum report: "some are
 displayed and others aren't ... .ico files such as SpikeuiLogo.ico don't show up, even though they do appear in the
 original IDE"). E-PBIde draws its own toolbar with DrawAlphaImage(), which draws bitmaps only - an image loaded from a

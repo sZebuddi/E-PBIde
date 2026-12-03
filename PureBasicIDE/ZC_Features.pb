@@ -125,6 +125,10 @@ CompilerIf Defined(ZC_ChangeBars, #PB_Constant) = #False
 CompilerEndIf
 
 ; [ZC-XmlPreview] added 16/11/2026: Tools > Dialog XML Preview - the Dialog XML being edited shown as the real window
+CompilerIf Defined(ZC_Toolchain, #PB_Constant) = #False
+	#ZC_Toolchain	= 1		; [ZC-Toolchain] added 03/12/2026 - Compiler > Advanced C Options (ZC_Toolchain.pb + ZC_Toolchain.xml; Windows only)
+CompilerEndIf
+
 CompilerIf Defined(ZC_XmlPreview, #PB_Constant) = #False
 	#ZC_XmlPreview	= 1		; Dialog XML Preview (ZC_XmlPreview.pb + ZC_XmlPreview.xml)
 CompilerEndIf

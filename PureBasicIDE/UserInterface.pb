@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-01 ([ZC-MenuBarFont] the menu bar in the Menu font; [ZC-UIFontLive] the file tabs as tall as the windows font needs; [ZC-PanelFontLater] a waiting tree gets the panel font when its tab is clicked); before: 2026-11-30 ([ZC-ApplyTime] timing marks for the slow Apply - [ZC-LogsOut] removed again 2026-11-30); before: 2026-11-29 ([ZC-Report] Help > Report a Problem...); 2026-11-28 ([ZC-QuickFix] Edit > Quick Fix (Ctrl+.), its menu items, #ZC_Event_QuickFix); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-Lang4] the log tab names in the IDE's language); 2026-11-24 ([ZC-LintKey] Run Linter menu item; [ZC-SplitDrag5] the log divider drags as a line; [ZC-LogTabs] Log | Linter | Console tabs; [ZC-Console] the console hooked in); 2026-11-23 ([ZC-ExpOpen] Open in Explorer panel in the editor menu; [ZC-ExpSearch] its search timer; [ZC-ExpMenu] Copy Path / Insert Path menu events); 2026-11-22 ([ZC-LintView] Linter notes left of the log; [ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-21 ([ZC-TplSearch] search row in the Templates panel, [ZC-TplFast] search timer); 2026-11-16 ([ZC-Palette], [ZC-Sticky], [ZC-XmlPreview]); 2026-11-13 ([ZC-FlowBtn]; 2026-11-11 [ZC-Versions]; 2026-11-05 [ZC-LogZone]).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-Toolchain] Compiler > Advanced C Options...); before: 2026-12-01 ([ZC-MenuBarFont] the menu bar in the Menu font; [ZC-UIFontLive] the file tabs as tall as the windows font needs; [ZC-PanelFontLater] a waiting tree gets the panel font when its tab is clicked); before: 2026-11-30 ([ZC-ApplyTime] timing marks for the slow Apply - [ZC-LogsOut] removed again 2026-11-30); before: 2026-11-29 ([ZC-Report] Help > Report a Problem...); 2026-11-28 ([ZC-QuickFix] Edit > Quick Fix (Ctrl+.), its menu items, #ZC_Event_QuickFix); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-Lang4] the log tab names in the IDE's language); 2026-11-24 ([ZC-LintKey] Run Linter menu item; [ZC-SplitDrag5] the log divider drags as a line; [ZC-LogTabs] Log | Linter | Console tabs; [ZC-Console] the console hooked in); 2026-11-23 ([ZC-ExpOpen] Open in Explorer panel in the editor menu; [ZC-ExpSearch] its search timer; [ZC-ExpMenu] Copy Path / Insert Path menu events); 2026-11-22 ([ZC-LintView] Linter notes left of the log; [ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-21 ([ZC-TplSearch] search row in the Templates panel, [ZC-TplFast] search timer); 2026-11-16 ([ZC-Palette], [ZC-Sticky], [ZC-XmlPreview]); 2026-11-13 ([ZC-FlowBtn]; 2026-11-11 [ZC-Versions]; 2026-11-05 [ZC-LogZone]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -274,6 +274,9 @@ Procedure CreateIDEMenu()
     
     MenuBar()
     ShortcutMenuItem(#MENU_CompilerOption  , Language("MenuItem","CompilerOptions"))
+	CompilerIf #ZC_Toolchain And #CompileWindows	; [ZC-Toolchain] added 03/12/2026 - Compiler > Advanced C Options... (ZC_Toolchain.pb)
+		MenuItem(#MENU_ZCToolchain, Language("MenuItem","ZCToolchain"), ToolbarMenuImage(#MENU_ZCToolchain))
+	CompilerEndIf								; [ZC-Toolchain]
     ShortcutMenuItem(#MENU_CreateExecutable, Language("MenuItem","CreateExe")) ; Will be "Create App" in SpiderBasic
     
     MenuBar()
@@ -2215,6 +2218,11 @@ Procedure MainMenuEvent(MenuItemID)
 
 		Case #MENU_ZCGUIBuilder					; [ZC-GUILink] added 26/11/2026 - starts ZC GUI Builder (its own program)
 			ZC_GUIBuilderOpen()
+
+		CompilerIf #ZC_Toolchain And #CompileWindows	; [ZC-Toolchain] added 03/12/2026
+		Case #MENU_ZCToolchain					; [ZC-Toolchain] Compiler > Advanced C Options...
+			ZC_ToolchainOpen()					; [ZC-Toolchain]
+		CompilerEndIf							; [ZC-Toolchain]
 
 		CompilerIf #ZC_CodeStyleCore			; [ZC-PBNames]
 		Case #MENU_ZCPBNames					; PureBasic's names (commands, constants, structures, interfaces, API) into ZC_PBNames.txt

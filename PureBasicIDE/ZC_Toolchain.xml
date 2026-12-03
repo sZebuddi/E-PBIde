@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ============================================================================================ -->
+<!--  [ZC-Licence] Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude.          -->
+<!--  Part of an unofficial modified PureBasic IDE. Licensed under the GNU GPL v3 -                -->
+<!--  see LICENSE in the project root. Not made or supported by Fantaisie Software.                -->
+<!--  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.      -->
+<!-- ============================================================================================ -->
+<!--  ZC_Toolchain.xml  -  Compiler > Advanced C Options (ZC_Toolchain.pb)                         -->
+<!--  [ZC-Toolchain] New file - added by Zeb & Claude, 2026-12-03 (from ZC Studio Toolchain 2.9)   -->
+<!--  Last updated: 03/12/2026 10:30 UK                                                            -->
+<!-- ============================================================================================ -->
+<dialogs>
+	<window id="#PB_Any" name="zctoolchain" text="Advanced C Options" minwidth="760" minheight="640" margin="8"
+	        flags="#PB_Window_SystemMenu | #PB_Window_MinimizeGadget | #PB_Window_MaximizeGadget | #PB_Window_SizeGadget | #PB_Window_ScreenCentered">
+
+		<vbox expand="item:6" spacing="6">
+
+			<text name="warn" text="Not supported by Fantaisie Software - PureBasic's generated C can change between versions." />
+
+
+			<frame text="Tools">
+				<vbox expand="item:1" spacing="4">
+					<gridbox columns="3" colexpand="item:2" colspacing="6" rowspacing="4">
+						<text text="GCC"				/>	<string name="toolstr0"	/>	<button name="toolbtn0"	text="..." width="30" />
+						<text text="ar"				/>	<string name="toolstr1"	/>	<button name="toolbtn1"	text="..." width="30" />
+						<text text="polink"			/>	<string name="toolstr2"	/>	<button name="toolbtn2"	text="..." width="30" />
+						<text text="lld-link"		/>	<string name="toolstr3"	/>	<button name="toolbtn3"	text="..." width="30" />
+						<text text="pbcompilerc"	/>	<string name="toolstr4"	/>	<button name="toolbtn4"	text="..." width="30" />
+						<text text="clang"			/>	<string name="toolstr5"	/>	<button name="toolbtn5"	text="..." width="30" />
+					</gridbox>
+					<hbox expand="item:1">
+						<empty />
+						<button name="detect" text="Auto-detect" width="110" />
+					</hbox>
+				</vbox>
+			</frame>
+
+			<gridbox columns="4" colexpand="item:2" colspacing="6">
+				<text	text="Work folder"	/>
+				<string	name="work"			/>
+				<button	name="workbtn"	text="..."			width="30"	/>
+				<button	name="workopen"	text="Open folder"	width="110"	/>
+			</gridbox>
+
+			<hbox expand="equal" spacing="12">
+				<vbox expand="item:2" spacing="4">
+					<text		text="Input files (C / objects)"	/>
+					<listview	name="inputs"	height="100"		/>
+					<hbox expand="no" spacing="4">
+						<button	name="inadd"	text="Add..."	width="75"	/>
+						<button	name="indel"	text="Remove"	width="75"	/>
+						<button	name="inclr"	text="Clear"	width="75"	/>
+					</hbox>
+				</vbox>
+				<vbox expand="no" spacing="4">
+					<text		text="Pipeline preset"	/>
+					<combobox	name="preset"			/>
+					<hbox expand="no" spacing="4">
+						<button	name="presetnew"	text="New preset..."	width="100"	/>
+						<button	name="presetsave"	text="Save"				width="70"	/>
+						<button	name="presetrevert"	text="Revert"			width="70"	/>
+						<button	name="presetdel"	text="Delete"			width="70"	/>
+					</hbox>
+				</vbox>
+			</hbox>
+
+			<hbox expand="item:1" spacing="4">
+				<text	text="Pipeline steps  (saved when a run ends OK, or with Save)  -  output below"	/>
+				<button	name="run"		text="Run  (F5)"		width="100"	/>
+				<button	name="stop"		text="Stop"				width="70"	/>
+				<button	name="outclr"	text="Clear output"		width="100"	/>
+			</hbox>
+
+			<splitter name="split" flags="#PB_Splitter_Separator" firstmin="60" secondmin="60">
+				<editor name="steps"	/>
+				<editor name="output"	flags="#PB_Editor_ReadOnly" />
+			</splitter>
+
+			<text name="status" text="Ready" />
+
+		</vbox>
+	</window>
+</dialogs>

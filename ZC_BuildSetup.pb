@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ; [ZC-BuildApp] New file - not part of the official PureBasic source. Added by Zeb & Claude.
-; Last updated:	2026-11-26 UK  (v35 - [ZC-Credit] the Flow Chart tool zip gets ZC-NOTICE.txt (the extra GPL v3 credit term), its HOW-TO-BUILD note says so)
+; Last updated:	2026-12-03 10:30 UK  (v36 - [ZC-Toolchain] the "Advanced C Options" tick box); 2026-11-26 UK  (v35 - [ZC-Credit] the Flow Chart tool zip gets ZC-NOTICE.txt (the extra GPL v3 credit term), its HOW-TO-BUILD note says so)
 ;				2026-11-25 08:15 UK  (v34 - [ZC-BSNew25] tick boxes for the extras added 24-25/11: code navigation, Extract Procedure,
 ;				Snippets, Replace in Files, spell check (ZC_Navigate / ZC_Extract / ZC_Snippets / ZC_ReplFiles / ZC_Spell = 0 when unticked;
 ;				the three that need code navigation are left out with it))
@@ -66,7 +66,7 @@
 ;   parameters:  "<purebasic-devel folder>" "<PureBasic folder>"   (both optional)
 ; --------------------------------------------------------------------------------------------
 ; [ZC-FlowPkg] a CallDebugger left here was taken out (it stopped Build Setup at the start when run with the debugger)
-#ZC_BS_Version$ = "35"		; [ZC-VerTitle] Build Setup's version (+ 1 each change), shown in its title [ZC-BuildName] 28, 29 [ZC-ShellMenu] 32 [ZC-Console] 33 [ZC-BSNew25] 34 [ZC-Credit] 35
+#ZC_BS_Version$ = "36"		; [ZC-VerTitle] Build Setup's version (+ 1 each change), shown in its title [ZC-BuildName] 28, 29 [ZC-ShellMenu] 32 [ZC-Console] 33 [ZC-BSNew25] 34 [ZC-Credit] 35 [ZC-Toolchain] 36
 UseZipPacker()				; [ZC-FlowPkg] for the Flow Chart tool zip
 XIncludeFile #PB_Compiler_FilePath + "PureBasicIDE" + #PS$ + "ZC_PBNames.pbi"	; [ZC-PBNames] asks the compiler for its names, writes ZC_PBNames.txt
 
@@ -132,6 +132,7 @@ Runtime Enumeration
 	#ChkFtSticky	; [ZC-BSNew] added 17/11/2026 - ZC_Sticky
 	#ChkFtPeek	; [ZC-BSNew] added 17/11/2026 - ZC_StructPeek
 	#ChkFtXmlPrev	; [ZC-BSNew] added 17/11/2026 - ZC_XmlPreview
+	#ChkFtToolchain	; [ZC-Toolchain] added v36 03/12/2026 - ZC_Toolchain (Compiler > Advanced C Options)
 	#ChkFtFlowDock	; [ZC-BSNew] added 17/11/2026 - ZC_FlowDock
 	#ChkFtShellMenu	; [ZC-ShellMenu] added 23/11/2026 - ZC_ShellMenu
 	#ChkFtConsole	; [ZC-Console] added 24/11/2026 - ZC_Console
@@ -817,6 +818,7 @@ Procedure LoadSettings(sHomeParam.s)
 		SetGadgetState(#ChkFtSticky,	ReadPreferenceInteger("FeatureSticky",	#True))	; [ZC-BSNew]
 		SetGadgetState(#ChkFtPeek,	ReadPreferenceInteger("FeatureStructPeek",	#True))	; [ZC-BSNew]
 		SetGadgetState(#ChkFtXmlPrev,	ReadPreferenceInteger("FeatureXmlPreview",	#True))	; [ZC-BSNew]
+		SetGadgetState(#ChkFtToolchain,	ReadPreferenceInteger("FeatureToolchain",	#True))	; [ZC-Toolchain]
 		SetGadgetState(#ChkFtFlowDock,	ReadPreferenceInteger("FeatureFlowDock",	#True))	; [ZC-BSNew]
 		SetGadgetState(#ChkFtShellMenu,	ReadPreferenceInteger("FeatureShellMenu",	#True))	; [ZC-ShellMenu]
 		SetGadgetState(#ChkFtConsole,	ReadPreferenceInteger("FeatureConsole",	#True))	; [ZC-Console]
@@ -862,6 +864,7 @@ Procedure LoadSettings(sHomeParam.s)
 		SetGadgetState(#ChkFtSticky, #True)	; [ZC-BSNew]
 		SetGadgetState(#ChkFtPeek, #True)	; [ZC-BSNew]
 		SetGadgetState(#ChkFtXmlPrev, #True)	; [ZC-BSNew]
+		SetGadgetState(#ChkFtToolchain, #True)	; [ZC-Toolchain]
 		SetGadgetState(#ChkFtFlowDock, #True)	; [ZC-BSNew]
 		SetGadgetState(#ChkFtShellMenu, #True)	; [ZC-ShellMenu]
 		SetGadgetState(#ChkFtConsole, #True)	; [ZC-Console]
@@ -920,6 +923,7 @@ Procedure SaveSettings()
 		WritePreferenceInteger("FeatureSticky",	GetGadgetState(#ChkFtSticky))	; [ZC-BSNew]
 		WritePreferenceInteger("FeatureStructPeek",	GetGadgetState(#ChkFtPeek))	; [ZC-BSNew]
 		WritePreferenceInteger("FeatureXmlPreview",	GetGadgetState(#ChkFtXmlPrev))	; [ZC-BSNew]
+		WritePreferenceInteger("FeatureToolchain",	GetGadgetState(#ChkFtToolchain))	; [ZC-Toolchain]
 		WritePreferenceInteger("FeatureFlowDock",	GetGadgetState(#ChkFtFlowDock))	; [ZC-BSNew]
 		WritePreferenceInteger("FeatureShellMenu",	GetGadgetState(#ChkFtShellMenu))	; [ZC-ShellMenu]
 		WritePreferenceInteger("FeatureConsole",	GetGadgetState(#ChkFtConsole))	; [ZC-Console]
@@ -1546,6 +1550,7 @@ Procedure SetBusy(bBusy.b)
 	DisableGadget(#ChkFtSticky,	bBusy)					; [ZC-BSNew]
 	DisableGadget(#ChkFtPeek,	bBusy)					; [ZC-BSNew]
 	DisableGadget(#ChkFtXmlPrev,	bBusy)					; [ZC-BSNew]
+	DisableGadget(#ChkFtToolchain,	bBusy)					; [ZC-Toolchain]
 	DisableGadget(#ChkFtFlowDock,	bBusy)					; [ZC-BSNew]
 	DisableGadget(#ChkFtShellMenu,	bBusy)					; [ZC-ShellMenu]
 	DisableGadget(#ChkFtConsole,	bBusy)					; [ZC-Console]
@@ -1615,6 +1620,7 @@ Procedure StartBuild()
 	If GetGadgetState(#ChkFtSticky) = #False	: sJobFeatures + sFeatureOff("ZC_Sticky") : EndIf	; [ZC-BSNew]
 	If GetGadgetState(#ChkFtPeek) = #False	: sJobFeatures + sFeatureOff("ZC_StructPeek") : EndIf	; [ZC-BSNew]
 	If GetGadgetState(#ChkFtXmlPrev) = #False	: sJobFeatures + sFeatureOff("ZC_XmlPreview") : EndIf	; [ZC-BSNew]
+	If GetGadgetState(#ChkFtToolchain) = #False	: sJobFeatures + sFeatureOff("ZC_Toolchain") : EndIf	; [ZC-Toolchain]
 	If GetGadgetState(#ChkFtFlowDock) = #False	: sJobFeatures + sFeatureOff("ZC_FlowDock") : EndIf	; [ZC-BSNew]
 	If GetGadgetState(#ChkFtShellMenu) = #False	: sJobFeatures + sFeatureOff("ZC_ShellMenu") : EndIf	; [ZC-ShellMenu]
 	If GetGadgetState(#ChkFtConsole) = #False	: sJobFeatures + sFeatureOff("ZC_Console") : EndIf	; [ZC-Console]

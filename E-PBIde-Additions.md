@@ -1,7 +1,7 @@
 # E-PBIde - the additions (quick lookup)
 
 Written by Zeb & Claude. Kept up to date with every change.
-Last updated: 02/12/2026 00:45 UK  (E-PBIde 1.2.3 Beta)
+Last updated: 03/12/2026 11:40 UK  (E-PBIde 1.2.4 in progress)
 
 Each line gives: what it is - where to find it / its key - its file - its version.
 
@@ -64,6 +64,7 @@ Each line gives: what it is - where to find it / its key - its file - its versio
 - **Call Map** - ZC_CallMap.pb + ZC_CallMap.xml - v3
 - **Command Palette** - Ctrl+Shift+P - ZC_Palette.pb - v4
 - **Dialog XML Preview** - ZC_XmlPreview.pb - v3
+- **Advanced C Options** - Compiler > Advanced C Options... (F5 in its window = Run): runs gcc / ar / polink / lld-link / pbcompilerc / clang steps with your own flags - C libs and DLLs for ImportC / OpenLibrary, your own gcc flags on PureBasic's generated C, debug builds with PDB files; built-in presets, your own saved when a run ends OK; each preset remembers its input files; Windows only; Builder tick box - ZC_Toolchain.pb + ZC_Toolchain.xml - v2 (v1 from ZC Studio Toolchain 2.9; v2 input files per preset)
 - **ZC Studio Designer link** - Tools > ZC Studio GUI Designer... (was GUI Builder...): starts ZC Studio Designer (ZCStudio_Designer.exe, its own program in programming\ZC_GUIBuilder - asked for once; a saved path to the old ZC_GUIBuilder.exe moves to the new exe by itself); its Generate opens the new .pb in the IDE - ZC_GUIBuilderLink.pb (v2, 28/11/2026)
 - **Trace** - Shift+F8 (F8 = Step) - [ZC-Trace]
 

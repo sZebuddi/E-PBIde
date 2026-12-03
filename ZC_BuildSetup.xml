@@ -8,7 +8,7 @@
 <!-- =========================================================================================== -->
 <!-- [ZC-BuildApp] New file - the window of ZC_BuildSetup.pb (Zeb & Claude)                       -->
 <!-- Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude. GNU GPL v3.          -->
-<!-- Last updated: 2026-11-25 08:15 UK  (v34: + code navigation, Extract Procedure, Snippets, Replace in Files, spell check tick boxes) [ZC-BSNew25];  2026-11-24 14:15 UK  (v33: + Console tick box) [ZC-Console];  2026-11-23 23:59 UK  (v32: + Windows right-click menu tick box) [ZC-ShellMenu];  2026-11-17 06:50 UK  (v27: the frames scroll, a splitter above the log) [ZC-BuildScroll] -->
+<!-- Last updated: 2026-12-03 10:30 UK  (v36: + the Advanced C Options tick box) 2026-11-25 08:15 UK  (v34: + code navigation, Extract Procedure, Snippets, Replace in Files, spell check tick boxes) [ZC-BSNew25];  2026-11-24 14:15 UK  (v33: + Console tick box) [ZC-Console];  2026-11-23 23:59 UK  (v32: + Windows right-click menu tick box) [ZC-ShellMenu];  2026-11-17 06:50 UK  (v27: the frames scroll, a splitter above the log) [ZC-BuildScroll] -->
 <!-- Before:       2026-11-17 06:35 UK  (v26: the zips in their own frame) [ZC-ZipFrame]                 -->
 <!-- Before:       2026-11-17 06:15 UK  (v25: tick boxes for the extras added 15-16/11) [ZC-BSNew]   -->
 <!-- Before:       2026-11-15 17:45 UK  (the log list at least 220 high) [ZC-BuildLogMin]            -->
@@ -88,6 +88,7 @@
 								<checkbox id="#ChkFtSticky"	text="Sticky procedure line  (the procedure the view is in, in the status bar)"/>	<!-- [ZC-BSNew] -->
 								<checkbox id="#ChkFtPeek"	text="Structure peek  (the hover tip lists a structure's fields)"/>	<!-- [ZC-BSNew] -->
 								<checkbox id="#ChkFtXmlPrev"	text="Dialog XML Preview  (Tools menu, redrawn as you type)"/>	<!-- [ZC-BSNew] -->
+								<checkbox id="#ChkFtToolchain"	text="Advanced C Options  (Compiler menu: gcc / lld-link / clang steps - Windows only)"/>	<!-- [ZC-Toolchain] added v36 -->
 								<checkbox id="#ChkFtFlowDock"	text="Flow Chart docked in the Tools panel  (Windows; needs the Flow Chart)"/>	<!-- [ZC-BSNew] -->
 								<checkbox id="#ChkFtShellMenu"	text="Windows right-click menu in the Explorer panel  (Open with, Send to, 7-Zip ... - Windows only)"/>	<!-- [ZC-ShellMenu] added v32 -->
 								<checkbox id="#ChkFtConsole"	text="Console right of the log  (cmd / PowerShell; Linux: your shell)"/>	<!-- [ZC-Console] added v33 -->
