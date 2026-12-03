@@ -3776,6 +3776,11 @@ when it isn't already (Module_DarkMode.pbi).
 E-PBIde 1.2.5 Beta (in progress)
 --------------------------------
 
+[ZC-StopTree] (03/12/2026) Closing: emptying the Templates tree took 3.8 - 5.1 s of the ~5 s it took to destroy the main
+window (the log). Before it is emptied, it is moved into a hidden plain window (and its notify window set to that), so
+the thousands of "item deleted" messages miss the IDE's and the dark theme's message handling. Also timed: each part of
+ZC_FreeAll() ("ZC extras freed" took 0.7 - 1.9 s). ShutdownIDE(), ZC_FreeAll() in PureBasic.pb.
+
 [ZC-StopTime] (03/12/2026) A diagnostic, with [ZC-StartStopLog]: each step of ShutdownIDE() writes a line ("  - project
 closed", "  - preferences saved" ...) to ZC_StartStop.log while that file exists, to find why closing takes 5 - 9 s.
 PureBasic.pb. Found: destroying the main window takes ~5 s of it. So the main window is now hidden first (gone the

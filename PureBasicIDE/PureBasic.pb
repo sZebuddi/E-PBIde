@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-StopTime] each step of ShutdownIDE() logged, the main window hidden before it is destroyed; [ZC-StartStopLog] start / window / closing / closed logged; [ZC-Toolchain] ZC_Toolchain.pb declared and included); before: 2026-12-01 ([ZC-MenuFontOwn] ZC_MenuFont_Apply() at start); before: 2026-11-29 ([ZC-Report] ZC_Report.pb included); 2026-11-28 ([ZC-BulbMargin] Declare ZC_Rules_SetupMargin() (was iZC_Rules_MarginWidth()); [ZC-QuickFix] ZC_QuickFix.pb included, its Declares, ZC_QF_Free() at shutdown); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-LogTabs] ZC_LogTabs.pb, #ZC_LogTabs / #ZC_LogUnit / tab numbers; [ZC-Console] ZC_Console.pb included; 2026-11-23 [ZC-ShellMenu] ZC_ExpShellMenu.pb included; [ZC-ExpSearch] ZC_ExpSearch.pb included, freed at shutdown); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-11 ([ZC-ModTpl], [ZC-Versions]).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-StopTree] the Templates tree emptied away from the IDE's message handling; [ZC-StopTime] each step of ShutdownIDE() and ZC_FreeAll() logged, the main window hidden before it is destroyed; [ZC-StartStopLog] start / window / closing / closed logged; [ZC-Toolchain] ZC_Toolchain.pb declared and included); before: 2026-12-01 ([ZC-MenuFontOwn] ZC_MenuFont_Apply() at start); before: 2026-11-29 ([ZC-Report] ZC_Report.pb included); 2026-11-28 ([ZC-BulbMargin] Declare ZC_Rules_SetupMargin() (was iZC_Rules_MarginWidth()); [ZC-QuickFix] ZC_QuickFix.pb included, its Declares, ZC_QF_Free() at shutdown); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-LogTabs] ZC_LogTabs.pb, #ZC_LogTabs / #ZC_LogUnit / tab numbers; [ZC-Console] ZC_Console.pb included; 2026-11-23 [ZC-ShellMenu] ZC_ExpShellMenu.pb included; [ZC-ExpSearch] ZC_ExpSearch.pb included, freed at shutdown); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-11 ([ZC-ModTpl], [ZC-Versions]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ; --------------------------------------------------------------------------------------------
 
@@ -1026,6 +1026,7 @@ Procedure ZC_FreeAll()
 	CompilerEndIf
 	
 	ZC_FindFree()									; FindWindow.pb: the count thread is stopped, then its mutex freed
+	ZC_StartStopLog("    . find")		; [ZC-StopTime]
 	
 	FreeList(ZCFolderLog())							; Common.pb: [ZC-FindIn]
 	
@@ -1035,23 +1036,29 @@ Procedure ZC_FreeAll()
 	CompilerIf #ZC_Minimap	; [ZC-Features]
 		ZC_MinimapFree()							; ZC_Minimap.pb: [ZC-Minimap] its timer, canvas and image
 	CompilerEndIf
+	ZC_StartStopLog("    . minimap")		; [ZC-StopTime]
 	CompilerIf #ZC_Rules	; [ZC-Features]
 		ZC_LintView_Free()							; ZC_LintView.pb: [ZC-LintView] its row list
 		ZC_QF_Free()								; ZC_QuickFix.pb: [ZC-QuickFix] its menu and arrays
 		ZC_LintPreview_Free()						; ZC_LintPreview.pb: [ZC-LintPreview] its list and regular expressions
 	CompilerEndIf
+	ZC_StartStopLog("    . linter")		; [ZC-StopTime]
 	CompilerIf #ZC_Console	; [ZC-Console] added
 		ZC_Console_Free()							; ZC_Console.pb: [ZC-Console] its shell, thread, pipes, buffers
 	CompilerEndIf
+	ZC_StartStopLog("    . console")		; [ZC-StopTime]
 	ZC_ExpSearch_Free()								; ZC_ExpSearch.pb: [ZC-ExpSearch] its thread and results list
+	ZC_StartStopLog("    . explorer search")		; [ZC-StopTime]
 	CompilerIf #ZC_Navigate	; [ZC-Navigate] added
 		ZC_Nav_Free()								; ZC_Navigate.pb: its lists and font
 	CompilerEndIf
 	ZC_IncTrail_Free()								; ProcedureBrowser.pb: [ZC-IncTrail] the include lines kept for each file
 	ZC_DlgLang_Free()								; ZC_DialogLang.pb: [ZC-DlgLang] its translations
+	ZC_StartStopLog("    . navigate, trail, translations")		; [ZC-StopTime]
 	CompilerIf #ZC_Spell	; [ZC-Spell] added
 		ZC_Spell_Free()								; ZC_Spell.pb: the word lists
 	CompilerEndIf
+	ZC_StartStopLog("    . spell")		; [ZC-StopTime]
 	CompilerIf #ZC_Snippets	; [ZC-Snippets] added
 		ZC_Snip_Free()								; ZC_Snippets.pb: the snippets and the parts being filled in
 	CompilerEndIf
@@ -1071,6 +1078,7 @@ Procedure ZC_FreeAll()
 	CompilerIf #ZC_ChangeBars	; [ZC-Features]
 		ZC_ChangeBars_Free()						; ZC_LiveAssist.pb: [ZC-ChangeBars3] the bars' line maps
 	CompilerEndIf
+	ZC_StartStopLog("    . snippets, fonts, call map, cleanup, change bars")		; [ZC-StopTime]
 	
 	; [ZC-ZCFree2] the rest Garbage Inspector found in our files (amber "lives until End")
 	
@@ -1113,6 +1121,7 @@ Procedure ZC_FreeAll()
 	CompilerEndIf
 	
 	FreeList(ZCVarRows())							; VariableViewer.pb: there with or without the panel
+	ZC_StartStopLog("    . toolbar, variable panel")		; [ZC-StopTime]
 	
 	CompilerIf #ZC_ModTemplates						; ZC_ModuleTemplates.pb
 		
@@ -1129,6 +1138,7 @@ Procedure ZC_FreeAll()
 		EndIf
 		
 	CompilerEndIf
+	ZC_StartStopLog("    . module templates")		; [ZC-StopTime]
 	
 	CompilerIf #ZC_CodeStyleCore					; ZC_CodeStyle.pb
 		
@@ -1349,6 +1359,22 @@ Procedure ShutdownIDE()
 		ZC_StartStopLog("  - main window hidden")
 		
 		If IsGadget(#GADGET_Template_Tree)
+			
+			; [ZC-StopTree] added 03/12/2026 - emptying it took 3.8 - 5.1 s (the log): Windows tells the tree's parent about
+			; each item it deletes, thousands of messages through the IDE's and the dark theme's message handling. So the
+			; tree is first moved into a hidden plain window (and told to send its messages there), which ignores them.
+			CompilerIf #CompileWindows
+				Protected iZCQuiet.i = CreateWindowEx_(0, "STATIC", "", #WS_POPUP, 0, 0, 0, 0, 0, 0, GetModuleHandle_(0), 0)
+				
+				If iZCQuiet
+					SetParent_(GadgetID(#GADGET_Template_Tree), iZCQuiet)
+					SendMessage_(GadgetID(#GADGET_Template_Tree), $2009, iZCQuiet, 0)		; CCM_SETNOTIFYWINDOW
+				EndIf
+				
+				SendMessage_(GadgetID(#GADGET_Template_Tree), #WM_SETREDRAW, #False, 0)
+				ZC_StartStopLog("  - templates tree moved")
+			CompilerEndIf
+			
 			ClearGadgetItems(#GADGET_Template_Tree)
 			ZC_StartStopLog("  - templates tree emptied")
 		EndIf
