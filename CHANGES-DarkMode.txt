@@ -3776,6 +3776,11 @@ when it isn't already (Module_DarkMode.pbi).
 E-PBIde 1.2.4 Beta (in progress)
 --------------------------------
 
+[ZC-TcWarnBox] (03/12/2026) Advanced C Options 2.2: the warning comes up at the first open after each IDE start, in
+its own window (ZC_Toolchain.xml "zctcwarn"), with "I understand, and use it at my own risk - don't show this again".
+The tick is kept in ZC_Toolchain.prefs as WarnOff = the warning's version (#ZC_Tc_WarnVer): raise it when the text
+changes and everyone sees the new text once more. ZC_Toolchain.pb, ZC_Toolchain.xml, ZC_Version.pbi.
+
 [ZC-TcWarn] (03/12/2026) Advanced C Options 2.1: the first-run warning adds "For advanced users: we fix bugs in
 the tool, but can't help with your own C code or flags." The guide, E-PBIde_Advanced_C_Options_Guide.pdf, goes in
 PureBasic\Help (Help > Help Files). ZC_Toolchain.pb, ZC_Version.pbi.

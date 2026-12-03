@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Toolchain] New file - added by Zeb & Claude, 2026-12-03
-;  Last updated : 03/12/2026 12:00 UK   (version 2.1 [ZC-TcWarn] the warning says who it is for);  03/12/2026 11:40 UK   (version 2 [ZC-TcInputs] each preset remembers its input files);  03/12/2026 10:30 UK   (version 1 - from ZC Studio Toolchain 2.9, its 12 tests passed)
+;  Last updated : 03/12/2026 13:00 UK   (version 2.2 [ZC-TcWarnBox] the warning at the first open after each IDE start, in its own window, with "don't show this again");  03/12/2026 12:00 UK   (version 2.1 [ZC-TcWarn] the warning says who it is for);  03/12/2026 11:40 UK   (version 2 [ZC-TcInputs] each preset remembers its input files);  03/12/2026 10:30 UK   (version 1 - from ZC Studio Toolchain 2.9, its 12 tests passed)
 ;
 ;  Compiler > Advanced C Options: a front-end for the C tools - GCC, ar, polink, lld-link, pbcompilerc
 ;  and (optional) clang. A list of steps (a "preset") runs with your own flags:
@@ -17,7 +17,7 @@
 ;    - PureBasic's own gcc only compiles: gcc steps get -B"<gcc's folder>/" so it finds cc1 / as
 ;    - a program that can't start (a missing DLL...) gets a line in the output, no Windows error box
 ;    - built-in presets can't be changed; edited steps are saved when a run ends OK, or with Save
-;    - the first open shows the warnings once; its settings: ZC_Toolchain.prefs beside the IDE's
+;    - the first open after each IDE start shows the warnings, until "don't show this again" is ticked; its settings: ZC_Toolchain.prefs beside the IDE's
 ;      preferences (the first open takes the standalone ZC Studio Toolchain's presets and tool paths)
 ;  Windows only. Its window is #PB_Any and gets its events by BindEvent(), so the IDE's event loop needs
 ;  nothing. Included by PureBasic.pb near the end; UserInterface.pb calls ZC_ToolchainOpen().
@@ -65,6 +65,11 @@ Global giZCTcDlg.i, giZCTcXml.i, giZCTcWin.i, giZCTcFont.i
 Global giZCTcThread.i, giZCTcLogMutex.i, giZCTcRunStart.i, giZCTcCurPreset.i = -1
 Global gbZCTcLogPosted.b, gbZCTcStop.b, gbZCTcBusy.b
 Global gsZCTcCurFile.s, gsZCTcPrefs.s
+
+; [ZC-TcWarnBox] the warning window: shown at the first open after each IDE start, until "don't show this again" is ticked
+#ZC_Tc_WarnVer = 2		; raise it whenever the warning text changes: everyone sees the new text once more
+Global giZCTcWarnDlg.i, giZCTcWarnWin.i, giZCTcWarnChk.i, giZCTcWarnOk.i
+Global gbZCTcWarnOff.b, gbZCTcWarnShown.b
 
 ; the window's gadgets, looked up once when it opens
 Global giZCTcBtnDetect.i, giZCTcStrWork.i, giZCTcBtnWork.i, giZCTcBtnOpenWork.i
@@ -789,9 +794,9 @@ EndProcedure
 
 ;- --- Preferences --------------------------------------------------------------
 
-; the tool paths, the window, the user's own saved presets; bWarned = the warnings were shown once
+; the tool paths, the window, the user's own saved presets; returns gbZCTcWarnOff [ZC-TcWarnBox]
 Procedure.b bZC_Tc_LoadPrefs()
-	Protected iTool.i, iCount.i, iIndex.i, iSelect.i, iSplit.i, iW.i, iH.i, iBuilt.i, bWarned.b
+	Protected iTool.i, iCount.i, iIndex.i, iSelect.i, iSplit.i, iW.i, iH.i, iBuilt.i
 	Protected sFile.s = gsZCTcPrefs, sOld.s = GetUserDirectory(#PB_Directory_ProgramData) + "ZCStudio_Toolchain.prefs", sName.s, sSteps.s, sSelect.s, sInputs.s
 
 	ClearList(gll_ZCTcPresets())
@@ -814,7 +819,7 @@ Procedure.b bZC_Tc_LoadPrefs()
 		iSplit	= ReadPreferenceInteger("Split",		0)
 		iW		= ReadPreferenceInteger("Width",		0)
 		iH		= ReadPreferenceInteger("Height",		0)
-		bWarned	= Bool(ReadPreferenceInteger("Warned",	0) And sFile = gsZCTcPrefs)
+		gbZCTcWarnOff	= Bool(ReadPreferenceInteger("WarnOff", 0) >= #ZC_Tc_WarnVer And sFile = gsZCTcPrefs)	; [ZC-TcWarnBox] ticked for this warning text
 
 		For iIndex = 0 To iCount - 1
 			PreferenceGroup("Preset" + Str(iIndex))
@@ -863,7 +868,7 @@ Procedure.b bZC_Tc_LoadPrefs()
 		SetGadgetState(giZCTcSplit, iSplit)
 	EndIf
 
-	ProcedureReturn bWarned
+	ProcedureReturn gbZCTcWarnOff															; [ZC-TcWarnBox]
 EndProcedure
 
 Procedure ZC_Tc_SavePrefs()
@@ -884,7 +889,7 @@ Procedure ZC_Tc_SavePrefs()
 
 		PreferenceGroup("General")
 		WritePreferenceInteger("Format",		2)
-		WritePreferenceInteger("Warned",		1)
+		WritePreferenceInteger("WarnOff",		#ZC_Tc_WarnVer * gbZCTcWarnOff)		; [ZC-TcWarnBox] was "Warned" = 1 (the first open only)
 		WritePreferenceString("PresetName",		sSelect)
 		WritePreferenceInteger("Split",			GetGadgetState(giZCTcSplit))
 		WritePreferenceInteger("Width",			WindowWidth(giZCTcWin))
@@ -1233,6 +1238,8 @@ EndProcedure
 
 Procedure ZC_Tc_OnClose()
 
+	If giZCTcWarnDlg : ProcedureReturn : EndIf											; [ZC-TcWarnBox] the warning is open: OK it first
+
 	If bZC_Tc_AskUnsaved() = #False : ProcedureReturn : EndIf
 
 	If IsThread(giZCTcThread)															; a run still going: stop it, wait (up to 5 s)
@@ -1271,17 +1278,77 @@ Procedure ZC_Tc_OnClose()
 	UnlockMutex(giZCTcLogMutex)
 EndProcedure
 
-; the warnings, once (the first open)
+; [ZC-TcWarnBox] the warning window closes (OK, Enter, Esc or its close box): keep the tick, give the main window back
+Procedure ZC_Tc_WarnClose()
+
+	If giZCTcWarnDlg = 0 : ProcedureReturn : EndIf
+
+	gbZCTcWarnOff = Bool(GetGadgetState(giZCTcWarnChk) = #PB_Checkbox_Checked)
+
+	UnbindGadgetEvent(giZCTcWarnOk,		@ZC_Tc_WarnClose())
+	UnbindEvent(#PB_Event_Menu,			@ZC_Tc_WarnClose(),	giZCTcWarnWin)
+	UnbindEvent(#PB_Event_CloseWindow,	@ZC_Tc_WarnClose(),	giZCTcWarnWin)
+
+	If IsWindow(giZCTcWin)
+		DisableWindow(giZCTcWin, #False)
+	EndIf
+
+	FreeDialog(giZCTcWarnDlg)																; closes its window too
+	giZCTcWarnDlg	= 0
+	giZCTcWarnWin	= 0
+
+	If IsWindow(giZCTcWin)
+		SetActiveWindow(giZCTcWin)
+		ZC_Tc_SavePrefs()																	; the tick is kept at once
+	EndIf
+
+EndProcedure
+
+; [ZC-TcWarn] [ZC-TcWarnBox] the warnings: the first open after each IDE start, until "don't show this again" is ticked
 Procedure ZC_Tc_Warn()
-	MessageRequester("Advanced C Options - please read",
-	                 "This runs PureBasic's C tools (gcc, lld-link, polink, pbcompilerc) with your own steps and flags." + #LF$ + #LF$ +
-	                 "- It is not supported by Fantaisie Software, and PureBasic's generated C can change between versions." + #LF$ +
-	                 "- PureBasic's gcc only compiles: it has no linker, no C headers and no C library (lld-link / polink link)." + #LF$ +
-	                 "- -march=native builds may not run on older CPUs." + #LF$ +
-	                 "- A DLL may need gcc's runtime DLLs alongside it." + #LF$ +
-	                 "- Files in the work folder get overwritten." + #LF$ + #LF$ +
-	                 "For advanced users: we fix bugs in the tool, but can't help with your own C code or flags." + #LF$ + #LF$ +	; [ZC-TcWarn] who it's for
-	                 "This message is shown once.", #PB_MessageRequester_Info)
+	Protected sText.s
+
+	If giZCTcWarnDlg Or gbZCTcWarnOff Or gbZCTcWarnShown : ProcedureReturn : EndIf
+
+	sText = "This runs PureBasic's C tools (gcc, lld-link, polink, pbcompilerc) with your own steps and flags."	+ #LF$ + #LF$ +
+	        "- It is not supported by Fantaisie Software, and PureBasic's generated C can change between versions."	+ #LF$ +
+	        "- PureBasic's gcc only compiles: it has no linker, no C headers and no C library (lld-link / polink link)."	+ #LF$ +
+	        "- -march=native builds may not run on older CPUs."														+ #LF$ +
+	        "- A DLL may need gcc's runtime DLLs alongside it."														+ #LF$ +
+	        "- Files in the work folder get overwritten, and a step can run any program."								+ #LF$ + #LF$ +
+	        "For advanced users: we fix bugs in the tool, but can't help with your own C code or flags."				+ #LF$ +
+	        "What you build with it, and what it does, is your responsibility."										+ #LF$ + #LF$ +
+	        "The guide: Help > Help Files > E-PBIde_Advanced_C_Options_Guide."
+
+	gbZCTcWarnShown	= #True																	; once per IDE start
+	giZCTcWarnDlg	= CreateDialog(#PB_Any)
+
+	If giZCTcWarnDlg = 0 Or OpenXMLDialog(giZCTcWarnDlg, giZCTcXml, "zctcwarn", #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore, WindowID(giZCTcWin)) = 0
+
+		If giZCTcWarnDlg
+			FreeDialog(giZCTcWarnDlg)
+			giZCTcWarnDlg = 0
+		EndIf
+
+		MessageRequester("Advanced C Options - please read", sText, #PB_MessageRequester_Info)		; the XML failed: the plain box
+		ProcedureReturn
+	EndIf
+
+	giZCTcWarnWin	= DialogWindow(giZCTcWarnDlg)
+	giZCTcWarnChk	= DialogGadget(giZCTcWarnDlg, "warnoff")
+	giZCTcWarnOk	= DialogGadget(giZCTcWarnDlg, "warnok")
+
+	SetGadgetText(DialogGadget(giZCTcWarnDlg, "warntext"), sText)
+
+	AddKeyboardShortcut(giZCTcWarnWin, #PB_Shortcut_Return,	1)
+	AddKeyboardShortcut(giZCTcWarnWin, #PB_Shortcut_Escape,	2)
+
+	BindGadgetEvent(giZCTcWarnOk,		@ZC_Tc_WarnClose())
+	BindEvent(#PB_Event_Menu,			@ZC_Tc_WarnClose(),	giZCTcWarnWin)
+	BindEvent(#PB_Event_CloseWindow,	@ZC_Tc_WarnClose(),	giZCTcWarnWin)
+
+	DisableWindow(giZCTcWin, #True)															; read it first (the IDE itself stays free)
+	SetActiveGadget(giZCTcWarnOk)
 EndProcedure
 
 ;- --- Open ---------------------------------------------------------------------
@@ -1397,9 +1464,7 @@ Procedure ZC_ToolchainOpen()
 	gsZCTcCurFile = "-"																	; forces ZC_Tc_TakeSource() to fill in
 	ZC_Tc_TakeSource()
 
-	If bZC_Tc_LoadPrefs() = #False
-		ZC_Tc_Warn()
-	EndIf
+	bZC_Tc_LoadPrefs()
 
 	ZC_Tc_AutoDetect()
 
@@ -1417,7 +1482,9 @@ Procedure ZC_ToolchainOpen()
 
 	EndIf
 
-	ZC_Tc_SavePrefs()																	; "Warned" from now on
+	ZC_Tc_SavePrefs()
+
+	ZC_Tc_Warn()																		; [ZC-TcWarnBox] last: the window is filled in behind it
 EndProcedure
 
 DataSection
