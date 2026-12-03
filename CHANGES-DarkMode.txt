@@ -3776,6 +3776,10 @@ when it isn't already (Module_DarkMode.pbi).
 E-PBIde 1.2.4 Beta (in progress)
 --------------------------------
 
+[ZC-TcWarnFit] (03/12/2026) Advanced C Options 2.3: the warning's text box is measured before the window opens (the
+text wrapped to 640 wide, in the gadget font, DPI-aware), so the last lines are no longer cut off. ZC_Toolchain.pb,
+ZC_Toolchain.xml, ZC_Version.pbi.
+
 [ZC-TcWarnBox] (03/12/2026) Advanced C Options 2.2: the warning comes up at the first open after each IDE start, in
 its own window (ZC_Toolchain.xml "zctcwarn"), with "I understand, and use it at my own risk - don't show this again".
 The tick is kept in ZC_Toolchain.prefs as WarnOff = the warning's version (#ZC_Tc_WarnVer): raise it when the text

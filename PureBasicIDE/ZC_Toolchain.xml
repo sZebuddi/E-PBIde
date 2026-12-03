@@ -7,7 +7,7 @@
 <!-- ============================================================================================ -->
 <!--  ZC_Toolchain.xml  -  Compiler > Advanced C Options (ZC_Toolchain.pb)                         -->
 <!--  [ZC-Toolchain] New file - added by Zeb & Claude, 2026-12-03 (from ZC Studio Toolchain 2.9)   -->
-<!--  Last updated: 03/12/2026 13:00 UK  ([ZC-TcWarnBox] + the "zctcwarn" warning window)          -->
+<!--  Last updated: 03/12/2026 13:30 UK  ([ZC-TcWarnFit] warntext 640 wide, its height measured)   -->
 <!-- ============================================================================================ -->
 <dialogs>
 	<window id="#PB_Any" name="zctoolchain" text="Advanced C Options" minwidth="760" minheight="640" margin="8"
@@ -86,7 +86,7 @@
 	        flags="#PB_Window_SystemMenu | #PB_Window_WindowCentered">
 
 		<vbox expand="no" spacing="10">
-			<text		name="warntext"	width="560"	height="230"	/>
+			<text		name="warntext"	width="640"	height="300"	/>	<!-- [ZC-TcWarnFit] the height is set by ZC_Tc_Warn() -->
 			<checkbox	name="warnoff"	text="I understand, and use it at my own risk - don't show this again"	/>
 			<hbox expand="no" align="right">
 				<button	name="warnok"	text="OK"	width="90"	/>

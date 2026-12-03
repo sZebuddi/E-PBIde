@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Toolchain] New file - added by Zeb & Claude, 2026-12-03
-;  Last updated : 03/12/2026 13:00 UK   (version 2.2 [ZC-TcWarnBox] the warning at the first open after each IDE start, in its own window, with "don't show this again");  03/12/2026 12:00 UK   (version 2.1 [ZC-TcWarn] the warning says who it is for);  03/12/2026 11:40 UK   (version 2 [ZC-TcInputs] each preset remembers its input files);  03/12/2026 10:30 UK   (version 1 - from ZC Studio Toolchain 2.9, its 12 tests passed)
+;  Last updated : 03/12/2026 13:30 UK   (version 2.3 [ZC-TcWarnFit] the warning's text box is measured to fit its text);  03/12/2026 13:00 UK   (version 2.2 [ZC-TcWarnBox] the warning at the first open after each IDE start, in its own window, with "don't show this again");  03/12/2026 12:00 UK   (version 2.1 [ZC-TcWarn] the warning says who it is for);  03/12/2026 11:40 UK   (version 2 [ZC-TcInputs] each preset remembers its input files);  03/12/2026 10:30 UK   (version 1 - from ZC Studio Toolchain 2.9, its 12 tests passed)
 ;
 ;  Compiler > Advanced C Options: a front-end for the C tools - GCC, ar, polink, lld-link, pbcompilerc
 ;  and (optional) clang. A list of steps (a "preset") runs with your own flags:
@@ -1278,6 +1278,52 @@ Procedure ZC_Tc_OnClose()
 	UnlockMutex(giZCTcLogMutex)
 EndProcedure
 
+; [ZC-TcWarnFit] the XML node whose name="..." is sName (searched from iNode down), 0 = none
+Procedure.i iZC_Tc_XmlNodeByName(iNode.i, sName.s)
+	Protected iChild.i, iFound.i
+
+	If iNode = 0 : ProcedureReturn 0 : EndIf
+
+	If XMLNodeType(iNode) = #PB_XML_Normal And GetXMLAttribute(iNode, "name") = sName
+		ProcedureReturn iNode
+	EndIf
+
+	iChild = ChildXMLNode(iNode)
+
+	While iChild
+		iFound = iZC_Tc_XmlNodeByName(iChild, sName)
+
+		If iFound : ProcedureReturn iFound : EndIf
+
+		iChild = NextXMLNode(iChild)
+	Wend
+
+	ProcedureReturn 0
+EndProcedure
+
+; [ZC-TcWarnFit] how tall sText is when wrapped to iWidth, in the gadget font - both in dialog units (unscaled), 0 = could not measure
+Procedure.i iZC_Tc_TextHeight(sText.s, iWidth.i)
+	Protected iImg.i, iDC.i, iOldFont.i, iHeight.i, stRect.RECT
+
+	iImg = CreateImage(#PB_Any, 8, 8)
+
+	If iImg = 0 : ProcedureReturn 0 : EndIf
+
+	iDC = StartDrawing(ImageOutput(iImg))
+
+	If iDC
+		iOldFont		= SelectObject_(iDC, GetGadgetFont(#PB_Default))				; the font a text gadget gets
+		stRect\right		= DesktopScaledX(iWidth)
+		DrawText_(iDC, sText, -1, @stRect, #DT_CALCRECT | #DT_WORDBREAK | #DT_NOPREFIX)
+		iHeight			= DesktopUnscaledY(stRect\bottom)
+		SelectObject_(iDC, iOldFont)
+		StopDrawing()
+	EndIf
+
+	FreeImage(iImg)
+	ProcedureReturn iHeight
+EndProcedure
+
 ; [ZC-TcWarnBox] the warning window closes (OK, Enter, Esc or its close box): keep the tick, give the main window back
 Procedure ZC_Tc_WarnClose()
 
@@ -1306,7 +1352,7 @@ EndProcedure
 
 ; [ZC-TcWarn] [ZC-TcWarnBox] the warnings: the first open after each IDE start, until "don't show this again" is ticked
 Procedure ZC_Tc_Warn()
-	Protected sText.s
+	Protected sText.s, iNode.i, iHeight.i
 
 	If giZCTcWarnDlg Or gbZCTcWarnOff Or gbZCTcWarnShown : ProcedureReturn : EndIf
 
@@ -1321,6 +1367,17 @@ Procedure ZC_Tc_Warn()
 	        "The guide: Help > Help Files > E-PBIde_Advanced_C_Options_Guide."
 
 	gbZCTcWarnShown	= #True																	; once per IDE start
+
+	; [ZC-TcWarnFit] the text box as tall as its text needs (fonts and screen scaling differ): 640 wide, as in the XML
+	iNode = iZC_Tc_XmlNodeByName(MainXMLNode(giZCTcXml), "warntext")
+
+	If iNode
+		iHeight = iZC_Tc_TextHeight(sText, 640)
+
+		If iHeight < 100 : iHeight = 300 : EndIf											; could not measure: a safe size
+
+		SetXMLAttribute(iNode, "height", Str(iHeight + 8))
+	EndIf
 	giZCTcWarnDlg	= CreateDialog(#PB_Any)
 
 	If giZCTcWarnDlg = 0 Or OpenXMLDialog(giZCTcWarnDlg, giZCTcXml, "zctcwarn", #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore, WindowID(giZCTcWin)) = 0
