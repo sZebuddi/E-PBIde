@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-RunOnceFix] a new copy lets the run-once lock go at once, and starts when no running IDE answers); 2026-12-01 ([ZC-PanelFont] ZC_PanelFont_Reapply(), ToolsPanel_ApplyColors() notes its gadgets; [ZC-PanelFontLater] a hidden tree gets it when shown); before: 2026-11-13 ([ZC-FlowBtn] the debugger's Flow Chart button; before: 2026-11-05).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-RunOnceFix] a new copy lets the run-once lock go at once, and starts when no running IDE answers; [ZC-RunOnceAsk] it keeps asking, so extra clicks hand over to the new IDE); 2026-12-01 ([ZC-PanelFont] ZC_PanelFont_Reapply(), ToolsPanel_ApplyColors() notes its gadgets; [ZC-PanelFontLater] a hidden tree gets it when shown); before: 2026-11-13 ([ZC-FlowBtn] the debugger's Flow Chart button; before: 2026-11-05).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -642,6 +642,7 @@ CompilerIf #CompileWindows
   
   Procedure RunOnce_Startup(InitialSourceLine)
     Protected bZCAnswered.b, qZCNoAnswer.q	; [ZC-RunOnceFix] a running IDE answered / when to stop waiting for one
+    Protected qZCGiveUp.q					; [ZC-RunOnceAsk] when to stop asking and quit
     Result = #False ; do not quit IDE
     
     ; The Mutex name is now constructed from the Program filename.
@@ -683,6 +684,14 @@ CompilerIf #CompileWindows
         ;   so we use a new ID here ('OPEN' instead of 'LOOK' before)
         ;   This way old IDE versions will not react to this.
         ;
+        ; [ZC-RunOnceAsk] added 03/12/2026 - ask again and again (about every 1.5 s) until an IDE answers or the lock comes
+        ; free: a second click while the old IDE was closing waited for the lock, missed it (the first click's IDE took
+        ; it), and later started an IDE of its own when that one was closed. Now it hands over to the new IDE once that
+        ; answers (when its window is up). Gives up after 20 s.
+        qZCGiveUp = ElapsedMilliseconds() + 20000
+        
+        Repeat
+        
         Debug "broadcast"
         PostMessage_(#HWND_BROADCAST, RunOnceMessageID, AsciiConst('O', 'P', 'E', 'N'), WindowID(0))
         
@@ -751,38 +760,35 @@ CompilerIf #CompileWindows
           EndIf
         Wend
         
+        If bZCAnswered		; [ZC-RunOnceAsk] handed over: quit
+          Break
+        EndIf
+        
+        ; [ZC-RunOnceFix] [ZC-RunOnceAsk] nobody answered: is the lock free now (the old IDE gone)? Then it's ours: start
+        RunOnceMutex = CreateMutex_(0, 0, Mutex$)
+        
+        If RunOnceMutex And GetLastError_() <> #ERROR_ALREADY_EXISTS
+          Result = #False
+          Break
+        EndIf
+        
+        If RunOnceMutex		; still held (an IDE closing, or a new one not answering yet): let go, ask again
+          CloseHandle_(RunOnceMutex)
+          RunOnceMutex = 0
+        EndIf
+        
+        Until ElapsedMilliseconds() > qZCGiveUp	; [ZC-RunOnceAsk]
+        
         CloseWindow(0)
       EndIf
       
-      ; [ZC-RunOnceFix] added 03/12/2026 - no running IDE answered: the lock is held by one that is closing. Wait for it to
-      ; go (up to 15 s), then take the lock and start normally - before, this copy just quit and nothing started.
-      If bZCAnswered = #False
-        Timeout = ElapsedMilliseconds() + 15000
-        
-        While Timeout > ElapsedMilliseconds()
-          RunOnceMutex = CreateMutex_(0, 0, Mutex$)
-          
-          If RunOnceMutex And GetLastError_() <> #ERROR_ALREADY_EXISTS	; ours now: start
-            Result = #False
-            Break
-          EndIf
-          
-          If RunOnceMutex
-            CloseHandle_(RunOnceMutex)
-            RunOnceMutex = 0
-          EndIf
-          
-          Delay(250)
-        Wend
-        
-        If Result
-          ZC_StartStopLog("no answer, lock still held after 15 s: quit")	; [ZC-StartStopLog]
-        Else
-          ZC_StartStopLog("no answer, lock free: starting")				; [ZC-StartStopLog]
-        EndIf
-        
+      ; [ZC-StartStopLog] how it went (the waiting is done above, [ZC-RunOnceAsk])
+      If bZCAnswered
+        ZC_StartStopLog("handed over to the running IDE")
+      ElseIf Result
+        ZC_StartStopLog("no answer, lock still held after 20 s: quit")
       Else
-        ZC_StartStopLog("handed over to the running IDE")				; [ZC-StartStopLog]
+        ZC_StartStopLog("no answer, lock free: starting")
       EndIf
       
     EndIf

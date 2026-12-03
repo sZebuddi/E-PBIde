@@ -3776,6 +3776,11 @@ when it isn't already (Module_DarkMode.pbi).
 E-PBIde 1.2.5 Beta (in progress)
 --------------------------------
 
+[ZC-RunOnceAsk] (03/12/2026) Following [ZC-RunOnceFix]: a copy waiting for the lock asks "is an IDE running?" about every
+1.5 s, and hands over (and quits) as soon as one answers - so a second click while the old IDE closes goes to the new IDE
+instead of starting one of its own later, when that one is closed (seen in the log). Gives up after 20 s.
+RunOnce_Startup() in WindowsMisc.pb.
+
 [ZC-RunOnceFix] (03/12/2026) "Run only one instance" (Windows): the IDE sometimes wouldn't start for ~30 s after
 closing, however often the taskbar icon was clicked. A new copy that found the run-once lock taken held the lock itself
 while it waited (up to 10 s) for the running IDE to answer - so with the old IDE closing, each click kept the lock alive
