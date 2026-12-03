@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Toolchain] New file - added by Zeb & Claude, 2026-12-03
-;  Last updated : 03/12/2026 11:40 UK   (version 2 [ZC-TcInputs] each preset remembers its input files);  03/12/2026 10:30 UK   (version 1 - from ZC Studio Toolchain 2.9, its 12 tests passed)
+;  Last updated : 03/12/2026 12:00 UK   (version 2.1 [ZC-TcWarn] the warning says who it is for);  03/12/2026 11:40 UK   (version 2 [ZC-TcInputs] each preset remembers its input files);  03/12/2026 10:30 UK   (version 1 - from ZC Studio Toolchain 2.9, its 12 tests passed)
 ;
 ;  Compiler > Advanced C Options: a front-end for the C tools - GCC, ar, polink, lld-link, pbcompilerc
 ;  and (optional) clang. A list of steps (a "preset") runs with your own flags:
@@ -1280,6 +1280,7 @@ Procedure ZC_Tc_Warn()
 	                 "- -march=native builds may not run on older CPUs." + #LF$ +
 	                 "- A DLL may need gcc's runtime DLLs alongside it." + #LF$ +
 	                 "- Files in the work folder get overwritten." + #LF$ + #LF$ +
+	                 "For advanced users: we fix bugs in the tool, but can't help with your own C code or flags." + #LF$ + #LF$ +	; [ZC-TcWarn] who it's for
 	                 "This message is shown once.", #PB_MessageRequester_Info)
 EndProcedure
 
