@@ -1,7 +1,7 @@
 # E-PBIde - the additions (quick lookup)
 
 Written by Zeb & Claude. Kept up to date with every change.
-Last updated: 03/12/2026 13:30 UK  (E-PBIde 1.2.4 in progress)
+Last updated: 03/12/2026 14:30 UK  (E-PBIde 1.2.4 Beta)
 
 Each line gives: what it is - where to find it / its key - its file - its version.
 

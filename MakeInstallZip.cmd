@@ -5,7 +5,7 @@
 ::              see LICENSE in the project root. Not made or supported by Fantaisie Software.
 ::              [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 :: [ZC-InstallZip] New file - not part of the official PureBasic source.
-:: Last updated:	2026-11-28 UK  ([ZC-BetaPack] the README says BETA, Windows only, E-PBIde's own settings folder, reports in the forum, the source on request (the source: github.com/sZebuddi/E-PBIde); 2026-11-14 UK  ([ZC-GarbageInspector] ZC_FreeCheck.exe renamed ZC_GarbageInspector.exe; before: 2026-11-13 [ZC-FreeCheck]; 2026-11-10 [ZC-Tools] + ZC_Tools\ the standalone tools)
+:: Last updated:	2026-12-03 14:30 UK  ([ZC-Release124] + Help\E-PBIde_Advanced_C_Options_Guide.pdf); 2026-11-28 UK  ([ZC-BetaPack] the README says BETA, Windows only, E-PBIde's own settings folder, reports in the forum, the source on request (the source: github.com/sZebuddi/E-PBIde); 2026-11-14 UK  ([ZC-GarbageInspector] ZC_FreeCheck.exe renamed ZC_GarbageInspector.exe; before: 2026-11-13 [ZC-FreeCheck]; 2026-11-10 [ZC-Tools] + ZC_Tools\ the standalone tools)
 :: --------------------------------------------------------------------------------------------
 :: ************************************************************************
 :: *  MakeInstallZip.cmd  -  the built E-PBIde files in one .zip, in      *
@@ -21,6 +21,7 @@
 ::      Themes\SilkTheme.zip                        the IDE's icon theme (rebuilt by the build)
 ::      Help\E-PBIde-Guide.pdf                      [ZC-GuideMenu] the guide, for Help > E-PBIde Guide (PDF)
 ::      Help\Module_DarkMode.pdf                    [ZC-GuideMenu] the DarkMode reference, for Help > DarkMode Reference (PDF)
+::      Help\E-PBIde_Advanced_C_Options_Guide.pdf   [ZC-Release124] the Advanced C Options guide, for Help > Help Files
 ::  plus E-PBIde-README.txt (what it is, how to install / go back, licence),
 ::  and zips them with these folder paths into
 ::      Build\Package\E-PBIde-YYYY-MM-DD-install.zip
@@ -102,6 +103,15 @@ if exist "%PB_HOME%\Help\Module_DarkMode.pdf" (
 ) else (
 	echo    -  not found, left out: Help\Module_DarkMode.pdf
 )
+:: [ZC-Release124] the Advanced C Options guide, the same way (its source copy is in the source folder)
+if exist "%PB_HOME%\Help\E-PBIde_Advanced_C_Options_Guide.pdf" (
+	call :maybe "Help\E-PBIde_Advanced_C_Options_Guide.pdf"
+) else if exist "%SRC%E-PBIde_Advanced_C_Options_Guide.pdf" (
+	mkdir "%STAGE%\Help" 2>nul
+	copy /Y "%SRC%E-PBIde_Advanced_C_Options_Guide.pdf" "%STAGE%\Help\E-PBIde_Advanced_C_Options_Guide.pdf" >nul && echo    +  Help\E-PBIde_Advanced_C_Options_Guide.pdf
+) else (
+	echo    -  not found, left out: Help\E-PBIde_Advanced_C_Options_Guide.pdf
+)
 
 :: ---- 2. the read-me inside the zip ----------------------------------------
 
@@ -140,6 +150,7 @@ if exist "%PB_HOME%\Help\Module_DarkMode.pdf" (
 	echo   Themes\SilkTheme.zip                   the IDE's icon theme
 	echo   Help\E-PBIde-Guide.pdf                 the guide ^(Help ^> E-PBIde Guide^)
 	echo   Help\Module_DarkMode.pdf               the DarkMode module / library reference ^(Help ^> DarkMode Reference^)
+	echo   Help\E-PBIde_Advanced_C_Options_Guide.pdf   Compiler ^> Advanced C Options - for advanced programmers ^(Help ^> Help Files^)
 	echo   ZC_Tools\                              Code Styler, Translate, Flow Chart, Garbage Inspector for Tools ^> Configure Tools ^(see its README^)
 	echo   ^(the DarkMode, Help and ZC_Tools files only when they were built^)
 	echo.

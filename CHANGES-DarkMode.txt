@@ -3773,8 +3773,11 @@ when it isn't already (Module_DarkMode.pbi).
 [ZC-LogsOut] (30/11/2026) The temporary %TEMP%\ZC-Toolbar.txt log is gone: ZC_TB_Log() (Common.pb) and its 52 calls
 ([ZC-TbLog] from 5 Nov, [ZC-ApplyTime] from today) in Preferences.pb, ToolsPanel.pb, UserInterface.pb, ZC_Toolbar.pb v10.
 
-E-PBIde 1.2.4 Beta (in progress)
---------------------------------
+E-PBIde 1.2.4 Beta (03/12/2026) - Advanced C Options, and toolbar pictures from .ico files
+-----------------------------------------------------------------------------------------
+
+[ZC-Release124] (03/12/2026) E-PBIde 1.2.4 Beta: version number, README, the Advanced C Options guide in the install zip
+(MakeInstallZip.cmd) and in the repo (E-PBIde_Advanced_C_Options_Guide.pdf). ZC_Version.pbi, version.txt.
 
 [ZC-TcWarnFit] (03/12/2026) Advanced C Options 2.3: the warning's text box is measured before the window opens (the
 text wrapped to 640 wide, in the gadget font, DPI-aware), so the last lines are no longer cut off. ZC_Toolchain.pb,

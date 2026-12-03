@@ -4,7 +4,7 @@
 ::              see LICENSE in the project root. Not made or supported by Fantaisie Software.
 ::              [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 :: [ZC-DarkMode] New file - not part of the official PureBasic source.
-:: Last updated: 2026-11-13 UK  [ZC-DbgOnly] DARKIDE_DEBUGGER_ONLY=1 builds and installs only the debugger  (09/11 [ZC-Features] %DARKIDE_FEATURES% on the IDE compile line)
+:: Last updated: 2026-12-03 14:30 UK  [ZC-Release124] + the Advanced C Options guide into Help  (2026-11-13 [ZC-DbgOnly] DARKIDE_DEBUGGER_ONLY=1 builds and installs only the debugger  (09/11 [ZC-Features] %DARKIDE_FEATURES% on the IDE compile line))
 setlocal EnableExtensions
 
 :: ************************************************************************
@@ -267,6 +267,11 @@ if not exist "%SRC%DarkModeLib\Module_DarkMode.pdf" goto darkguide_done
 copy /Y "%SRC%DarkModeLib\Module_DarkMode.pdf" "%PB_HOME%\Help\Module_DarkMode.pdf" >nul || goto copy_failed
 echo    DarkMode ref : %PB_HOME%\Help\Module_DarkMode.pdf
 :darkguide_done
+:: [ZC-Release124] the Advanced C Options guide, for Help > Help Files (PDF)
+if not exist "%SRC%E-PBIde_Advanced_C_Options_Guide.pdf" goto tcguide_done
+copy /Y "%SRC%E-PBIde_Advanced_C_Options_Guide.pdf" "%PB_HOME%\Help\E-PBIde_Advanced_C_Options_Guide.pdf" >nul || goto copy_failed
+echo    C Options    : %PB_HOME%\Help\E-PBIde_Advanced_C_Options_Guide.pdf
+:tcguide_done
 
 :: [ZC-RustSearch] the Rust project search DLL, next to PureBasic.exe (the IDE works without it, just slower)
 :: [ZC-BuildApp] ZC_NODLL=1: leave it out (and take away an old one, so the IDE really uses its own search)

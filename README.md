@@ -4,7 +4,7 @@ An enhanced build of the [PureBasic](https://www.purebasic.com) IDE, made by **Z
 [PureBasic IDE](https://github.com/fantaisie-software/purebasic): a dark theme and a long list of extras.
 Not made or supported by Fantaisie Software.
 
-**Download (1.2.3 Beta):** [E-PBIde-1.2.3-Beta-install.zip](https://github.com/sZebuddi/E-PBIde/raw/main/downloads/E-PBIde-1.2.3-Beta-install.zip)
+**Download (1.2.4 Beta):** [E-PBIde-1.2.4-Beta-install.zip](https://github.com/sZebuddi/E-PBIde/raw/main/downloads/E-PBIde-1.2.4-Beta-install.zip)
 
 ## Before you start
 
@@ -19,7 +19,7 @@ Not made or supported by Fantaisie Software.
 1. Close PureBasic.
 2. In your PureBasic folder, keep a copy of `PureBasic.exe` and `Compilers\PBDebugger.exe` (e.g. rename them to `PureBasic_original.exe` / `PBDebugger_original.exe`).
 3. Unzip everything into your PureBasic folder, with its folders, and let it replace those two files.
-4. Start `PureBasic.exe` - the title bar shows `[E-PBIde 1.2.3 Beta ...]`.
+4. Start `PureBasic.exe` - the title bar shows `[E-PBIde 1.2.4 Beta ...]`.
 
 **Portable:** start it with `PureBasic.exe /PORTABLE` and every setting (PureBasic's and E-PBIde's own) stays in the program folder - nothing goes to `%APPDATA%`.
 
@@ -42,6 +42,14 @@ Everything needed to build E-PBIde is in this repo, the same way it's built for 
 `SetupEPBIde.cmd` does the same build in a console window, without the Builder.
 
 The source here can be a little ahead of the last install zip: fixes go in as they're made, and the zip comes with the next release.
+
+## New in 1.2.4
+
+- **Compiler > Advanced C Options** - **for advanced programmers only.** Runs PureBasic's own C tools (gcc, lld-link, polink, pbcompilerc), plus ar and clang if you have them, as steps you write with your own flags: static libs for `ImportC`, DLLs for `OpenLibrary`, your own gcc flags on PureBasic's generated C, debug builds with a PDB for x64dbg / WinDbg / Visual Studio, small no-CRT C programs. 9 tested presets built in; each preset remembers its input files; the steps run in a thread. The guide: *Help > Help Files > E-PBIde_Advanced_C_Options_Guide*.
+  - It is for programmers who already know C, compilers and linkers. **We fix bugs in the tool itself; we don't teach C, debug your own C code or work out flags for your project.** Not supported by Fantaisie Software - please report its problems to us, not to them.
+  - The window shows its warnings the first time it opens after each IDE start, until you tick *"I understand, and use it at my own risk - don't show this again"*.
+  - Optional: untick it in the E-PBIde Builder to leave it out.
+- **Toolbar pictures from .ico files show again** (Preferences > Toolbar > Icon File), and the Icon File's path is shown whole (le_magn's report)
 
 ## New in 1.2.3
 
