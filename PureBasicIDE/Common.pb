@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-MapNameSize] #GADGET_Preferences_ZCMapNameSize, giZCMapNamePt; [ZC-Toolchain] #MENU_ZCToolchain, #ZC_Event_TcLog / TcDone); before: 2026-12-01 ([ZC-FontsPage] one more Preferences page; [ZC-FontSample] [ZC-PanelFont] gadgets, fonts, globals); before: 2026-11-30 ([ZC-TbModern] Modern toolbar icons; [ZC-PanelKeep] keep the tool panels on Apply; [ZC-HexBoth] decimal and hex together in the Variable Viewer); before: ([ZC-Report] #MENU_ZCReport); 2026-11-29 ([ZC-SpeedWorth] #MARKER_LastIssue 9 (was 10): marker 10 is the Linter's teal bulb); 2026-11-28 ([ZC-BulbSize] #GADGET_Preferences_ZCBulbSize, giZCBulbSize; [ZC-QuickFix] #MENU_ZCQuickFix (Ctrl+.), #MENU_ZCQuickFirst - Last / Ignore / Check, #ZC_Event_QuickFix); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-Spell] #INDICATOR_ZCSpell, #MENU_ZCSpell...; [ZC-ReplFiles] #MENU_ZCReplFiles; [ZC-SnipGroups] #MENU_ZCSnipMenu; [ZC-SnipSave] #MENU_ZCSnipSave; [ZC-SnipKey] #MENU_ZCSnipInsert, #MENU_ZCSnipFirst - Last; [ZC-Snippets] #MENU_ZCSnippets, #INDICATOR_ZCSnippet; [ZC-Extract] #MENU_ZCExtract; [ZC-LintFix] #MENU_ZCLintFix / Ignore / Go; [ZC-NavNoHelp] #MENU_ZCHelpWord out; [ZC-Format] #MENU_ZCFormat); 2026-11-24 ([ZC-NavMenu] right-click menu items, Highlight indicator, Peek flag; [ZC-Navigate] menu items, References tab gadgets, its event, the right-click position; [ZC-ProcFilter] the Procedure Browser filter's Regex tick box; [ZC-LintList] the Linter list's gadgets; [ZC-LintKey] #MENU_ZCLint, #MENU_ZCCleanup moved into the shortcut items; [ZC-LogTabs] the tabs; [ZC-Console] the console hooked in); 2026-11-23 ([ZC-ExpSearch] Explorer search gadgets, timer, event, global; [ZC-ExpOpen] #MENU_ZCOpenExplorer, giZCExpPopupPos; [ZC-ExpMenu] #MENU_ZCExpCopyPath / InsertPath); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option; [ZC-LintView] Linter notes left of the log); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-TplSearch] Templates search row, [ZC-TplResults] its results list, [ZC-TplThread] search thread, [ZC-TplFast] its timer); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars: switches, timer, indicator, event); 2026-11-17 ([ZC-Switches] Preferences gadgets + globals); 2026-11-16 ([ZC-Palette] #MENU_ZCPalette, [ZC-XmlPreview] #MENU_ZCXmlPreview); 2026-11-15 ([ZC-Swatch] #INDICATOR_ZCSwatch); 2026-11-13 ([ZC-FlowBtn] the debugger's Flow Chart button; 2026-11-11 [ZC-ModTpl]; 2026-11-10 [ZC-Tools] the Code Styler options moved to ZC_CodeStyleOpts.pbi).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-StartStopLog] ZC_StartStopLog(); [ZC-MapNameSize] #GADGET_Preferences_ZCMapNameSize, giZCMapNamePt; [ZC-Toolchain] #MENU_ZCToolchain, #ZC_Event_TcLog / TcDone); before: 2026-12-01 ([ZC-FontsPage] one more Preferences page; [ZC-FontSample] [ZC-PanelFont] gadgets, fonts, globals); before: 2026-11-30 ([ZC-TbModern] Modern toolbar icons; [ZC-PanelKeep] keep the tool panels on Apply; [ZC-HexBoth] decimal and hex together in the Variable Viewer); before: ([ZC-Report] #MENU_ZCReport); 2026-11-29 ([ZC-SpeedWorth] #MARKER_LastIssue 9 (was 10): marker 10 is the Linter's teal bulb); 2026-11-28 ([ZC-BulbSize] #GADGET_Preferences_ZCBulbSize, giZCBulbSize; [ZC-QuickFix] #MENU_ZCQuickFix (Ctrl+.), #MENU_ZCQuickFirst - Last / Ignore / Check, #ZC_Event_QuickFix); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-Spell] #INDICATOR_ZCSpell, #MENU_ZCSpell...; [ZC-ReplFiles] #MENU_ZCReplFiles; [ZC-SnipGroups] #MENU_ZCSnipMenu; [ZC-SnipSave] #MENU_ZCSnipSave; [ZC-SnipKey] #MENU_ZCSnipInsert, #MENU_ZCSnipFirst - Last; [ZC-Snippets] #MENU_ZCSnippets, #INDICATOR_ZCSnippet; [ZC-Extract] #MENU_ZCExtract; [ZC-LintFix] #MENU_ZCLintFix / Ignore / Go; [ZC-NavNoHelp] #MENU_ZCHelpWord out; [ZC-Format] #MENU_ZCFormat); 2026-11-24 ([ZC-NavMenu] right-click menu items, Highlight indicator, Peek flag; [ZC-Navigate] menu items, References tab gadgets, its event, the right-click position; [ZC-ProcFilter] the Procedure Browser filter's Regex tick box; [ZC-LintList] the Linter list's gadgets; [ZC-LintKey] #MENU_ZCLint, #MENU_ZCCleanup moved into the shortcut items; [ZC-LogTabs] the tabs; [ZC-Console] the console hooked in); 2026-11-23 ([ZC-ExpSearch] Explorer search gadgets, timer, event, global; [ZC-ExpOpen] #MENU_ZCOpenExplorer, giZCExpPopupPos; [ZC-ExpMenu] #MENU_ZCExpCopyPath / InsertPath); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option; [ZC-LintView] Linter notes left of the log); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-TplSearch] Templates search row, [ZC-TplResults] its results list, [ZC-TplThread] search thread, [ZC-TplFast] its timer); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars: switches, timer, indicator, event); 2026-11-17 ([ZC-Switches] Preferences gadgets + globals); 2026-11-16 ([ZC-Palette] #MENU_ZCPalette, [ZC-XmlPreview] #MENU_ZCXmlPreview); 2026-11-15 ([ZC-Swatch] #INDICATOR_ZCSwatch); 2026-11-13 ([ZC-FlowBtn] the debugger's Flow Chart button; 2026-11-11 [ZC-ModTpl]; 2026-11-10 [ZC-Tools] the Code Styler options moved to ZC_CodeStyleOpts.pbi).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -3011,6 +3011,56 @@ Procedure ZC_DebugTime(sLog.s, sStep.s, qStart.q, iMinMs.i = 20)
 
 EndProcedure
 ; [ZC-DebugLog] end ---------------------------------------------------------------------------
+
+; [ZC-StartStopLog] added 03/12/2026 - a diagnostic: when the IDE starts and closes, to the millisecond, one line each
+; into ZC_StartStop.log next to PureBasic.exe - only while that file exists (create an empty one to switch it on,
+; delete it to switch it off), so nobody else gets it. Each line: the time, the process number, what happened, and the
+; ms since Windows created this process. "started" also gives the time Windows created it: the gap from the last
+; "closed" to that shows how long Windows (e.g. a virus scan of a new exe) held the start back.
+CompilerIf #CompileWindows	; SYSTEMTIME is Windows only
+Procedure.s sZC_SysTimeText(*stTime.SYSTEMTIME)
+	ProcedureReturn Str(*stTime\wYear) + "-" + RSet(Str(*stTime\wMonth), 2, "0") + "-" + RSet(Str(*stTime\wDay), 2, "0") + " " +
+	                RSet(Str(*stTime\wHour), 2, "0") + ":" + RSet(Str(*stTime\wMinute), 2, "0") + ":" + RSet(Str(*stTime\wSecond), 2, "0") + "." +
+	                RSet(Str(*stTime\wMilliseconds), 3, "0")
+EndProcedure
+CompilerEndIf
+
+Procedure ZC_StartStopLog(sEvent.s)
+
+	CompilerIf #CompileWindows
+		Protected sFile.s = GetPathPart(ProgramFilename()) + "ZC_StartStop.log"
+		Protected stNow.SYSTEMTIME, stCreate.SYSTEMTIME
+		Protected ftCreate.FILETIME, ftExit.FILETIME, ftKernel.FILETIME, ftUser.FILETIME, ftLocal.FILETIME, ftNow.FILETIME
+		Protected qSince.q = -1, sLine.s, iFile.i
+
+		If FileSize(sFile) < 0		; switched off: no log file
+			ProcedureReturn
+		EndIf
+
+		GetLocalTime_(@stNow)
+		GetSystemTimeAsFileTime_(@ftNow)
+		sLine = sZC_SysTimeText(@stNow) + #TAB$ + "PID " + Str(GetCurrentProcessId_()) + #TAB$ + LSet(sEvent, 16)
+
+		If GetProcessTimes_(GetCurrentProcess_(), @ftCreate, @ftExit, @ftKernel, @ftUser)
+			qSince = (PeekQ(@ftNow) - PeekQ(@ftCreate)) / 10000		; 100 ns steps -> ms
+			sLine + #TAB$ + "+" + Str(qSince) + " ms since the process was created"
+
+			If sEvent = "started" And FileTimeToLocalFileTime_(@ftCreate, @ftLocal) And FileTimeToSystemTime_(@ftLocal, @stCreate)
+				sLine + " (created " + sZC_SysTimeText(@stCreate) + ")"
+			EndIf
+
+		EndIf
+
+		iFile = OpenFile(#PB_Any, sFile, #PB_File_Append)
+
+		If iFile
+			WriteStringN(iFile, sLine)
+			CloseFile(iFile)
+		EndIf
+
+	CompilerEndIf
+
+EndProcedure
 Global FindSelectionShown = -1 ; [ZC-SpeedFindBox] what the Find window's "Selection only" box shows (1 = a selection, -1 = not known)
 #FindOpacity = 50      ; [ZC-FindStay] how much of the Find window shows when not in use (% visible, fixed)
 

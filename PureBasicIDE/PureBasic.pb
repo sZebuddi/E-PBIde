@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-Toolchain] ZC_Toolchain.pb declared and included); before: 2026-12-01 ([ZC-MenuFontOwn] ZC_MenuFont_Apply() at start); before: 2026-11-29 ([ZC-Report] ZC_Report.pb included); 2026-11-28 ([ZC-BulbMargin] Declare ZC_Rules_SetupMargin() (was iZC_Rules_MarginWidth()); [ZC-QuickFix] ZC_QuickFix.pb included, its Declares, ZC_QF_Free() at shutdown); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-LogTabs] ZC_LogTabs.pb, #ZC_LogTabs / #ZC_LogUnit / tab numbers; [ZC-Console] ZC_Console.pb included; 2026-11-23 [ZC-ShellMenu] ZC_ExpShellMenu.pb included; [ZC-ExpSearch] ZC_ExpSearch.pb included, freed at shutdown); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-11 ([ZC-ModTpl], [ZC-Versions]).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-StartStopLog] start / window / closing / closed logged; [ZC-Toolchain] ZC_Toolchain.pb declared and included); before: 2026-12-01 ([ZC-MenuFontOwn] ZC_MenuFont_Apply() at start); before: 2026-11-29 ([ZC-Report] ZC_Report.pb included); 2026-11-28 ([ZC-BulbMargin] Declare ZC_Rules_SetupMargin() (was iZC_Rules_MarginWidth()); [ZC-QuickFix] ZC_QuickFix.pb included, its Declares, ZC_QF_Free() at shutdown); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-LogTabs] ZC_LogTabs.pb, #ZC_LogTabs / #ZC_LogUnit / tab numbers; [ZC-Console] ZC_Console.pb included; 2026-11-23 [ZC-ShellMenu] ZC_ExpShellMenu.pb included; [ZC-ExpSearch] ZC_ExpSearch.pb included, freed at shutdown); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-11 ([ZC-ModTpl], [ZC-Versions]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ; --------------------------------------------------------------------------------------------
 
@@ -403,6 +403,8 @@ XIncludeFile "Debugging.pb"
 ;
 
 ParseCommandline()
+
+ZC_StartStopLog("started")		; [ZC-StartStopLog] added 03/12/2026 (only while ZC_StartStop.log exists next to PureBasic.exe)
 
 If CommandlineBuild
 	OpenConsole()
@@ -846,6 +848,7 @@ qZCStep = ElapsedMilliseconds()		; [ZC-SpeedStartup]
 CloseSplashScreen()
 
 ZC_DebugTime("Startup", "splash screen closed", qZCStep, 0)	; [ZC-SpeedStartup]
+ZC_StartStopLog("window shown")		; [ZC-StartStopLog] added 03/12/2026 - the IDE is ready to use
 
 FlushEvents()
 
@@ -988,6 +991,8 @@ Until QuitIDE
 ;- Editor end
 
 ShutdownIDE()
+
+ZC_StartStopLog("closed")		; [ZC-StartStopLog] added 03/12/2026 - everything saved and freed, the process ends now
 
 End
 
@@ -1165,6 +1170,8 @@ EndProcedure
 
 
 Procedure ShutdownIDE()
+	
+	ZC_StartStopLog("closing")		; [ZC-StartStopLog] added 03/12/2026
 	
 	; This is now packed in a procedure, so the #WM_ENDSESSION message
 	; can call it as well for an orderly shutdown.
