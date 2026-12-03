@@ -297,8 +297,11 @@
 					<!-- [ZC-Minimap2] added - a narrower minimap, and its hover preview -->
 					<checkbox id="#GADGET_Preferences_ZCMapNarrow"		lang="Preferences:ZCMapNarrow" />
 					<checkbox id="#GADGET_Preferences_ZCMapPreview"		lang="Preferences:ZCMapPreview" />
-					<!-- [ZC-Minimap3] added - procedure names on the minimap -->
-					<checkbox id="#GADGET_Preferences_ZCMapNames"		lang="Preferences:ZCMapNames" />
+					<!-- [ZC-Minimap3] added - procedure names on the minimap  [ZC-MapNameSize] + their size beside it (same row: the page is no taller) -->
+					<hbox expand="no" spacing="8">
+						<checkbox id="#GADGET_Preferences_ZCMapNames"		lang="Preferences:ZCMapNames" />
+						<combobox id="#GADGET_Preferences_ZCMapNameSize"	width="70" />
+					</hbox>
 					<!-- [ZC-Minimap12] added - the Procedures panel preview: the whole procedure or 14 lines -->
 					<checkbox id="#GADGET_Preferences_ZCMapPeekWhole"	lang="Preferences:ZCMapPeekWhole" />
                   <checkbox id="#GADGET_Preferences_AlwaysHideLog"   lang="Preferences:AlwaysHideLog" />

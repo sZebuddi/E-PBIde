@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit edb9c0e of 2026-10-08. Last modified 2026-11-25 08:30 ([ZC-SBuild] the refresh signature built with the StringBuilder, timed on its own); 2026-11-25 08:16 ([ZC-SpeedVarW] the one-off 185 ms re-layout on the first fill skipped when the panel is already as wide as it needs); 2026-11-24 13:52 ([ZC-VarTipLeft] the hover box opens at the list's left; [ZC-VarProcName] compact view: name.type -> ProcName(); [ZC-VarLegend] legend for the Check dots under the list; [ZC-SpeedVarShow] 2026-11-23); 2026-11-22 ([ZC-VarFont] its own font option); 2026-11-21 ([ZC-VarStart] Variable panel start-up option); 2026-11-20 ([ZC-VarJumpArrow] double-click: line 4th from the top + fading arrow; [ZC-VarProcName] compact: locals show their procedure).
+;  Based on fantaisie-software/purebasic, branch devel, commit edb9c0e of 2026-10-08. Last modified 2026-12-03 15:30 ([ZC-VarPanelColors] the whole panel (background, title, legend) in the Tools panel colours - the legend was black in light mode); 2026-11-25 08:30 ([ZC-SBuild] the refresh signature built with the StringBuilder, timed on its own); 2026-11-25 08:16 ([ZC-SpeedVarW] the one-off 185 ms re-layout on the first fill skipped when the panel is already as wide as it needs); 2026-11-24 13:52 ([ZC-VarTipLeft] the hover box opens at the list's left; [ZC-VarProcName] compact view: name.type -> ProcName(); [ZC-VarLegend] legend for the Check dots under the list; [ZC-SpeedVarShow] 2026-11-23); 2026-11-22 ([ZC-VarFont] its own font option); 2026-11-21 ([ZC-VarStart] Variable panel start-up option); 2026-11-20 ([ZC-VarJumpArrow] double-click: line 4th from the top + fading arrow; [ZC-VarProcName] compact: locals show their procedure).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -1714,6 +1714,13 @@ Procedure.i iZC_VarLegend_Paint(iWidth.i, bDraw.b)
 			lBack = GetSysColor_(#COLOR_WINDOW)
 		EndIf
 
+		; [ZC-VarPanelColors] 03/12/2026 - the Tools panel colours when they are used: the list doesn't always report them
+		; (in light mode it gave black, so the legend was black)
+		If ToolsPanelUseColors
+			lBack	= ToolsPanelBackColor
+			lFront	= ToolsPanelFrontColor
+		EndIf
+
 	CompilerElse
 		lBack	= GetGadgetColor(iZCVarDebugList, #PB_Gadget_BackColor)
 		lFront	= GetGadgetColor(iZCVarDebugList, #PB_Gadget_FrontColor)
@@ -1803,6 +1810,28 @@ Procedure ZC_VarDebug_Resize()	; [ZC-VarDebug] title, x button and list fill the
 		; [ZC-VarCols] column widths no longer depend on the panel width, see ZC_VarDebug_ColumnWidths()
 	EndIf
 
+EndProcedure
+
+; [ZC-VarPanelColors] added 03/12/2026 - the panel's background and title in the Tools panel colours, like its list
+; (they kept the window's colours: wrong with any other colour scheme - reported by Michael Vogel); the legend is
+; painted again with them. Ticked off in Preferences: the usual colours.
+Procedure ZC_VarDock_ApplyColors()
+
+	If IsGadget(iZCVarDock) = 0 Or IsGadget(iZCVarDockTitle) = 0
+		ProcedureReturn
+	EndIf
+
+	If ToolsPanelUseColors
+		SetGadgetColor(iZCVarDock,		#PB_Gadget_BackColor,	ToolsPanelBackColor)
+		SetGadgetColor(iZCVarDockTitle,	#PB_Gadget_BackColor,	ToolsPanelBackColor)
+		SetGadgetColor(iZCVarDockTitle,	#PB_Gadget_FrontColor,	ToolsPanelFrontColor)
+	Else
+		SetGadgetColor(iZCVarDock,		#PB_Gadget_BackColor,	#PB_Default)
+		SetGadgetColor(iZCVarDockTitle,	#PB_Gadget_BackColor,	#PB_Default)
+		SetGadgetColor(iZCVarDockTitle,	#PB_Gadget_FrontColor,	#PB_Default)
+	EndIf
+
+	ZC_VarDebug_Resize()	; the legend painted again in the new colours
 EndProcedure
 
 Procedure ZC_VarDock_DrawBar()	; [ZC-VarDock] paint the drag bar like the split view's divider
@@ -2218,6 +2247,7 @@ Procedure ZC_VarDock_Create()	; [ZC-VarDock] called once by CreateGUI() while th
 		AddGadgetColumn(iZCVarDebugList,	8,	"File",			140)
 		AddGadgetColumn(iZCVarDebugList,	9,	"Path",			200)
 		ToolsPanel_ApplyColors(iZCVarDebugList)	; [ZC-VarColors] same colours and font as the tools panel (Preferences)
+		ZC_VarDock_ApplyColors()				; [ZC-VarPanelColors] the panel's background and title too
 		ZC_VarFont_Apply()						; [ZC-VarFont] its own font, if one is chosen (also sets iZCVarAppliedFont)
 		iZCVarAppliedFont	= iZC_VarFontHandle()	; [ZC-VarNoFlash3] what the new list has now [ZC-VarFont] (was ToolsPanelFontID)
 		iZCVarAppliedFront	= ToolsPanelFrontColor	; [ZC-VarNoFlash3]
@@ -2566,6 +2596,7 @@ Procedure ZC_VarDebug_DoFill()	; [ZC-VarDebug] copy the Variable Viewer's list i
 				iZCVarAppliedBack	= ToolsPanelBackColor	; [ZC-VarNoFlash3]
 				iZCVarAppliedUse	= ToolsPanelUseColors	; [ZC-VarNoFlash3]
 				ToolsPanel_ApplyColors(iZCVarDebugList)	; [ZC-VarColors] again, so a change in Preferences shows up too
+				ZC_VarDock_ApplyColors()				; [ZC-VarPanelColors] the panel's background, title and legend too
 
 				If giZCVarFont									; [ZC-VarFont] ToolsPanel_ApplyColors() puts the Tools panel's font on: ours again
 					SetGadgetFont(iZCVarDebugList, iZC_VarFontHandle())	; [ZC-VarFont]

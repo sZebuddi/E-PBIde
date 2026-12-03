@@ -5,7 +5,8 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ; [ZC-Minimap] New file - not part of the official PureBasic source. Added by Zeb & Claude.
-; Last updated:	2026-11-30 07:13 UK   (version 22) [ZC-MapYellow] procedure names on the strip in yellow (amber on a light background).
+; Last updated:	2026-12-03 15:30 UK   (version 23) [ZC-MapNameSize] the procedure names' size from Preferences > Editor (7 - 12 pt); a darker amber on a light background.
+;				2026-11-30 07:13 UK   (version 22) [ZC-MapYellow] procedure names on the strip in yellow (amber on a light background).
 ;				2026-11-29 00:55 UK   (version 21) [ZC-SpeedWorth] the Linter's teal [Speed?] bulb and notes in the preview.
 ;				2026-11-24 23:49 UK   (version 20) [ZC-NavMenu] Highlight All's marks shown too (orange, on the left edge).
 ;				2026-11-24 17:29 UK   (version 19) [ZC-LintColours] the hover preview: each Linter tag in its own colour (its own copies of the colours: it is included before ZC_Rules.pb).
@@ -60,7 +61,7 @@
 ; Not shown in split view ([ZC-DualView]), the project page or the Form Designer.
 ; --------------------------------------------------------------------------------------------
 
-#ZC_Ver_Minimap$	= "20"		; [ZC-Minimap] version: + 1 each change (in the strip's tooltip: it has no window of its own)
+#ZC_Ver_Minimap$	= "23"		; [ZC-MapNameSize] 23 (was left at 20 since v20); [ZC-Minimap] version: + 1 each change (in the strip's tooltip: it has no window of its own)
 
 #ZC_MapWidth		= 96		; width of the strip ...
 #ZC_MapWidthNarrow	= 64		; ... and when "narrow minimap" is ticked ([ZC-Minimap2])
@@ -69,7 +70,7 @@
 #ZC_MapPanelLines	= 14		; [ZC-Minimap11] lines shown for a Procedures panel entry (from the procedure's first line)
 #ZC_MapPanelMax		= 30		; [ZC-Minimap12] ... or the whole procedure, at most this many lines (Preferences > Editor)
 #ZC_MapHoverRestMs	= 350		; [ZC-Minimap11] ms the mouse rests on a Procedures panel entry before its preview shows
-#ZC_MapLabelPt		= 7			; [ZC-Minimap3] size (points) of the procedure names on the strip
+#ZC_MapLabelPt		= 7			; [ZC-Minimap3] size (points) of the procedure names on the strip - [ZC-MapNameSize] now the default: giZCMapNamePt is used
 #ZC_MapArrowMarker	= 14		; [ZC-Minimap5] Scintilla marker for the jump arrow (12 - 14 are free in Common.pb's #MARKER_ list)
 #ZC_MapArrowHold	= 3000		; [ZC-Minimap5] ms the arrow stays at full strength ...  [ZC-Minimap6] was 1500 (faded too soon)
 #ZC_MapArrowFade	= 4000		; [ZC-Minimap5] ... and ms it takes to fade out after that  [ZC-Minimap6] was 3500
@@ -619,7 +620,7 @@ Procedure ZC_MapBuildImage(iGadget.i, iW.i, iH.i)
 		If ListSize(lstLabels())
 
 			If giZCMapLabelFont = 0
-				giZCMapLabelFont = LoadFont(#PB_Any, EditorFontName$, #ZC_MapLabelPt)
+				giZCMapLabelFont = LoadFont(#PB_Any, EditorFontName$, giZCMapNamePt)	; [ZC-MapNameSize] was #ZC_MapLabelPt
 			EndIf
 
 			If giZCMapLabelFont And IsFont(giZCMapLabelFont)
@@ -630,7 +631,7 @@ Procedure ZC_MapBuildImage(iGadget.i, iW.i, iH.i)
 				If Red(iBack) + Green(iBack) + Blue(iBack) < 384
 					iColLabel = RGB(240, 210, 60)
 				Else
-					iColLabel = RGB(176, 120, 0)
+					iColLabel = RGB(128, 72, 0)		; [ZC-MapNameSize] darker (was RGB(176, 120, 0): too faint on a light yellow back)
 				EndIf
 
 				ForEach lstLabels()

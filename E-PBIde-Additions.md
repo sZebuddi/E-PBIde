@@ -1,7 +1,7 @@
 # E-PBIde - the additions (quick lookup)
 
 Written by Zeb & Claude. Kept up to date with every change.
-Last updated: 03/12/2026 14:30 UK  (E-PBIde 1.2.4 Beta)
+Last updated: 03/12/2026 15:30 UK  (E-PBIde 1.2.5 in progress)
 
 Each line gives: what it is - where to find it / its key - its file - its version.
 
@@ -18,7 +18,7 @@ Each line gives: what it is - where to find it / its key - its file - its versio
 - **Live error check** - errors found while you type, red / green status message - ZC_LiveAssist.pb - v3
 - **Parameter hints** - a procedure's parameters while you type - ZC_LiveAssist.pb - v1
 - **Change bars** - changed lines tinted or marked with thin bars (your choice) - ZC_LiveAssist.pb - v3
-- **Minimap** - the code minimap beside the editor, with the Linter's tag colours, Highlight All ticks and yellow procedure names - ZC_Minimap.pb - v22
+- **Minimap** - the code minimap beside the editor, with the Linter's tag colours, Highlight All ticks and yellow procedure names, their size 7 - 12 pt (Preferences > Editor) - ZC_Minimap.pb - v23
 - **File header** - a header in new files (date, PB version, OS, user), Amended lines and the save history - ZC_FileHeader.pb - v16 (its text goes into the editor from its own buffer, so a save can no longer write junk into the header)
 - **Dual view** - the same source in two views - ZC_DualView.pb - v1
 - **Spell check** - comments and strings, British English: a wavy red line under misspelt words; right-click one for suggestions, Add to my words (ZC_SpellUser.txt), Ignore; Edit > Spell Check Comments turns it on / off - ZC_Spell.pb + ZC_SpellWords.txt - v2
@@ -73,7 +73,7 @@ Each line gives: what it is - where to find it / its key - its file - its versio
 - **Panel zones** - slot docking: Left / Right / Bottom chosen in Preferences - ZC_Zones.pb - v2
 - **Log tabs** - Log | Linter | Console | References as tabs - ZC_LogTabs.pb; the tab with new results comes forward by itself (Find All and debugger messages -> Log, Run Linter -> Linter, Find All References -> References) - v7
 - **Console** - a real console (cmd, PowerShell option; Linux: your shell) in the log's place - ZC_Console.pb - v5
-- **Variable panel** - variables beside the editor - VariableViewer.pb
+- **Variable panel** - variables beside the editor; all of it (background, title, legend) in the Tools panel colours [ZC-VarPanelColors] - VariableViewer.pb
 - **Procedure Browser filter** - plain text, * ? wildcards, or a regex (Regex tick box) - ProcedureBrowser.pb - v1
 - **Explorer search** - regex search + Open in Explorer panel, Copy Path / Insert Path at Cursor - ZC_ExpSearch.pb - v5
 - **Explorer shell menu** - the Windows right-click menu in the Explorer panel - ZC_ExpShellMenu.pb - v2
@@ -94,7 +94,7 @@ Each line gives: what it is - where to find it / its key - its file - its versio
 - **Global font** - the Fonts page's first row: one font and size for every row (ticked: the Code rows too) [ZC-FontsAll] (1.2.3)
 - **Menu font** - the drop-down menus and the menu bar (File, Edit ...) in their own font, Alt+letters still work (dark mode) - Preferences.pb, Module_DarkMode.pbi 0.3.5 [ZC-MenuFontOwn] [ZC-MenuBarFont] (1.2.3)
 - **Toolbar font** - the text under the toolbar icons - ZC_Toolbar.pb [ZC-TbFontOwn] (1.2.3)
-- **Windows font** - a font and size for the dialogs, Preferences, debugger windows and the tabs; a change reaches the open main window too, and the Preferences window never grows past the screen - Preferences.pb [ZC-UIFont] [ZC-UIFontLive] [ZC-PrefFit]
+- **Windows font** - a font and size for the dialogs, Preferences, debugger windows and the tabs; a change reaches the open main window too, and the Preferences window never grows past the screen, with the usual font too - Preferences.pb [ZC-UIFont] [ZC-UIFontLive] [ZC-PrefFit] [ZC-PrefFitAll]
 - **Quick Apply** - a font change no longer makes the Tools panels again (10 s -> 1 s); the Templates tree gets a new font when its tab is opened - ToolsPanel.pb, WindowsMisc.pb [ZC-PanelFont] [ZC-PanelFontLater] (1.2.3)
 - **Its own settings folder** - %APPDATA%\E-PBIde\ (Linux / Mac: ~/.e-pbide/), so it never changes a normal PureBasic IDE's settings; the first start copies the PureBasic settings folder in - PureBasicConfigPath.pb - [ZC-OwnSettings], 28/11/2026
 - **E-PBIde.prefs** - a safety copy of E-PBIde's settings beside PureBasic.prefs - Preferences.pb - [ZC-KeepPrefs]

@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-01 ([ZC-FontsPage] [ZC-FontSample] Editor > Fonts with samples; [ZC-UIFontLive] a new windows font on the open main window; [ZC-PrefFit] this window no bigger than the screen; [ZC-MenuFontOwn] the menus' own font; [ZC-FontsAll] Global font row; [ZC-TbFontOwn] the toolbar's own font; [ZC-PanelFont]; [ZC-PrefTime] Apply timing log - temporary, taken out 02/12); before: 2026-11-30 ([ZC-LogsOut] the temporary Apply timing log lines removed; [ZC-UIFont] Windows font; [ZC-TbModern] Modern toolbar icons; [ZC-PanelKeep] keep the tool panels on Apply; [ZC-HexBoth] decimal and hex together in the Variable Viewer); before: ([ZC-BulbSize] the Linter light bulb size: read, write, the Editor page combo box); 2026-11-24 ([ZC-LogTabs] ZCLogTab; [ZC-Console] the console hooked in); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-PanelSwap] side swap keeps the panel width); 2026-11-17 ([ZC-Switches] on / off for the new extras); 2026-11-13 ([ZC-AlignEq3] [ZC-BlankGroups] AlignPlus, BlankComments, BlankGroups; [ZC-AlignEq] AlignEquals; [ZC-KeepPrefs] E-PBIde.prefs keeps our settings safe from other IDEs; before: [ZC-ModTpl] v6).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-MapNameSize] the minimap names' size; [ZC-PrefFitAll] the window fits the screen with the usual font too); 2026-12-01 ([ZC-FontsPage] [ZC-FontSample] Editor > Fonts with samples; [ZC-UIFontLive] a new windows font on the open main window; [ZC-PrefFit] this window no bigger than the screen; [ZC-MenuFontOwn] the menus' own font; [ZC-FontsAll] Global font row; [ZC-TbFontOwn] the toolbar's own font; [ZC-PanelFont]; [ZC-PrefTime] Apply timing log - temporary, taken out 02/12); before: 2026-11-30 ([ZC-LogsOut] the temporary Apply timing log lines removed; [ZC-UIFont] Windows font; [ZC-TbModern] Modern toolbar icons; [ZC-PanelKeep] keep the tool panels on Apply; [ZC-HexBoth] decimal and hex together in the Variable Viewer); before: ([ZC-BulbSize] the Linter light bulb size: read, write, the Editor page combo box); 2026-11-24 ([ZC-LogTabs] ZCLogTab; [ZC-Console] the console hooked in); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintFont] Linter notes font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-21 ([ZC-VarStart] Variable panel start-up option, [ZC-PanelSwap] side swap keeps the panel width); 2026-11-17 ([ZC-Switches] on / off for the new extras); 2026-11-13 ([ZC-AlignEq3] [ZC-BlankGroups] AlignPlus, BlankComments, BlankGroups; [ZC-AlignEq] AlignEquals; [ZC-KeepPrefs] E-PBIde.prefs keeps our settings safe from other IDEs; before: [ZC-ModTpl] v6).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -1522,6 +1522,12 @@ Procedure LoadPreferences()
 	iZCMapNarrow		= ReadPreferenceLong("ZCMapNarrow",		0)	; [ZC-Minimap2] added - off unless ticked
 	iZCMapPreview		= ReadPreferenceLong("ZCMapPreview",	1)	; [ZC-Minimap2] added - on unless unticked
 	iZCMapNames			= ReadPreferenceLong("ZCMapNames",		1)	; [ZC-Minimap3] added - on unless unticked
+	giZCMapNamePt		= ReadPreferenceLong("ZCMapNamePt",		7)	; [ZC-MapNameSize] added 03/12/2026
+
+	If giZCMapNamePt < 7 Or giZCMapNamePt > 12	; [ZC-MapNameSize] a bad value in the file
+		giZCMapNamePt = 7
+	EndIf
+
 	iZCMapPeekWhole		= ReadPreferenceLong("ZCMapPeekWhole",	1)	; [ZC-Minimap12] added - on unless unticked
   ProfilerRunAtStart         = ReadPreferenceLong("ProfilerRunAtStart", 1)
   
@@ -2313,6 +2319,7 @@ Procedure SavePreferences()
 		WritePreferenceLong("ZCMapNarrow",		iZCMapNarrow)		; [ZC-Minimap2] added
 		WritePreferenceLong("ZCMapPreview",		iZCMapPreview)		; [ZC-Minimap2] added
 		WritePreferenceLong("ZCMapNames",		iZCMapNames)		; [ZC-Minimap3] added
+		WritePreferenceLong("ZCMapNamePt",		giZCMapNamePt)		; [ZC-MapNameSize] added 03/12/2026
 		WritePreferenceLong("ZCMapPeekWhole",	iZCMapPeekWhole)	; [ZC-Minimap12] added
     WritePreferenceLong("ProfilerRunAtStart",     ProfilerRunAtStart)
     WritePreferenceLong("ProfilerX",              ProfilerX)
@@ -2501,6 +2508,7 @@ Procedure IsPreferenceChanged()
 	If iZCMapNarrow		<> GetGadgetState(#GADGET_Preferences_ZCMapNarrow)		: ProcedureReturn 1 : EndIf	; [ZC-Minimap2] added
 	If iZCMapPreview	<> GetGadgetState(#GADGET_Preferences_ZCMapPreview)		: ProcedureReturn 1 : EndIf	; [ZC-Minimap2] added
 	If iZCMapNames		<> GetGadgetState(#GADGET_Preferences_ZCMapNames)		: ProcedureReturn 1 : EndIf	; [ZC-Minimap3] added
+	If giZCMapNamePt	<> GetGadgetState(#GADGET_Preferences_ZCMapNameSize) + 7	: ProcedureReturn 1 : EndIf	; [ZC-MapNameSize] item 0 = 7 pt
 	If iZCMapPeekWhole	<> GetGadgetState(#GADGET_Preferences_ZCMapPeekWhole)	: ProcedureReturn 1 : EndIf	; [ZC-Minimap12] added
   If AutoOpenHistory           <> GetGadgetState(#GADGET_Preferences_HistoryWindowOpen): ProcedureReturn 1: EndIf
   If AutoOpenWatchlist         <> GetGadgetState(#GADGET_Preferences_WatchlistWindowOpen): ProcedureReturn 1: EndIf
@@ -3142,6 +3150,12 @@ Procedure ApplyPreferences()
 	
 	iZCMapPreview		= GetGadgetState(#GADGET_Preferences_ZCMapPreview)	; [ZC-Minimap2] added
 	iZCMapNames			= GetGadgetState(#GADGET_Preferences_ZCMapNames)	; [ZC-Minimap3] added (the bars are drawn again by ZC_MinimapRefresh below)
+	giZCMapNamePt		= GetGadgetState(#GADGET_Preferences_ZCMapNameSize) + 7	; [ZC-MapNameSize] added 03/12/2026 - the font is loaded again by ZC_MinimapRefresh below
+
+	If giZCMapNamePt < 7 Or giZCMapNamePt > 12	; [ZC-MapNameSize] nothing chosen
+		giZCMapNamePt = 7
+	EndIf
+
 	iZCMapPeekWhole		= GetGadgetState(#GADGET_Preferences_ZCMapPeekWhole)	; [ZC-Minimap12] added
 
 	; [ZC-Minimap] added - switched on / off: lay the editor out again  [ZC-Minimap2] also when narrow changed
@@ -3816,8 +3830,42 @@ Procedure ZC_PrefFit_WorkArea()
 	CompilerEndIf
 EndProcedure
 
+; [ZC-PrefFitAll] added 03/12/2026 - the usual font of the windows (Windows' message font) and its size in points
+Procedure.s sZC_PrefFit_UsualFont(*piSize.Integer)
+	*piSize\i = 0
+
+	CompilerIf #CompileWindows
+		Protected stMetrics.NONCLIENTMETRICS, iDC.i, iDpi.i
+
+		stMetrics\cbSize = SizeOf(NONCLIENTMETRICS)
+
+		If SystemParametersInfo_(#SPI_GETNONCLIENTMETRICS, SizeOf(NONCLIENTMETRICS), @stMetrics, 0)
+			iDC	= GetDC_(0)
+			iDpi	= GetDeviceCaps_(iDC, #LOGPIXELSY)
+			ReleaseDC_(0, iDC)
+
+			If iDpi > 0 And stMetrics\lfMessageFont\lfHeight < 0
+				*piSize\i = Round(-stMetrics\lfMessageFont\lfHeight * 72.0 / iDpi, #PB_Round_Nearest)
+				ProcedureReturn PeekS(@stMetrics\lfMessageFont\lfFaceName[0])
+			EndIf
+		EndIf
+	CompilerEndIf
+
+	ProcedureReturn ""
+EndProcedure
+
+; [ZC-PrefFitAll] added 03/12/2026 - after the Preferences window: the windows' font again (the chosen one, or the usual one)
+Procedure ZC_PrefFit_FontBack()
+	If giZCUIFont And IsFont(giZCUIFont)
+		SetGadgetFont(#PB_Default, FontID(giZCUIFont))
+	Else
+		SetGadgetFont(#PB_Default, #PB_Default)
+	EndIf
+EndProcedure
+
 Procedure OpenPreferencesWindow()
 	Protected iZCSize.i, fZCScale.f	; [ZC-PrefFit]
+	Protected sZCFitFont.s, iZCFitStyle.i	; [ZC-PrefFitAll] the font made smaller to fit: the chosen one, or the usual one
   
   If IsWindow(#WINDOW_Preferences) <> 0
     SetWindowForeground(#WINDOW_Preferences)
@@ -3842,8 +3890,18 @@ Procedure OpenPreferencesWindow()
 
 	; [ZC-PrefFit] still too big for the screen (its contents need more room with the windows' font): made again with that
 	; font made smaller to fit - only this window; the font goes back for the next windows at the end of this procedure
+	; [ZC-PrefFitAll] 03/12/2026 - with the usual font too (was: only with a font chosen in Preferences), e.g. a notebook
+	; screen at 125 - 150 % scaling (reported by Michael Vogel)
 	If giZCUIFont And IsFont(giZCUIFont)
-		iZCSize = giZCUIFontSize
+		sZCFitFont	= gsZCUIFont
+		iZCSize		= giZCUIFontSize
+		iZCFitStyle	= giZCUIFontStyle
+	Else
+		sZCFitFont	= sZC_PrefFit_UsualFont(@iZCSize)
+		iZCFitStyle	= 0
+	EndIf
+
+	If sZCFitFont <> "" And iZCSize > 7
 
 		While iZCSize > 7 And (WindowWidth(#WINDOW_Preferences, #PB_Window_FrameCoordinate) > giZCWorkW Or WindowHeight(#WINDOW_Preferences, #PB_Window_FrameCoordinate) > giZCWorkH)
 			fZCScale = giZCWorkW * 1.0 / WindowWidth(#WINDOW_Preferences, #PB_Window_FrameCoordinate)
@@ -3868,7 +3926,7 @@ Procedure OpenPreferencesWindow()
 				FreeFont(giZCPrefFont)
 			EndIf
 
-			giZCPrefFont = LoadFont(#PB_Any, gsZCUIFont, iZCSize, giZCUIFontStyle)
+			giZCPrefFont = LoadFont(#PB_Any, sZCFitFont, iZCSize, iZCFitStyle)	; [ZC-PrefFitAll] was gsZCUIFont / giZCUIFontStyle
 
 			If giZCPrefFont
 				SetGadgetFont(#PB_Default, FontID(giZCPrefFont))
@@ -3877,7 +3935,7 @@ Procedure OpenPreferencesWindow()
 			PreferenceWindowDialog = OpenDialog(?Dialog_Preferences, WindowID(#WINDOW_Main), @PreferenceWindowPosition)
 
 			If PreferenceWindowDialog = 0
-				SetGadgetFont(#PB_Default, FontID(giZCUIFont))
+				ZC_PrefFit_FontBack()	; [ZC-PrefFitAll] was SetGadgetFont(#PB_Default, FontID(giZCUIFont))
 				ProcedureReturn
 			EndIf
 
@@ -4439,6 +4497,13 @@ Procedure OpenPreferencesWindow()
 	SetGadgetState(#GADGET_Preferences_ZCMapNarrow,		iZCMapNarrow)		; [ZC-Minimap2] added
 	SetGadgetState(#GADGET_Preferences_ZCMapPreview,	iZCMapPreview)		; [ZC-Minimap2] added
 	SetGadgetState(#GADGET_Preferences_ZCMapNames,		iZCMapNames)		; [ZC-Minimap3] added
+	ClearGadgetItems(#GADGET_Preferences_ZCMapNameSize)						; [ZC-MapNameSize] added 03/12/2026 - 7 to 12 pt
+
+	For iZCSize = 7 To 12																; [ZC-MapNameSize]
+		AddGadgetItem(#GADGET_Preferences_ZCMapNameSize, -1, Str(iZCSize) + " pt")	; [ZC-MapNameSize]
+	Next																				; [ZC-MapNameSize]
+
+	SetGadgetState(#GADGET_Preferences_ZCMapNameSize,	giZCMapNamePt - 7)	; [ZC-MapNameSize]
 	SetGadgetState(#GADGET_Preferences_ZCMapPeekWhole,	iZCMapPeekWhole)	; [ZC-Minimap12] added
 
   ; [ZC-Features] a switched-off extra: its controls hidden (this window is made from XML when the IDE is built)
@@ -4471,6 +4536,7 @@ Procedure OpenPreferencesWindow()
 		HideGadget(#GADGET_Preferences_ZCMapNarrow, #True)		; [ZC-Minimap2] added
 		HideGadget(#GADGET_Preferences_ZCMapPreview, #True)		; [ZC-Minimap2] added
 		HideGadget(#GADGET_Preferences_ZCMapNames, #True)		; [ZC-Minimap3] added
+		HideGadget(#GADGET_Preferences_ZCMapNameSize, #True)	; [ZC-MapNameSize] added
 		HideGadget(#GADGET_Preferences_ZCMapPeekWhole, #True)	; [ZC-Minimap12] added
 	CompilerEndIf
 
@@ -4758,8 +4824,8 @@ Procedure OpenPreferencesWindow()
   SetActiveWindow(#WINDOW_Preferences) ;TODO: check why preferences loose focus when they are opened.
   SetActiveGadget(#GADGET_Preferences_Tree)
 
-	If giZCPrefFont And giZCUIFont And IsFont(giZCUIFont)	; [ZC-PrefFit] the windows' own font again for the next windows
-		SetGadgetFont(#PB_Default, FontID(giZCUIFont))
+	If giZCPrefFont	; [ZC-PrefFit] the windows' own font again for the next windows
+		ZC_PrefFit_FontBack()	; [ZC-PrefFitAll] the chosen font, or the usual one (was: only the chosen one)
 	EndIf
   
 EndProcedure
