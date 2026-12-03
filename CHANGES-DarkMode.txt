@@ -3781,7 +3781,9 @@ E-PBIde 1.2.5 Beta (in progress)
 one by one (3.8 - 5.1 s; moving the tree out of the IDE's message handling first, [ZC-StopTree], didn't help and is taken
 out). Now on Windows the main window is only hidden, everything is saved and freed as before, and the process ends with
 ExitProcess_(), so Windows throws the window away in one go. Also when Windows itself shuts down (#WM_ENDSESSION).
-ShutdownIDE() and the end of PureBasic.pb; WindowCallback in WindowsMisc.pb. Also timed: each part of ZC_FreeAll().
+ShutdownIDE() and the end of PureBasic.pb; WindowCallback in WindowsMisc.pb. Also timed: each part of ZC_FreeAll(). That
+showed the last 3 s: closing soon after the start waited for the module-template scan still running at start-up; it is
+now told to stop first (gstZCModTplScan\bCancel) in ZC_FreeAll().
 
 [ZC-StopTime] (03/12/2026) A diagnostic, with [ZC-StartStopLog]: each step of ShutdownIDE() writes a line ("  - project
 closed", "  - preferences saved" ...) to ZC_StartStop.log while that file exists, to find why closing takes 5 - 9 s.
