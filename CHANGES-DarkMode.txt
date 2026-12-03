@@ -3773,8 +3773,10 @@ when it isn't already (Module_DarkMode.pbi).
 [ZC-LogsOut] (30/11/2026) The temporary %TEMP%\ZC-Toolbar.txt log is gone: ZC_TB_Log() (Common.pb) and its 52 calls
 ([ZC-TbLog] from 5 Nov, [ZC-ApplyTime] from today) in Preferences.pb, ToolsPanel.pb, UserInterface.pb, ZC_Toolbar.pb v10.
 
-E-PBIde 1.2.5 Beta (in progress)
---------------------------------
+E-PBIde 1.2.5 Beta (03/12/2026) - fixes: colours, screen scaling, minimap, starting and closing
+-----------------------------------------------------------------------------------------
+
+[ZC-Release125] (03/12/2026) E-PBIde 1.2.5 Beta: version number, README. ZC_Version.pbi, version.txt.
 
 [ZC-VarTitleLine] (03/12/2026) The Variable panel's title stays on one line, cut with "..." when the panel is too narrow,
 and shows whole as a tooltip: at 150 % scaling it wrapped onto a second line and the title strip showed half of it.

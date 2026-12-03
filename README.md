@@ -4,7 +4,7 @@ An enhanced build of the [PureBasic](https://www.purebasic.com) IDE, made by **Z
 [PureBasic IDE](https://github.com/fantaisie-software/purebasic): a dark theme and a long list of extras.
 Not made or supported by Fantaisie Software.
 
-**Download (1.2.4 Beta):** [E-PBIde-1.2.4-Beta-install.zip](https://github.com/sZebuddi/E-PBIde/raw/main/downloads/E-PBIde-1.2.4-Beta-install.zip)
+**Download (1.2.5 Beta):** [E-PBIde-1.2.5-Beta-install.zip](https://github.com/sZebuddi/E-PBIde/raw/main/downloads/E-PBIde-1.2.5-Beta-install.zip)
 
 ## Before you start
 
@@ -19,7 +19,7 @@ Not made or supported by Fantaisie Software.
 1. Close PureBasic.
 2. In your PureBasic folder, keep a copy of `PureBasic.exe` and `Compilers\PBDebugger.exe` (e.g. rename them to `PureBasic_original.exe` / `PBDebugger_original.exe`).
 3. Unzip everything into your PureBasic folder, with its folders, and let it replace those two files.
-4. Start `PureBasic.exe` - the title bar shows `[E-PBIde 1.2.4 Beta ...]`.
+4. Start `PureBasic.exe` - the title bar shows `[E-PBIde 1.2.5 Beta ...]`.
 
 **Portable:** start it with `PureBasic.exe /PORTABLE` and every setting (PureBasic's and E-PBIde's own) stays in the program folder - nothing goes to `%APPDATA%`.
 
@@ -42,6 +42,17 @@ Everything needed to build E-PBIde is in this repo, the same way it's built for 
 `SetupEPBIde.cmd` does the same build in a console window, without the Builder.
 
 The source here can be a little ahead of the last install zip: fixes go in as they're made, and the zip comes with the next release.
+
+## New in 1.2.5
+
+Fixes, most from Michael Vogel's report:
+
+- **Variable Viewer colours** - the whole panel (background, title, legend) follows the Tools panel colours and the colour scheme; names and types keep their syntax colours only where they're readable on that background; the legend is no longer black in light mode
+- **Variable Viewer title** - stays on one line at high Windows scaling (150 % and up), the whole of it as a tooltip
+- **Preferences window** - always fits the screen (notebooks, scaling up to 200 %): its text is made smaller until it does, with the usual font too
+- **Minimap** - Preferences > Editor: the procedure names' size, 7 - 12 pt; darker on light backgrounds; the hover preview only over the code, not the empty strip below it
+- **Starting** - with "Run only one instance" on, the IDE sometimes wouldn't start for up to 30 s after closing it, however often you clicked (each waiting start kept the run-once lock alive for the next - also in the official IDE)
+- **Closing** - takes about 0.3 s, was 5 - 9 s (Windows emptying the Templates tree item by item)
 
 ## New in 1.2.4
 
