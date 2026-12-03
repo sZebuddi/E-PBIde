@@ -5,7 +5,8 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ; [ZC-Minimap] New file - not part of the official PureBasic source. Added by Zeb & Claude.
-; Last updated:	2026-12-03 15:30 UK   (version 23) [ZC-MapNameSize] the procedure names' size from Preferences > Editor (7 - 12 pt); a darker amber on a light background.
+; Last updated:	2026-12-03 16:00 UK   (version 24) [ZC-MapPeekArea] the hover preview only over the code on the strip, not the empty part below it.
+;				2026-12-03 15:30 UK   (version 23) [ZC-MapNameSize] the procedure names' size from Preferences > Editor (7 - 12 pt); a darker amber on a light background.
 ;				2026-11-30 07:13 UK   (version 22) [ZC-MapYellow] procedure names on the strip in yellow (amber on a light background).
 ;				2026-11-29 00:55 UK   (version 21) [ZC-SpeedWorth] the Linter's teal [Speed?] bulb and notes in the preview.
 ;				2026-11-24 23:49 UK   (version 20) [ZC-NavMenu] Highlight All's marks shown too (orange, on the left edge).
@@ -61,7 +62,7 @@
 ; Not shown in split view ([ZC-DualView]), the project page or the Form Designer.
 ; --------------------------------------------------------------------------------------------
 
-#ZC_Ver_Minimap$	= "23"		; [ZC-MapNameSize] 23 (was left at 20 since v20); [ZC-Minimap] version: + 1 each change (in the strip's tooltip: it has no window of its own)
+#ZC_Ver_Minimap$	= "24"		; [ZC-MapPeekArea] 24; [ZC-MapNameSize] 23 (was left at 20 since v20); [ZC-Minimap] version: + 1 each change (in the strip's tooltip: it has no window of its own)
 
 #ZC_MapWidth		= 96		; width of the strip ...
 #ZC_MapWidthNarrow	= 64		; ... and when "narrow minimap" is ticked ([ZC-Minimap2])
@@ -1410,6 +1411,13 @@ Procedure ZC_MapPeekShow(iMouseY.i)
 
 	gbZCMapPeekFromPanel	= #False		; [ZC-Minimap11] the strip's preview now
 	iLine					= iZC_MapLineAt(iMouseY, fZC_MapRow(giZCMapLines, giZCMapImgH))
+
+	; [ZC-MapPeekArea] added 03/12/2026 - below the last line (a short file leaves the rest of the strip empty): no preview
+	; (it showed the last lines, far down beside the editor, level with the mouse)
+	If iLine >= giZCMapLines
+		ZC_MapPeekHide()
+		ProcedureReturn
+	EndIf
 
 	; left of the strip, the lit line in the middle, level with the mouse
 	ZC_MapPeekPaint(iGadget, iLine, iLine - #ZC_MapPeekLines / 2, #ZC_MapPeekLines,

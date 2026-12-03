@@ -3786,6 +3786,10 @@ font smaller when a font was chosen in Preferences. Now, with none chosen, it us
 sZC_PrefFit_UsualFont(), ZC_PrefFit_FontBack(), OpenPreferencesWindow() in Preferences.pb. Reported by Michael Vogel
 (notebook screen).
 
+[ZC-MapPeekArea] (03/12/2026) Minimap v24: the hover preview shows only while the mouse is over the code on the strip. Below
+the last line (a short file leaves most of the strip empty) it showed the file's last lines, far down beside the editor.
+ZC_MapPeekShow() in ZC_Minimap.pb.
+
 [ZC-MapNameSize] (03/12/2026) Preferences > Editor: the size of the procedure names on the minimap, 7 - 12 pt (a combo
 box beside "Show procedure names on the minimap", so the page is no taller); a darker amber on a light background. Minimap
 v23. Common.pb (#GADGET_Preferences_ZCMapNameSize, giZCMapNamePt), Language.pb, dialogs\Preferences.xml, Preferences.pb,

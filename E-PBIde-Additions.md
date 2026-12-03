@@ -1,7 +1,7 @@
 # E-PBIde - the additions (quick lookup)
 
 Written by Zeb & Claude. Kept up to date with every change.
-Last updated: 03/12/2026 15:30 UK  (E-PBIde 1.2.5 in progress)
+Last updated: 03/12/2026 16:00 UK  (E-PBIde 1.2.5 in progress)
 
 Each line gives: what it is - where to find it / its key - its file - its version.
 
@@ -18,7 +18,7 @@ Each line gives: what it is - where to find it / its key - its file - its versio
 - **Live error check** - errors found while you type, red / green status message - ZC_LiveAssist.pb - v3
 - **Parameter hints** - a procedure's parameters while you type - ZC_LiveAssist.pb - v1
 - **Change bars** - changed lines tinted or marked with thin bars (your choice) - ZC_LiveAssist.pb - v3
-- **Minimap** - the code minimap beside the editor, with the Linter's tag colours, Highlight All ticks and yellow procedure names, their size 7 - 12 pt (Preferences > Editor) - ZC_Minimap.pb - v23
+- **Minimap** - the code minimap beside the editor, with the Linter's tag colours, Highlight All ticks and yellow procedure names, their size 7 - 12 pt (Preferences > Editor); the hover preview only over the code, not the empty strip below it - ZC_Minimap.pb - v24
 - **File header** - a header in new files (date, PB version, OS, user), Amended lines and the save history - ZC_FileHeader.pb - v16 (its text goes into the editor from its own buffer, so a save can no longer write junk into the header)
 - **Dual view** - the same source in two views - ZC_DualView.pb - v1
 - **Spell check** - comments and strings, British English: a wavy red line under misspelt words; right-click one for suggestions, Add to my words (ZC_SpellUser.txt), Ignore; Edit > Spell Check Comments turns it on / off - ZC_Spell.pb + ZC_SpellWords.txt - v2
