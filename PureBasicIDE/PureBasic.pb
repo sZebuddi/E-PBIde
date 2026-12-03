@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-StopTree] the Templates tree emptied away from the IDE's message handling; [ZC-StopTime] each step of ShutdownIDE() and ZC_FreeAll() logged, the main window hidden before it is destroyed; [ZC-StartStopLog] start / window / closing / closed logged; [ZC-Toolchain] ZC_Toolchain.pb declared and included); before: 2026-12-01 ([ZC-MenuFontOwn] ZC_MenuFont_Apply() at start); before: 2026-11-29 ([ZC-Report] ZC_Report.pb included); 2026-11-28 ([ZC-BulbMargin] Declare ZC_Rules_SetupMargin() (was iZC_Rules_MarginWidth()); [ZC-QuickFix] ZC_QuickFix.pb included, its Declares, ZC_QF_Free() at shutdown); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-LogTabs] ZC_LogTabs.pb, #ZC_LogTabs / #ZC_LogUnit / tab numbers; [ZC-Console] ZC_Console.pb included; 2026-11-23 [ZC-ShellMenu] ZC_ExpShellMenu.pb included; [ZC-ExpSearch] ZC_ExpSearch.pb included, freed at shutdown); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-11 ([ZC-ModTpl], [ZC-Versions]).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-FastExit] Windows: the main window hidden, not destroyed, and the process ended with ExitProcess_() - closing ~5 s faster; [ZC-StopTime] each step of ShutdownIDE() and ZC_FreeAll() logged, the main window hidden before it is destroyed; [ZC-StartStopLog] start / window / closing / closed logged; [ZC-Toolchain] ZC_Toolchain.pb declared and included); before: 2026-12-01 ([ZC-MenuFontOwn] ZC_MenuFont_Apply() at start); before: 2026-11-29 ([ZC-Report] ZC_Report.pb included); 2026-11-28 ([ZC-BulbMargin] Declare ZC_Rules_SetupMargin() (was iZC_Rules_MarginWidth()); [ZC-QuickFix] ZC_QuickFix.pb included, its Declares, ZC_QF_Free() at shutdown); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-LogTabs] ZC_LogTabs.pb, #ZC_LogTabs / #ZC_LogUnit / tab numbers; [ZC-Console] ZC_Console.pb included; 2026-11-23 [ZC-ShellMenu] ZC_ExpShellMenu.pb included; [ZC-ExpSearch] ZC_ExpSearch.pb included, freed at shutdown); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-11 ([ZC-ModTpl], [ZC-Versions]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ; --------------------------------------------------------------------------------------------
 
@@ -994,6 +994,10 @@ ShutdownIDE()
 
 ZC_StartStopLog("closed")		; [ZC-StartStopLog] added 03/12/2026 - everything saved and freed, the process ends now
 
+CompilerIf #CompileWindows
+	ExitProcess_(0)		; [ZC-FastExit] added 03/12/2026 - Windows throws the hidden main window away in one go (End destroyed it gadget by gadget: ~5 s)
+CompilerEndIf
+
 End
 
 
@@ -1352,36 +1356,16 @@ Procedure ShutdownIDE()
 	; Close main window, macOS hide window (Fix IDE Crash)
 	CompilerIf #CompileMac
 		HideWindow(#WINDOW_Main, #True)
-	CompilerElse
-		; [ZC-StopTime] added 03/12/2026 - hidden first, so it is gone the moment it is closed (destroying it took ~5 s,
-		; see ZC_StartStop.log), then the Templates tree emptied on its own, timed, to see if it is the slow part
+	CompilerElseIf #CompileWindows
+		; [ZC-FastExit] added 03/12/2026 - Windows: hidden, not destroyed. Destroying it took ~5 s, nearly all of it Windows
+		; deleting the Templates tree's items one by one (ZC_StartStop.log: 3.8 - 5.1 s, the same when the tree was first
+		; moved out of the IDE's message handling - [ZC-StopTree], taken out again). Everything is still saved and freed
+		; below; at the very end the process ends with ExitProcess_(), and Windows throws the window away in one go.
 		HideWindow(#WINDOW_Main, #True)
-		ZC_StartStopLog("  - main window hidden")
-		
-		If IsGadget(#GADGET_Template_Tree)
-			
-			; [ZC-StopTree] added 03/12/2026 - emptying it took 3.8 - 5.1 s (the log): Windows tells the tree's parent about
-			; each item it deletes, thousands of messages through the IDE's and the dark theme's message handling. So the
-			; tree is first moved into a hidden plain window (and told to send its messages there), which ignores them.
-			CompilerIf #CompileWindows
-				Protected iZCQuiet.i = CreateWindowEx_(0, "STATIC", "", #WS_POPUP, 0, 0, 0, 0, 0, 0, GetModuleHandle_(0), 0)
-				
-				If iZCQuiet
-					SetParent_(GadgetID(#GADGET_Template_Tree), iZCQuiet)
-					SendMessage_(GadgetID(#GADGET_Template_Tree), $2009, iZCQuiet, 0)		; CCM_SETNOTIFYWINDOW
-				EndIf
-				
-				SendMessage_(GadgetID(#GADGET_Template_Tree), #WM_SETREDRAW, #False, 0)
-				ZC_StartStopLog("  - templates tree moved")
-			CompilerEndIf
-			
-			ClearGadgetItems(#GADGET_Template_Tree)
-			ZC_StartStopLog("  - templates tree emptied")
-		EndIf
-		
+	CompilerElse
 		CloseWindow(#WINDOW_Main)
 	CompilerEndIf
-	ZC_StartStopLog("  - main window closed")		; [ZC-StopTime] added 03/12/2026
+	ZC_StartStopLog("  - main window hidden / closed")		; [ZC-StopTime] added 03/12/2026 ([ZC-FastExit] Windows: hidden)
 	
 	; Fix IDE crash on macOS Big Sur
 	CompilerIf #CompileMac

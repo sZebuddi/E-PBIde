@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-RunOnceFix] a new copy lets the run-once lock go at once, and starts when no running IDE answers; [ZC-RunOnceAsk] it keeps asking, so extra clicks hand over to the new IDE); 2026-12-01 ([ZC-PanelFont] ZC_PanelFont_Reapply(), ToolsPanel_ApplyColors() notes its gadgets; [ZC-PanelFontLater] a hidden tree gets it when shown); before: 2026-11-13 ([ZC-FlowBtn] the debugger's Flow Chart button; before: 2026-11-05).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-FastExit] Windows shutting down: the IDE ends after ShutdownIDE(); [ZC-RunOnceFix] a new copy lets the run-once lock go at once, and starts when no running IDE answers; [ZC-RunOnceAsk] it keeps asking, so extra clicks hand over to the new IDE); 2026-12-01 ([ZC-PanelFont] ZC_PanelFont_Reapply(), ToolsPanel_ApplyColors() notes its gadgets; [ZC-PanelFontLater] a hidden tree gets it when shown); before: 2026-11-13 ([ZC-FlowBtn] the debugger's Flow Chart button; before: 2026-11-05).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -508,6 +508,8 @@ CompilerIf #CompileWindows
         ; orderly shutdown of the IDE.
         ; Note that asking/saving sources is done on the WM_QUERYENDSESSION already
         ShutdownIDE()
+        ZC_StartStopLog("closed (Windows is shutting down)")	; [ZC-FastExit] added 03/12/2026 - and ended here, as at the
+        ExitProcess_(0)											; end of PureBasic.pb (the main window is only hidden now)
       EndIf
       
     EndIf
