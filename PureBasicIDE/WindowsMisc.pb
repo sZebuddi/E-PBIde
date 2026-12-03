@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-01 ([ZC-PanelFont] ZC_PanelFont_Reapply(), ToolsPanel_ApplyColors() notes its gadgets; [ZC-PanelFontLater] a hidden tree gets it when shown); before: 2026-11-13 ([ZC-FlowBtn] the debugger's Flow Chart button; before: 2026-11-05).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-RunOnceFix] a new copy lets the run-once lock go at once, and starts when no running IDE answers); 2026-12-01 ([ZC-PanelFont] ZC_PanelFont_Reapply(), ToolsPanel_ApplyColors() notes its gadgets; [ZC-PanelFontLater] a hidden tree gets it when shown); before: 2026-11-13 ([ZC-FlowBtn] the debugger's Flow Chart button; before: 2026-11-05).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -641,6 +641,7 @@ CompilerIf #CompileWindows
   
   
   Procedure RunOnce_Startup(InitialSourceLine)
+    Protected bZCAnswered.b, qZCNoAnswer.q	; [ZC-RunOnceFix] a running IDE answered / when to stop waiting for one
     Result = #False ; do not quit IDE
     
     ; The Mutex name is now constructed from the Program filename.
@@ -657,6 +658,14 @@ CompilerIf #CompileWindows
     
     If GetLastError_() = #ERROR_ALREADY_EXISTS
       Result = #True ; close IDE after this
+      
+      ; [ZC-RunOnceFix] added 03/12/2026 - let go of the lock straight away. It was held while this copy waited (up to 10 s)
+      ; for an answer, so each click on the taskbar icon kept the lock alive for the next one: while the IDE was closing
+      ; (or just after), clicking every few seconds never started it - only after ~10 s without a click. Found with the
+      ; [ZC-StartStopLog] log: 100 starts in 2 minutes, none of them shown.
+      CloseHandle_(RunOnceMutex)
+      RunOnceMutex	= 0
+      bZCAnswered	= #False
                      ;
                      ; We now handle the communication with the old instance here as well,
                      ; so we can make use of Message based communication instead of the old
@@ -679,11 +688,18 @@ CompilerIf #CompileWindows
         
         ; wait for a response
         Timeout.q = ElapsedMilliseconds() + 10000 ; since it is a hidden process, we can afford a bigger timeout
+        qZCNoAnswer = ElapsedMilliseconds() + 1500	; [ZC-RunOnceFix] a running IDE answers at once: none by then = none running
         
         While Timeout > ElapsedMilliseconds()
+          
+          If bZCAnswered = #False And ElapsedMilliseconds() > qZCNoAnswer	; [ZC-RunOnceFix] nobody answered:
+            Break																; the lock belongs to an IDE that is closing
+          EndIf																	; (see below)
+          
           If WaitWindowEvent(100) = RunOnceMessageID
             If EventwParam() = AsciiConst('H', 'W', 'N', 'D') ; response from an older instance
               Target = EventlParam()                          ; target HWND
+              bZCAnswered = #True	; [ZC-RunOnceFix]
               
               ; allow the target window to grab the keyboard focus.
               ; this avoids the ugly taskbar blinking when we steal the focus with SetWindowForeground_Real()
@@ -736,6 +752,37 @@ CompilerIf #CompileWindows
         Wend
         
         CloseWindow(0)
+      EndIf
+      
+      ; [ZC-RunOnceFix] added 03/12/2026 - no running IDE answered: the lock is held by one that is closing. Wait for it to
+      ; go (up to 15 s), then take the lock and start normally - before, this copy just quit and nothing started.
+      If bZCAnswered = #False
+        Timeout = ElapsedMilliseconds() + 15000
+        
+        While Timeout > ElapsedMilliseconds()
+          RunOnceMutex = CreateMutex_(0, 0, Mutex$)
+          
+          If RunOnceMutex And GetLastError_() <> #ERROR_ALREADY_EXISTS	; ours now: start
+            Result = #False
+            Break
+          EndIf
+          
+          If RunOnceMutex
+            CloseHandle_(RunOnceMutex)
+            RunOnceMutex = 0
+          EndIf
+          
+          Delay(250)
+        Wend
+        
+        If Result
+          ZC_StartStopLog("no answer, lock still held after 15 s: quit")	; [ZC-StartStopLog]
+        Else
+          ZC_StartStopLog("no answer, lock free: starting")				; [ZC-StartStopLog]
+        EndIf
+        
+      Else
+        ZC_StartStopLog("handed over to the running IDE")				; [ZC-StartStopLog]
       EndIf
       
     EndIf

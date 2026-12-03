@@ -3776,6 +3776,13 @@ when it isn't already (Module_DarkMode.pbi).
 E-PBIde 1.2.5 Beta (in progress)
 --------------------------------
 
+[ZC-RunOnceFix] (03/12/2026) "Run only one instance" (Windows): the IDE sometimes wouldn't start for ~30 s after
+closing, however often the taskbar icon was clicked. A new copy that found the run-once lock taken held the lock itself
+while it waited (up to 10 s) for the running IDE to answer - so with the old IDE closing, each click kept the lock alive
+for the next. Found with the [ZC-StartStopLog] log (100 starts in 2 minutes, none shown). Now the new copy lets go of
+the lock at once, and when no running IDE answers within 1.5 s (the old one is closing) it waits for the lock to come
+free (up to 15 s), takes it and starts. RunOnce_Startup() in WindowsMisc.pb. Also in the official IDE.
+
 [ZC-StartStopLog] (03/12/2026) A diagnostic for slow starts: while ZC_StartStop.log exists next to PureBasic.exe, each
 start and close writes a line to it - "started" (with the time Windows created the process), "window shown", "closing",
 "closed" - to the millisecond, with the ms since the process was created. No file, no log. ZC_StartStopLog(),
