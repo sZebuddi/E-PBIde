@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-StartStopLog] start / window / closing / closed logged; [ZC-Toolchain] ZC_Toolchain.pb declared and included); before: 2026-12-01 ([ZC-MenuFontOwn] ZC_MenuFont_Apply() at start); before: 2026-11-29 ([ZC-Report] ZC_Report.pb included); 2026-11-28 ([ZC-BulbMargin] Declare ZC_Rules_SetupMargin() (was iZC_Rules_MarginWidth()); [ZC-QuickFix] ZC_QuickFix.pb included, its Declares, ZC_QF_Free() at shutdown); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-LogTabs] ZC_LogTabs.pb, #ZC_LogTabs / #ZC_LogUnit / tab numbers; [ZC-Console] ZC_Console.pb included; 2026-11-23 [ZC-ShellMenu] ZC_ExpShellMenu.pb included; [ZC-ExpSearch] ZC_ExpSearch.pb included, freed at shutdown); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-11 ([ZC-ModTpl], [ZC-Versions]).
+;  Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-12-03 ([ZC-StopTime] each step of ShutdownIDE() logged; [ZC-StartStopLog] start / window / closing / closed logged; [ZC-Toolchain] ZC_Toolchain.pb declared and included); before: 2026-12-01 ([ZC-MenuFontOwn] ZC_MenuFont_Apply() at start); before: 2026-11-29 ([ZC-Report] ZC_Report.pb included); 2026-11-28 ([ZC-BulbMargin] Declare ZC_Rules_SetupMargin() (was iZC_Rules_MarginWidth()); [ZC-QuickFix] ZC_QuickFix.pb included, its Declares, ZC_QF_Free() at shutdown); 2026-11-26 ([ZC-GUILink] Tools > GUI Builder; earlier: [ZC-LogTabs] ZC_LogTabs.pb, #ZC_LogTabs / #ZC_LogUnit / tab numbers; [ZC-Console] ZC_Console.pb included; 2026-11-23 [ZC-ShellMenu] ZC_ExpShellMenu.pb included; [ZC-ExpSearch] ZC_ExpSearch.pb included, freed at shutdown); 2026-11-22 ([ZC-VarFont] Variable panel font option; [ZC-LintView] Linter notes left of the log); 2026-11-22 ([ZC-LiveAssist] live check / parameter hints / change bars); 2026-11-11 ([ZC-ModTpl], [ZC-Versions]).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ; --------------------------------------------------------------------------------------------
 
@@ -1178,6 +1178,7 @@ Procedure ShutdownIDE()
 	; (maybe this can be implemented for #SIGTERM on unix as well)
 	
 	AddTools_Execute(#TRIGGER_EditorEnd, 0)
+	ZC_StartStopLog("  - tools at editor end")		; [ZC-StopTime] added 03/12/2026
 	
 	; make sure the project is saved and all related windows closed
 	;
@@ -1186,12 +1187,15 @@ Procedure ShutdownIDE()
 	EndIf
 	
 	CloseProject(#True)
+	ZC_StartStopLog("  - project closed")		; [ZC-StopTime] added 03/12/2026
 	
 	; Write close events for any remaining open files
 	
 	HistoryShutdownEvents()
+	ZC_StartStopLog("  - history close events")		; [ZC-StopTime] added 03/12/2026
 	
 	ZC_FreeFileCache()		; [ZC-JumpAnyFile] free the jump-to-procedure disk scan cache
+	ZC_StartStopLog("  - file cache freed")		; [ZC-StopTime] added 03/12/2026
 	
 	; make sure all window settings are saved by closing them if they are open
 	;
@@ -1255,6 +1259,7 @@ Procedure ShutdownIDE()
 	If IsWindow(#WINDOW_FileMonitor)
 		FileMonitorWindowEvents(#PB_Event_CloseWindow)
 	EndIf
+	ZC_StartStopLog("  - other windows closed")		; [ZC-StopTime] added 03/12/2026
 	
 	; OptionWindow is closed when the source is closed
 	
@@ -1269,6 +1274,7 @@ Procedure ShutdownIDE()
 		EndIf
 		
 	Next UsedPanelTools()
+	ZC_StartStopLog("  - tool panels destroyed")		; [ZC-StopTime] added 03/12/2026
 	
 	; Close any tools in external tool windows
 	;
@@ -1296,6 +1302,7 @@ Procedure ShutdownIDE()
 		EndIf
 		
 	Next AvailablePanelTools()
+	ZC_StartStopLog("  - tool windows closed")		; [ZC-StopTime] added 03/12/2026
 	
 	; memorize main window settings
 	;
@@ -1338,6 +1345,7 @@ Procedure ShutdownIDE()
 	CompilerElse
 		CloseWindow(#WINDOW_Main)
 	CompilerEndIf
+	ZC_StartStopLog("  - main window closed")		; [ZC-StopTime] added 03/12/2026
 	
 	; Fix IDE crash on macOS Big Sur
 	CompilerIf #CompileMac
@@ -1347,22 +1355,31 @@ Procedure ShutdownIDE()
 	; end history session. this could take a bit if many files were open (will display a small wait screen if so)
 	
 	EndHistorySession()
+	ZC_StartStopLog("  - history session ended")		; [ZC-StopTime] added 03/12/2026
 	
 	Debugger_Quit()     ; kills all running debugger programs (should be before SavePreferences())
+	ZC_StartStopLog("  - debuggers stopped")		; [ZC-StopTime] added 03/12/2026
 	
 	LibraryViewer_End()	; unload all libraryviewer plugin dlls
+	ZC_StartStopLog("  - library viewer ended")		; [ZC-StopTime] added 03/12/2026
 	
 	SavePreferences()
+	ZC_StartStopLog("  - preferences saved")		; [ZC-StopTime] added 03/12/2026
 	
 	KillCompiler()
+	ZC_StartStopLog("  - compiler stopped")		; [ZC-StopTime] added 03/12/2026
 	
 	DeleteRegisteredFiles()
+	ZC_StartStopLog("  - temp files deleted")		; [ZC-StopTime] added 03/12/2026
 	
 	CompilerCleanup()
+	ZC_StartStopLog("  - compiler cleaned up")		; [ZC-StopTime] added 03/12/2026
 	
 	OSEndCode()
+	ZC_StartStopLog("  - OS end code")		; [ZC-StopTime] added 03/12/2026
 	
 	ZC_FreeAll()		; [ZC-ZCFree] our extras' objects, before the dark theme's
+	ZC_StartStopLog("  - ZC extras freed")		; [ZC-StopTime] added 03/12/2026
 	
 	CompilerIf #CompileWindows
 		DarkMode::FreeAll()		; [ZC-DMFree] the dark theme's brushes, hook, libraries ... freed again (last: the windows lose the dark look)

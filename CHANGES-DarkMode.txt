@@ -3776,6 +3776,10 @@ when it isn't already (Module_DarkMode.pbi).
 E-PBIde 1.2.5 Beta (in progress)
 --------------------------------
 
+[ZC-StopTime] (03/12/2026) A diagnostic, with [ZC-StartStopLog]: each step of ShutdownIDE() writes a line ("  - project
+closed", "  - preferences saved" ...) to ZC_StartStop.log while that file exists, to find why closing takes 5 - 9 s.
+PureBasic.pb.
+
 [ZC-RunOnceAsk] (03/12/2026) Following [ZC-RunOnceFix]: a copy waiting for the lock asks "is an IDE running?" about every
 1.5 s, and hands over (and quits) as soon as one answers - so a second click while the old IDE closes goes to the new IDE
 instead of starting one of its own later, when that one is closed (seen in the log). Gives up after 20 s.
