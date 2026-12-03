@@ -3776,6 +3776,10 @@ when it isn't already (Module_DarkMode.pbi).
 E-PBIde 1.2.5 Beta (in progress)
 --------------------------------
 
+[ZC-VarTitleLine] (03/12/2026) The Variable panel's title stays on one line, cut with "..." when the panel is too narrow,
+and shows whole as a tooltip: at 150 % scaling it wrapped onto a second line and the title strip showed half of it.
+VariableViewer.pb.
+
 [ZC-FastExit] (03/12/2026) Closing the IDE took 5 - 9 s, and "Run only one instance" made a new start wait for it. The
 [ZC-StopTime] log found ~5 s of it in destroying the main window - nearly all Windows deleting the Templates tree's items
 one by one (3.8 - 5.1 s; moving the tree out of the IDE's message handling first, [ZC-StopTree], didn't help and is taken

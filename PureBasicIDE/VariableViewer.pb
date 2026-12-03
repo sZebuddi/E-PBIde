@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit edb9c0e of 2026-10-08. Last modified 2026-12-03 16:30 ([ZC-VarReadable] Name / Type keep a syntax colour only when it reads on the panel's background); 2026-12-03 15:30 ([ZC-VarPanelColors] the whole panel (background, title, legend) in the Tools panel colours - the legend was black in light mode); 2026-11-25 08:30 ([ZC-SBuild] the refresh signature built with the StringBuilder, timed on its own); 2026-11-25 08:16 ([ZC-SpeedVarW] the one-off 185 ms re-layout on the first fill skipped when the panel is already as wide as it needs); 2026-11-24 13:52 ([ZC-VarTipLeft] the hover box opens at the list's left; [ZC-VarProcName] compact view: name.type -> ProcName(); [ZC-VarLegend] legend for the Check dots under the list; [ZC-SpeedVarShow] 2026-11-23); 2026-11-22 ([ZC-VarFont] its own font option); 2026-11-21 ([ZC-VarStart] Variable panel start-up option); 2026-11-20 ([ZC-VarJumpArrow] double-click: line 4th from the top + fading arrow; [ZC-VarProcName] compact: locals show their procedure).
+;  Based on fantaisie-software/purebasic, branch devel, commit edb9c0e of 2026-10-08. Last modified 2026-12-03 19:15 ([ZC-VarTitleLine] the title stays on one line, "..." at the end, the whole of it as a tooltip); 2026-12-03 16:30 ([ZC-VarReadable] Name / Type keep a syntax colour only when it reads on the panel's background); 2026-12-03 15:30 ([ZC-VarPanelColors] the whole panel (background, title, legend) in the Tools panel colours - the legend was black in light mode); 2026-11-25 08:30 ([ZC-SBuild] the refresh signature built with the StringBuilder, timed on its own); 2026-11-25 08:16 ([ZC-SpeedVarW] the one-off 185 ms re-layout on the first fill skipped when the panel is already as wide as it needs); 2026-11-24 13:52 ([ZC-VarTipLeft] the hover box opens at the list's left; [ZC-VarProcName] compact view: name.type -> ProcName(); [ZC-VarLegend] legend for the Check dots under the list; [ZC-SpeedVarShow] 2026-11-23); 2026-11-22 ([ZC-VarFont] its own font option); 2026-11-21 ([ZC-VarStart] Variable panel start-up option); 2026-11-20 ([ZC-VarJumpArrow] double-click: line 4th from the top + fading arrow; [ZC-VarProcName] compact: locals show their procedure).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -2267,6 +2267,13 @@ Procedure ZC_VarDock_Create()	; [ZC-VarDock] called once by CreateGUI() while th
 	iZCVarDock = ContainerGadget(#PB_Any, 0, 0, 0, 0)
 
 		iZCVarDockTitle	= TextGadget(#PB_Any, 0, 0, 0, 0, "Variable Viewer - debug")
+
+		; [ZC-VarTitleLine] added 03/12/2026 - one line, cut with "..." when the panel is too narrow: at 150 % scaling the
+		; long title wrapped onto a second line, and the one-line-high title strip showed half of it
+		CompilerIf #CompileWindows
+			SetWindowLongPtr_(GadgetID(iZCVarDockTitle), #GWL_STYLE, GetWindowLongPtr_(GadgetID(iZCVarDockTitle), #GWL_STYLE) | #SS_LEFTNOWORDWRAP | #SS_ENDELLIPSIS)
+		CompilerEndIf
+
 		iZCVarDockClose	= ButtonGadget(#PB_Any, 0, 0, 0, 0, "x")
 		iZCVarDockMode	= ButtonGadget(#PB_Any, 0, 0, 0, 0, "")		; [ZC-VarCompact]
 		ZC_VarDebug_ModeText()										; [ZC-VarCompact]
@@ -2671,6 +2678,8 @@ Procedure ZC_VarDebug_DoFill()	; [ZC-VarDebug] copy the Variable Viewer's list i
 		Else
 			SetGadgetText(iZCVarDockTitle, "Variable Viewer - debug   [" + VariableViewer_OptionName(*VariableViewer\Current) + ": " + Str(iCount) + ",  locals: " + Str(iLocals) + ",  to check: " + Str(iProblems) + "]" + sTimes)	; [ZC-VarInfo] to check [ZC-VarLocal] locals
 		EndIf
+
+		GadgetToolTip(iZCVarDockTitle, GetGadgetText(iZCVarDockTitle))	; [ZC-VarTitleLine] the whole title, when it is cut with "..."
 
 	EndIf
 
