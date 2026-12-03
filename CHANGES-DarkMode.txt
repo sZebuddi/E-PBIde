@@ -3776,6 +3776,11 @@ when it isn't already (Module_DarkMode.pbi).
 E-PBIde 1.2.5 Beta (in progress)
 --------------------------------
 
+[ZC-VarReadable] (03/12/2026) The Variable panel's Name and Type keep the editor's syntax colour (number, string, pointer,
+structure) only when it reads on the panel's background (contrast ratio 3 or more); else the panel's own text colour. With
+a blue colour scheme the red numbers on the dark blue panel could hardly be read. lZC_VarListBack(), lZC_VarReadable(),
+ZC_VarDebug_Show() in VariableViewer.pb.
+
 [ZC-VarPanelColors] (03/12/2026) The Variable panel follows the Tools panel colours all over: its background and title
 too (they kept the window's colours, wrong with any other colour scheme), and the legend under the list (it asked the list
 for its colours and got black in light mode). ZC_VarDock_ApplyColors(), iZC_VarLegend_Paint() in VariableViewer.pb.

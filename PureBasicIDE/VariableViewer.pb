@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit edb9c0e of 2026-10-08. Last modified 2026-12-03 15:30 ([ZC-VarPanelColors] the whole panel (background, title, legend) in the Tools panel colours - the legend was black in light mode); 2026-11-25 08:30 ([ZC-SBuild] the refresh signature built with the StringBuilder, timed on its own); 2026-11-25 08:16 ([ZC-SpeedVarW] the one-off 185 ms re-layout on the first fill skipped when the panel is already as wide as it needs); 2026-11-24 13:52 ([ZC-VarTipLeft] the hover box opens at the list's left; [ZC-VarProcName] compact view: name.type -> ProcName(); [ZC-VarLegend] legend for the Check dots under the list; [ZC-SpeedVarShow] 2026-11-23); 2026-11-22 ([ZC-VarFont] its own font option); 2026-11-21 ([ZC-VarStart] Variable panel start-up option); 2026-11-20 ([ZC-VarJumpArrow] double-click: line 4th from the top + fading arrow; [ZC-VarProcName] compact: locals show their procedure).
+;  Based on fantaisie-software/purebasic, branch devel, commit edb9c0e of 2026-10-08. Last modified 2026-12-03 16:30 ([ZC-VarReadable] Name / Type keep a syntax colour only when it reads on the panel's background); 2026-12-03 15:30 ([ZC-VarPanelColors] the whole panel (background, title, legend) in the Tools panel colours - the legend was black in light mode); 2026-11-25 08:30 ([ZC-SBuild] the refresh signature built with the StringBuilder, timed on its own); 2026-11-25 08:16 ([ZC-SpeedVarW] the one-off 185 ms re-layout on the first fill skipped when the panel is already as wide as it needs); 2026-11-24 13:52 ([ZC-VarTipLeft] the hover box opens at the list's left; [ZC-VarProcName] compact view: name.type -> ProcName(); [ZC-VarLegend] legend for the Check dots under the list; [ZC-SpeedVarShow] 2026-11-23); 2026-11-22 ([ZC-VarFont] its own font option); 2026-11-21 ([ZC-VarStart] Variable panel start-up option); 2026-11-20 ([ZC-VarJumpArrow] double-click: line 4th from the top + fading arrow; [ZC-VarProcName] compact: locals show their procedure).
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
@@ -832,10 +832,56 @@ Procedure.l lZC_VarMarkColor(sCheck.s)
 	ProcedureReturn RGB(150, 150, 150)
 EndProcedure
 
+; [ZC-VarReadable] added 03/12/2026 - the background the list is drawn on (Tools panel colours, dark mode or the window's)
+Procedure.l lZC_VarListBack()
+	If ToolsPanelUseColors
+		ProcedureReturn ToolsPanelBackColor
+	EndIf
+
+	CompilerIf #CompileWindows
+
+		If DarkMode::IsEnabled()
+			ProcedureReturn DarkMode::#BackColor
+		EndIf
+
+		ProcedureReturn GetSysColor_(#COLOR_WINDOW)
+	CompilerElse
+		ProcedureReturn RGB(255, 255, 255)
+	CompilerEndIf
+
+EndProcedure
+
+; [ZC-VarReadable] added 03/12/2026 - lColor when it reads well on lBack (contrast ratio 3 or more, as for large text),
+; else #PB_Default (the panel's own text colour). The editor's syntax colours are made for the editor's background:
+; a blue scheme's red numbers on the dark blue panel could hardly be read.
+Procedure.l lZC_VarReadable(lColor.l, lBack.l)
+	Protected fFore.f, fBack.f, fRatio.f
+
+	If lColor = #PB_Default Or lColor = -1
+		ProcedureReturn #PB_Default
+	EndIf
+
+	fFore = 0.2126 * Red(lColor) + 0.7152 * Green(lColor) + 0.0722 * Blue(lColor)		; rough luminance 0 - 255
+	fBack = 0.2126 * Red(lBack)  + 0.7152 * Green(lBack)  + 0.0722 * Blue(lBack)
+
+	If fFore > fBack
+		fRatio = (fFore + 13) / (fBack + 13)
+	Else
+		fRatio = (fBack + 13) / (fFore + 13)
+	EndIf
+
+	If fRatio < 3.0
+		ProcedureReturn #PB_Default
+	EndIf
+
+	ProcedureReturn lColor
+EndProcedure
+
 Procedure ZC_VarDebug_Show()	; [ZC-VarSort] sort the rows on the chosen column and put them in the list
 	Protected iOptions.i, iCol.i, sArrow.s, sLine.s, sUses.s	; [ZC-VarInfo] sLine, sUses
 	Protected iSel.i, iTopRow.i	; [ZC-VarSpeed] [ZC-VarLinux] unused rcRow.RECT taken out (RECT is Windows only)
 	Protected lTypeColor.l	; [ZC-VarTypeColor]
+	Protected lListBack.l = lZC_VarListBack()	; [ZC-VarReadable] looked up once for all the rows
 	Protected iRow.i, iOldCount.i, iText.i	; [ZC-VarNoFlash]
 	Protected Dim aText.s(9)				; [ZC-VarNoFlash] the 10 column texts of a row
 	Protected iNeed.i, iFill.i				; [ZC-SpeedVarShow]
@@ -1052,6 +1098,8 @@ Procedure ZC_VarDebug_Show()	; [ZC-VarSort] sort the rows on the chosen column a
 		If lTypeColor = -1							; [ZC-VarNoFlash]
 			lTypeColor = #PB_Default				; [ZC-VarNoFlash]
 		EndIf										; [ZC-VarNoFlash]
+
+		lTypeColor = lZC_VarReadable(lTypeColor, lListBack)	; [ZC-VarReadable] the panel's own text colour if it wouldn't read
 
 		CompilerIf #IsDebugMode And #CompileWindows		; [ZC-SpeedVarShow2] timing
 			QueryPerformanceCounter_(@qZCQ0)

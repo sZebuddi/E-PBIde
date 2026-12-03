@@ -1,7 +1,7 @@
 # E-PBIde - the additions (quick lookup)
 
 Written by Zeb & Claude. Kept up to date with every change.
-Last updated: 03/12/2026 16:00 UK  (E-PBIde 1.2.5 in progress)
+Last updated: 03/12/2026 16:30 UK  (E-PBIde 1.2.5 in progress)
 
 Each line gives: what it is - where to find it / its key - its file - its version.
 
@@ -73,7 +73,7 @@ Each line gives: what it is - where to find it / its key - its file - its versio
 - **Panel zones** - slot docking: Left / Right / Bottom chosen in Preferences - ZC_Zones.pb - v2
 - **Log tabs** - Log | Linter | Console | References as tabs - ZC_LogTabs.pb; the tab with new results comes forward by itself (Find All and debugger messages -> Log, Run Linter -> Linter, Find All References -> References) - v7
 - **Console** - a real console (cmd, PowerShell option; Linux: your shell) in the log's place - ZC_Console.pb - v5
-- **Variable panel** - variables beside the editor; all of it (background, title, legend) in the Tools panel colours [ZC-VarPanelColors] - VariableViewer.pb
+- **Variable panel** - variables beside the editor; all of it (background, title, legend) in the Tools panel colours [ZC-VarPanelColors]; a name's syntax colour only when it reads on that background [ZC-VarReadable] - VariableViewer.pb
 - **Procedure Browser filter** - plain text, * ? wildcards, or a regex (Regex tick box) - ProcedureBrowser.pb - v1
 - **Explorer search** - regex search + Open in Explorer panel, Copy Path / Insert Path at Cursor - ZC_ExpSearch.pb - v5
 - **Explorer shell menu** - the Windows right-click menu in the Explorer panel - ZC_ExpShellMenu.pb - v2
