@@ -5,7 +5,7 @@
 ::              see LICENSE in the project root. Not made or supported by Fantaisie Software.
 ::              [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 :: [ZC-InstallZip] New file - not part of the official PureBasic source.
-:: Last updated:	2026-12-03 14:30 UK  ([ZC-Release124] + Help\E-PBIde_Advanced_C_Options_Guide.pdf); 2026-11-28 UK  ([ZC-BetaPack] the README says BETA, Windows only, E-PBIde's own settings folder, reports in the forum, the source on request (the source: github.com/sZebuddi/E-PBIde); 2026-11-14 UK  ([ZC-GarbageInspector] ZC_FreeCheck.exe renamed ZC_GarbageInspector.exe; before: 2026-11-13 [ZC-FreeCheck]; 2026-11-10 [ZC-Tools] + ZC_Tools\ the standalone tools)
+:: Last updated:	2026-12-22 UK  ([ZC-LicenceFiles] + E-PBIde-Licence\ LICENSE, LICENSE-FANTAISIE, ZC-NOTICE.txt); 2026-12-03 14:30 UK  ([ZC-Release124] + Help\E-PBIde_Advanced_C_Options_Guide.pdf); 2026-11-28 UK  ([ZC-BetaPack] the README says BETA, Windows only, E-PBIde's own settings folder, reports in the forum, the source on request (the source: github.com/sZebuddi/E-PBIde); 2026-11-14 UK  ([ZC-GarbageInspector] ZC_FreeCheck.exe renamed ZC_GarbageInspector.exe; before: 2026-11-13 [ZC-FreeCheck]; 2026-11-10 [ZC-Tools] + ZC_Tools\ the standalone tools)
 :: --------------------------------------------------------------------------------------------
 :: ************************************************************************
 :: *  MakeInstallZip.cmd  -  the built E-PBIde files in one .zip, in      *
@@ -113,6 +113,18 @@ if exist "%PB_HOME%\Help\E-PBIde_Advanced_C_Options_Guide.pdf" (
 	echo    -  not found, left out: Help\E-PBIde_Advanced_C_Options_Guide.pdf
 )
 
+:: [ZC-LicenceFiles] added 22/12/2026 - ZC-LICENCES.md rule 5: every package carries LICENSE, LICENSE-FANTAISIE and
+:: ZC-NOTICE.txt (from the source folder; in a folder of their own, as the zip is unzipped into the PureBasic folder)
+mkdir "%STAGE%\E-PBIde-Licence" 2>nul
+for %%L in (LICENSE LICENSE-FANTAISIE ZC-NOTICE.txt) do (
+	if not exist "%SRC%%%L" (
+		echo    -  MISSING licence file: %%L
+		goto failed
+	)
+	copy /Y "%SRC%%%L" "%STAGE%\E-PBIde-Licence\%%L" >nul || goto failed
+	echo    +  E-PBIde-Licence\%%L
+)
+
 :: ---- 2. the read-me inside the zip ----------------------------------------
 
 > "%STAGE%\E-PBIde-README.txt" (
@@ -152,6 +164,7 @@ if exist "%PB_HOME%\Help\E-PBIde_Advanced_C_Options_Guide.pdf" (
 	echo   Help\Module_DarkMode.pdf               the DarkMode module / library reference ^(Help ^> DarkMode Reference^)
 	echo   Help\E-PBIde_Advanced_C_Options_Guide.pdf   Compiler ^> Advanced C Options - for advanced programmers ^(Help ^> Help Files^)
 	echo   ZC_Tools\                              Code Styler, Translate, Flow Chart, Garbage Inspector for Tools ^> Configure Tools ^(see its README^)
+	echo   E-PBIde-Licence\                       LICENSE ^(GNU GPL v3^), LICENSE-FANTAISIE, ZC-NOTICE.txt - the licence: keep them with the files
 	echo   ^(the DarkMode, Help and ZC_Tools files only when they were built^)
 	echo.
 	echo Built with the PureBasic version in that folder; use it with the same PureBasic version.
