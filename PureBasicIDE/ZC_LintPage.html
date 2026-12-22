@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<!-- [ZC-Licence] Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude. GNU GPL v3, see LICENSE.
+     Keep the Zeb & Claude credit - see ZC-NOTICE.txt.
+     [ZC-ModernLint] added 10/12/2026 - the modern look's Linter page: built into the IDE by ZC_LintPage.pb, which
+     [ZC-ModernLint2] 10/12/2026 - each note: a coloured edge and pill, the problem, the advice under it in grey.
+     puts the theme's colours in place of %VARS% and calls zcShow() with the notes. -->
+<head>
+<meta charset="utf-8">
+<style>
+:root{%VARS%}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--back);color:var(--text);font:13px 'Segoe UI',system-ui,sans-serif;user-select:none;cursor:default}
+body{display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--border)}
+#chips{display:flex;flex-wrap:wrap;gap:5px;flex:1}
+button{font:inherit;padding:3px 10px;border-radius:5px;border:1px solid var(--border);background:var(--raised);color:var(--text);cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--accent)}
+.chip{border-radius:12px;background:none}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:6px}
+.chip.on{background:var(--raised);border-color:var(--accent)}
+.chip.zero{opacity:.45}
+input{width:190px;padding:4px 8px;border:1px solid var(--border);border-radius:5px;background:var(--back);color:var(--text);font:inherit;outline:none}
+input:focus{border-color:var(--accent)}
+#stale{padding:4px 12px;background:var(--panel);color:var(--warning);border-bottom:1px solid var(--border)}
+main{flex:1;overflow:auto;padding:4px 6px 8px}
+summary{display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:5px;cursor:pointer;list-style:none;font-weight:600}
+summary::before{content:'\25B8';color:var(--dim);width:10px}
+details[open]>summary::before{content:'\25BE'}
+summary:hover{background:var(--raised)}
+summary:focus{outline:none}
+.num{color:var(--dim);font-size:12px;font-weight:400;padding:0 7px;border:1px solid var(--border);border-radius:9px}
+.r{display:grid;grid-template-columns:78px minmax(0,1fr) auto 54px;gap:10px;align-items:center;padding:6px 10px;cursor:pointer;line-height:19px;border-left:3px solid var(--c);border-top:1px solid var(--panel)}
+.r:hover{background:var(--panel)}
+.r.sel{background:var(--raised)}
+.n{color:var(--dim);white-space:nowrap;text-align:right}
+.tag{justify-self:start;padding:1px 9px;border-radius:10px;font-size:12px;white-space:nowrap;background:color-mix(in srgb,var(--c) 24%,var(--back));color:color-mix(in srgb,var(--c) 55%,var(--text))}
+.note{min-width:0;overflow-wrap:anywhere}
+.note code{font:12px 'JetBrains Mono','Cascadia Code',Consolas,monospace}
+.more{color:var(--dim)}
+.fix{padding:1px 0;font-size:12px;line-height:18px;text-align:center}
+#file{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.stale .r,.stale summary{opacity:.5}
+.none{color:var(--dim);padding:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+	<span id="file"></span>
+	<div id="chips"></div>
+	<input id="q" spellcheck="false">
+	<button id="sort"></button>
+</header>
+<div id="stale" hidden></div>
+<main id="main"></main>
+<script>
+var D = null, sel = null, folded = {};
+var main = document.getElementById('main'), box = document.getElementById('q');
+
+function el(tag, cls, text) {
+	var e = document.createElement(tag);
+	if (cls) { e.className = cls; }
+	if (text !== undefined) { e.textContent = text; }
+	return e;
+}
+
+// to the IDE: what was done, the number of these notes (an old page's clicks do nothing), and the note
+function send(action, n, tag, text) { zcLint(action, D ? D.id : 0, n || 0, tag || '', text || ''); }
+
+// the kind filter: 0 = all, 1 - 6 = one kind, 7 = all but Style
+function kindOk(rank) { return D.filter === 0 || D.filter === rank || (D.filter === 7 && rank !== 5); }
+
+function chips() {
+	var c = document.getElementById('chips');
+	c.textContent = '';
+
+	[0, 1, 2, 3, 4, 5, 6, 7].forEach(function (k) {
+		var n = k === 0 ? D.counts[0] : k === 7 ? D.counts[0] - D.counts[5] : D.counts[k];
+
+		if (k > 0 && n === 0 && D.filter !== k) { return; }	// none of that kind: no button
+
+		var b = el('button', 'chip' + (D.filter === k ? ' on' : '') + (n ? '' : ' zero'));
+
+		if (k > 0 && k < 7) {
+			var dot = el('i');
+			dot.style.background = D.colours[k];
+			b.appendChild(dot);
+		}
+
+		b.appendChild(document.createTextNode(D.names[k] + '  ' + n));
+		b.onclick = function () { D.filter = k; send('filter', k); draw(); };
+		c.appendChild(b);
+	});
+}
+
+// where the problem ends and the advice starts: the first " - " or " -> " outside brackets and quotes
+// (a leak: not the first " - ", what is wrong comes after it)
+function cut(s, tag) {
+	var deep = 0, quote = false, skip = tag === 'Leak';
+
+	for (var i = 0; i < s.length; i++) {
+		var c = s[i];
+
+		if (c === '"') { quote = !quote; }
+		else if (quote) { continue; }
+		else if (c === '(') { deep++; }
+		else if (c === ')') { deep = Math.max(0, deep - 1); }
+		else if (deep === 0 && i > 0) {
+			if (s.substr(i, 4) === ' -> ') { return [s.slice(0, i), s.slice(i + 4)]; }
+			if (s.substr(i, 3) === ' - ') { if (skip) { skip = false; } else { return [s.slice(0, i), s.slice(i + 3)]; } }
+		}
+	}
+
+	return [s, ''];
+}
+
+function row(r) {
+	var d = el('div', 'r'), n = el('span', 'note'), p = cut(r[3], r[5]);
+	var name = /^[*#@]?[A-Za-z_]\w*[$]?(\.\w+)?(\(\))?(?=\s|$)/.exec(p[0]);
+	var say = p[1].replace(/ -> /g, ' \u2192 ');
+
+	d.style.setProperty('--c', r[4] || D.colours[r[1]]);
+	d.appendChild(el('span', 'tag', r[2]));
+
+	if (name && /[*#@_$.()]|[a-z][A-Z]/.test(name[0])) {	// it starts with a name: as code
+		n.appendChild(el('code', '', name[0]));
+		n.appendChild(document.createTextNode(p[0].slice(name[0].length)));
+	} else {
+		n.textContent = p[0];
+	}
+
+	if (say) { n.appendChild(el('div', 'more', say[0].toUpperCase() === say[0] || /^[a-z]+[A-Z_]/.test(say) ? say : say[0].toUpperCase() + say.slice(1))); }
+
+	d.appendChild(n);
+	d.appendChild(el('span', 'n', D.text.line + ' ' + r[0]));
+	d.appendChild(r[6] ? el('button', 'fix', D.text.fix) : el('span'));	// only where there is a fix
+	d.note = r;
+	return d;
+}
+
+function draw() {
+	var q = box.value.trim().toLowerCase(), keep = sel ? sel.note[0] + '|' + sel.note[3] : '', list, groups = {};
+	sel = null;
+	chips();
+	document.getElementById('file').textContent = D.file;
+	document.getElementById('sort').textContent = D.sort === 1 ? D.text.byLevel : D.text.byLine;
+	var s = document.getElementById('stale');
+	s.hidden = !D.stale;
+	s.textContent = D.text.stale;
+	main.className = D.stale ? 'stale' : '';
+	main.textContent = '';
+
+	list = D.rows.filter(function (r) {
+		return kindOk(r[1]) && (q === '' || (r[0] + ' ' + r[2] + ' ' + r[3]).toLowerCase().indexOf(q) >= 0);
+	});
+
+	list.sort(function (a, b) { return D.sort === 1 ? a[0] - b[0] || a[1] - b[1] : a[1] - b[1] || a[0] - b[0]; });
+
+	list.forEach(function (r) {
+		var to = main, d;
+
+		if (D.sort !== 1) {					// by kind: a heading for each, click to fold
+
+			if (!groups[r[1]]) {
+				var g = el('details'), h = el('summary'), name = el('span', '', D.names[r[1]]);
+				name.style.color = D.colours[r[1]];
+				h.appendChild(name);
+				h.appendChild(el('span', 'num', '0'));
+				g.appendChild(h);
+				g.open = !folded[r[1]];
+				g.addEventListener('toggle', function () { folded[r[1]] = !g.open; });
+				main.appendChild(g);
+				groups[r[1]] = g;
+			}
+
+			to = groups[r[1]];
+			h = to.querySelector('.num');
+			h.textContent = Number(h.textContent) + 1;
+		}
+
+		d = row(r);
+		to.appendChild(d);
+
+		if (keep !== '' && !sel && keep === r[0] + '|' + r[3]) { sel = d; d.classList.add('sel'); }
+	});
+
+	if (list.length === 0) { main.appendChild(el('div', 'none', D.rows.length ? D.text.noMatch : D.text.none)); }
+	if (D.more) { main.appendChild(el('div', 'none', D.more)); }
+}
+
+// the IDE: the notes of the source shown now
+function zcShow(d) {
+	var same = D && D.src === d.src, top = main.scrollTop;
+	D = d;
+
+	if (!same) { sel = null; box.value = ''; top = 0; }
+
+	box.placeholder = D.text.filter;
+	document.querySelector('header').title = D.text.version;
+	draw();
+	main.scrollTop = top;
+}
+
+function pick(r) {
+	if (sel) { sel.classList.remove('sel'); }
+	sel = r;
+	r.classList.add('sel');
+	r.scrollIntoView({block: 'nearest'});
+}
+
+function act(action, r) { pick(r); send(action, r.note[0], r.note[5], r.note[3]); }
+
+main.addEventListener('click', function (e) {
+	var r = e.target.closest('.r');
+	if (r) { act(e.target.classList.contains('fix') ? 'menu' : 'go', r); }
+});
+
+document.addEventListener('contextmenu', function (e) {
+	var r = e.target.closest('.r');
+	if (e.target.tagName !== 'INPUT') { e.preventDefault(); }
+	if (r) { act('menu', r); }
+});
+
+document.getElementById('sort').onclick = function () { if (D) { D.sort = D.sort === 1 ? 0 : 1; send('sort', D.sort); draw(); } };
+box.oninput = function () { if (D) { draw(); } };
+
+document.addEventListener('keydown', function (e) {
+	if (e.key === 'Escape') {
+		send('esc');
+	} else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+		var l = Array.from(main.querySelectorAll('.r')).filter(function (x) { return x.offsetParent !== null; }), i = l.indexOf(sel);
+
+		if (l.length) {
+			e.preventDefault();
+			pick(l[e.key === 'ArrowDown' ? Math.min(i + 1, l.length - 1) : Math.max(i - 1, 0)]);
+		}
+	} else if (e.key === 'Enter' && sel && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'SUMMARY') {
+		act('go', sel);
+	}
+});
+
+zcLint('ready', 0, 0, '', '');
+</script>
+</body>
+</html>

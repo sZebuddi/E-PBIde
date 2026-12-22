@@ -1,0 +1,35 @@
+E-PBIde - extra licence term for the Zeb & Claude code				[ZC-Credit]
+=======================================================
+Last updated:	2026-11-26 UK
+
+Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude.
+
+What this covers
+	Every change and new file made by Zeb & Claude in this source: every spot marked
+	[ZC-...], and every file whose header says "Written by Zeb & Claude".
+
+The licence
+	That code is released under the GNU General Public License version 3 (see LICENSE),
+	with the extra term below, as GPL v3 section 7 allows (7b: keeping author credits,
+	7c: marking changed versions).
+	The original PureBasic source keeps its own licences: GPL v3 and the Fantaisie Software
+	licence (see LICENSE and LICENSE-FANTAISIE). This file does not change them.
+
+Extra term (GPL v3 sections 7b and 7c)
+	1.	Keep the credit in the source. Every copy of this code, changed or not, must keep
+		the "Written by Zeb & Claude" copyright lines, the [ZC-...] markers and this file.
+
+	2.	Show the credit in the program. Any program that is, or contains, a copy or a changed
+		version of this code must show the line
+
+			Contains code by Zeb & Claude (E-PBIde)
+
+		where it shows its other credits or legal notices (its About window, credits list,
+		help or documentation). A program that shows none must put it in its documentation.
+
+	3.	Mark changed versions. A changed version must say that it has been changed, and must
+		not suggest that Zeb & Claude made, checked or support the changed version.
+
+	Nothing here takes away any other right the GPL v3 gives you.
+
+Questions:	github.com/sZebuddi, or Zebuddi on the PureBasic forum.

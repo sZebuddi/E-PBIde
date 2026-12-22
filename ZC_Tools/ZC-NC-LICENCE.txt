@@ -1,0 +1,39 @@
+Zeb & Claude Non-Commercial Licence - version 1.0				[ZC-NCLicence]
+================================================
+Last updated:	2026-11-26 UK
+
+Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude.
+All rights not given below are kept by the copyright holder.
+
+Applies to:	the program(s) and source files whose header names this licence
+			(at present: ZC Icon Maker - ZC_IconMaker.pb, ZC_IconMaker.xml).
+
+1.	Free for non-commercial use
+	You may use, copy, change and share this software and its source code free of charge,
+	for non-commercial purposes only.
+
+2.	Credit must be given
+	Every copy, and every program or other work that uses this code or is made from it,
+	must:
+		- keep this licence file and the copyright lines in the source, and
+		- show "Zeb & Claude" as the authors, where it shows its credits (its About window,
+		  credits list, help or documentation).
+
+3.	No commercial use without written permission
+	Commercial use is not allowed unless Zeb has given permission in writing beforehand.
+	Commercial use means, for example:
+		- selling the software, or a program or product that contains any of its code;
+		- including it in anything that is paid for (software, a service, a subscription);
+		- using it in a business, or as part of paid work, to make money.
+	To ask for permission:	github.com/sZebuddi, or Zebuddi on the PureBasic forum.
+
+4.	Changed versions
+	A changed version must say that it has been changed, must keep this licence, and must
+	not suggest that Zeb & Claude made, checked or support it.
+
+5.	No warranty
+	The software is given "as is", without any warranty. The authors are not liable for
+	any damage or loss that comes from using it.
+
+6.	End of the licence
+	If any of these terms is broken, the rights given here end straight away.

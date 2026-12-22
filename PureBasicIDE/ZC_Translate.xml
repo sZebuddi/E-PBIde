@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- =========================================================================================== -->
+<!--  [ZC-Licence] Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude.          -->
+<!--  Part of an unofficial modified PureBasic IDE. Licensed under the GNU GPL v3 -                -->
+<!--  see LICENSE in the project root. Not made or supported by Fantaisie Software.               -->
+<!--  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.     -->
+<!--  (this header added 26/11/2026 15:54 UK - comments only, nothing else changed)                    -->
+<!-- =========================================================================================== -->
+<!-- [ZC-Translate] New file - Tools > Translate Strings and Comments window (Zeb & Claude)          -->
+<!-- Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude. GNU GPL v3.             -->
+<!-- Last updated: 2026-11-25 08:18 UK ([ZC-TrPages] ◀ rows ▶ beside the File box: 2000 rows at a time); 2026-11-24 18:17 UK ([ZC-TrHidden] made hidden: shown once the list is filled);   -->
+<!--               2026-11-24 18:12 UK ([ZC-TrFile] a File filter above the list);                 -->
+<!--               2026-11-05 UK   (stage 2, [ZC-TrSites] browser only: Google / FreeTranslations)  -->
+<!-- Loaded by ZC_Translate.pb with IncludeBinary + CatchXML() (PB Dialog library, not the IDE's    -->
+<!-- own DialogManager, so it is NOT in the DIALOGS list of MakeWindows.cmd / Makefile).            -->
+<!-- Gadget names only, so everything is #PB_Any and can't clash with the IDE.                      -->
+<dialogs>
+	<window name="trlist" text="Translate Strings and Comments" minwidth="900" minheight="520"
+	        flags="#PB_Window_SystemMenu | #PB_Window_SizeGadget | #PB_Window_MaximizeGadget | #PB_Window_Invisible">
+		<vbox expand="item:2" spacing="6">
+
+			<!-- [ZC-TrFile] which file's lines the list shows (the active one to start with, or all) - 43000 rows took 23 s -->
+			<!-- [ZC-TrPages] 2000 rows at a time: the page before / after, and which rows are shown -->
+			<hbox expand="item:6" spacing="8">
+				<text     text="File:" width="40"/>
+				<combobox name="CmbFile" width="320"/>
+				<button   name="BtnPrev" text="◀" width="30"/>
+				<text     name="TxtPage" text="" width="170"/>
+				<button   name="BtnNext" text="▶" width="30"/>
+				<text     name="TxtInfo" text=""/>
+			</hbox>
+
+			<listicon name="LstItems" flags="#PB_ListIcon_CheckBoxes | #PB_ListIcon_FullRowSelect | #PB_ListIcon_GridLines | #PB_ListIcon_AlwaysShowSelection"/>
+
+			<hbox expand="item:6" spacing="8">
+				<button name="BtnAll"       text="Tick all"             width="90"/>
+				<button name="BtnNone"      text="Untick all"           width="90"/>
+				<button name="BtnStrings"   text="Strings only"         width="110"/>
+				<button name="BtnComments"  text="Comments only"        width="110"/>
+				<button name="BtnEdit"      text="Edit translation..."  width="140"/>
+				<empty/>
+				<button name="BtnClose"     text="Close"                width="90"/>
+			</hbox>
+
+			<!-- [ZC-Translate2] stage 2: the ticked lines to a translator and back -->
+			<frame text="Translate the ticked lines">
+				<vbox spacing="6">
+					<!-- [ZC-TrLayout] two halves of equal width, each a label and its gadget (a gridbox can only widen one
+					     column, so the To and Model boxes came out squashed) -->
+					<hbox expand="equal" spacing="16">
+						<hbox expand="item:2" spacing="8">
+							<text     text="From:" width="100"/>
+							<combobox name="CmbFrom" flags="#PB_ComboBox_Editable"/>
+						</hbox>
+						<hbox expand="item:2" spacing="8">
+							<text     text="To:" width="50"/>
+							<combobox name="CmbTo"   flags="#PB_ComboBox_Editable"/>
+						</hbox>
+					</hbox>
+					<!-- [ZC-TrSites] the translator (was the Ollama address and model: browser only now) -->
+					<hbox expand="item:2" spacing="8">
+						<text     text="Translator:" width="100"/>
+						<combobox name="CmbSite"/>
+					</hbox>
+					<hbox expand="item:5" spacing="8">
+						<button name="BtnBrowser" text="Copy + open browser"  width="150"/>
+						<button name="BtnPaste"   text="Paste the result"     width="130"/>
+						<button name="BtnClear"   text="Clear translations"   width="130"/>
+						<button name="BtnApply"   text="Apply to files"       width="120"/>	<!-- [ZC-TrApply] stage 3 -->
+						<text   name="TxtState"   text=""/>
+					</hbox>
+				</vbox>
+			</frame>
+
+		</vbox>
+	</window>
+</dialogs>

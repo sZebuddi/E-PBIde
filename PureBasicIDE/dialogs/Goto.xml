@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+
+<!-- Goto Dialog for the PureBasic IDE -->
+
+<!-- [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software). -->
+<!--              Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-10-10. -->
+<!--              Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3. -->
+
+<!-- [ZC-Resize] made resizable: flags #PB_Window_SizeGadget + forcesize="yes" (never smaller than its contents) -->
+<window flags="#PB_Window_SystemMenu|#PB_Window_SizeGadget" margin="10" id="#WINDOW_Goto" lang="Misc:GotoWindowTitle" name="Dialog_Goto" width="230" forcesize="yes">
+  <vbox spacing="10">
+    <string id="#GADGET_Goto_Line" />
+    <hbox spacing="10" expand="equal">
+      <button id="#GADGET_Goto_Ok"     lang="Misc:Ok" />
+      <button id="#GADGET_Goto_Cancel" lang="Misc:Cancel" />
+    </hbox>
+  </vbox>
+
+  <shortcut key="#PB_Shortcut_Return" id="#GADGET_Goto_Ok" />
+  <shortcut key="#PB_Shortcut_Escape" id="#GADGET_Goto_Cancel" />
+</window>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- =========================================================================================== -->
+<!--  [ZC-Licence] Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude.          -->
+<!--  Part of an unofficial modified PureBasic IDE. Licensed under the GNU GPL v3 -                -->
+<!--  see LICENSE in the project root. Not made or supported by Fantaisie Software.               -->
+<!--  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.     -->
+<!--  (this header added 26/11/2026 15:54 UK - comments only, nothing else changed)                    -->
+<!-- =========================================================================================== -->
+<!-- [ZC-SnipSave] New file - Edit > Save Selection as Snippet window (Zeb & Claude)                   -->
+<!-- Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude. GNU GPL v3.              -->
+<!-- Last updated: 2026-11-25 03:45 UK (version 1)                                                   -->
+<!-- Loaded by ZC_Snippets.pb with IncludeBinary + CatchXML() (PB Dialog library). Gadget names only, -->
+<!-- so everything is #PB_Any and can't clash with the IDE.                                          -->
+<dialogs>
+	<window name="snipsave" text="Save Selection as Snippet" minwidth="560" minheight="420"
+	        flags="#PB_Window_SystemMenu | #PB_Window_SizeGadget | #PB_Window_Invisible">
+		<vbox expand="item:2" spacing="6">
+			<gridbox columns="2" colspacing="8" rowspacing="6" colexpand="item:2">
+				<text     name="TxtKey"   text="Keyword:"/>
+				<string   name="StrKey"   text=""/>
+				<text     name="TxtDesc"  text="Description:"/>
+				<string   name="StrDesc"  text=""/>
+				<text     name="TxtGroup" text="Collection:"/>
+				<combobox name="CmbGroup" flags="#PB_ComboBox_Editable"/>
+			</gridbox>
+			<editor name="EdtCode" flags="#PB_Editor_ReadOnly"/>
+			<text name="TxtInfo" text="The keyword: letters, digits and _ (Ctrl+J after it writes the snippet out). A new collection: type its name."/>
+			<hbox expand="item:1" spacing="8">
+				<empty/>
+				<button name="BtnSave"   text="Save"   width="90"/>
+				<button name="BtnCancel" text="Cancel" width="90"/>
+			</hbox>
+		</vbox>
+	</window>
+</dialogs>

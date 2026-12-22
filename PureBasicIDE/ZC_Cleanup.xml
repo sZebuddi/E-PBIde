@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- =========================================================================================== -->
+<!--  [ZC-Licence] Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude.          -->
+<!--  Part of an unofficial modified PureBasic IDE. Licensed under the GNU GPL v3 -                -->
+<!--  see LICENSE in the project root. Not made or supported by Fantaisie Software.               -->
+<!--  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.     -->
+<!--  (this header added 26/11/2026 15:54 UK - comments only, nothing else changed)                    -->
+<!-- =========================================================================================== -->
+<!-- [ZC-Cleanup] New file - the Garbage Cleaner window (Tools > Garbage Cleaner). Written by Zeb & Claude, 2026-11-22. Loaded by ZC_Cleanup.pb (IncludeBinary + CatchXML). -->
+<dialogs>
+	<window id="#PB_Any" name="cleanup" text="Garbage Cleaner" minwidth="760" minheight="480" flags="#PB_Window_SystemMenu|#PB_Window_SizeGadget|#PB_Window_MinimizeGadget|#PB_Window_MaximizeGadget">
+		<vbox expand="item:2" spacing="4">
+			<text		name="txtInfo"		text=""		height="48" />
+			<splitter	name="splMain"		flags="#PB_Splitter_Separator"	firstmin="80"	secondmin="80">
+				<listicon	name="lstFix"		text="Line"	flags="#PB_ListIcon_CheckBoxes|#PB_ListIcon_FullRowSelect|#PB_ListIcon_GridLines" />
+				<editor		name="edtPreview"	flags="#PB_Editor_ReadOnly" />
+			</splitter>
+			<hbox expand="item:4" spacing="6">
+				<button	name="btnAll"		text="Tick all"					width="90" />
+				<button	name="btnNone"		text="Untick all"				width="90" />
+				<button	name="btnRefresh"	text="Refresh"					width="90" />
+				<text	name="txtCheck"		text="" />
+				<button	name="btnApply"		text="Write into the source"	width="180" />
+				<button	name="btnCancel"	text="Cancel"					width="90" />
+			</hbox>
+		</vbox>
+	</window>
+</dialogs>

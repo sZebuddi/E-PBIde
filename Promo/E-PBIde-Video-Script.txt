@@ -1,0 +1,192 @@
+E-PBIde 1.1.0 - video tour: narration script and shot list
+Written by Zeb & Claude - last updated 2026-11-17
+Total: 16 scenes, about 7 minutes. Each scene = one short screen recording + one voiceover.
+==========================================================================================
+
+HOW TO MAKE IT (Clipchamp - free, in the Windows 11 Start menu)
+---------------------------------------------------------------
+BEFORE RECORDING
+	* Screen at 1920 x 1080. Editor font a size or two bigger than usual (Ctrl+wheel) so it reads on YouTube.
+	* Dark mode on, toolbar at the top, a clean project open (FlowChartDemo.pb is ideal for scenes 10-11).
+	* Close anything personal (email, other folders). Check the title bar shows 1.1.0.
+	* Move the mouse slowly and calmly; pause a second before and after each click.
+
+RECORDING (one clip per scene)
+	1. Clipchamp > Create a new video > Record & create > Screen. Pick the PureBasic window.
+	2. Do the scene's SHOW list. It's fine to take 2 or 3 goes - keep the best.
+	3. Name each clip "S01", "S02" ... so they sort in order.
+
+THE VOICE (no microphone needed)
+	1. Record & create > Text to speech.
+	2. Language: English (United Kingdom). Try a few voices on scene 1 and pick one you like;
+	   speed "Medium" or a touch slower.
+	3. Paste the scene's SAY text, Save to media, drag it under that scene's clip.
+	4. Repeat for every scene with the SAME voice.
+
+PUTTING IT TOGETHER
+	* Drag the clips onto the timeline in order, each voice clip under its video.
+	* Clip too long? Click it, drag its end in (or Split with S and delete the extra).
+	* Clip too short for the voice? Slow the clip (Speed 0.75x) or hold its last frame.
+	* Add the CAPTION as a text title at the top of each scene (Text > a plain title).
+	* Captions for the speech: Edit > Captions > Turn on auto captions.
+	* Music (optional): Content library > Music, quiet (volume 10-15%) under the voice.
+	* Export at 1080p. Upload to YouTube; title, description and tags are at the end of this file.
+
+==========================================================================================
+SCENES
+==========================================================================================
+
+S01  INTRO  (~25 s)
+	CAPTION : E-PBIde 1.1.0 - the Enhanced PureBasic IDE
+	SHOW    : The IDE open in dark mode with code. Slowly hover the menus and title bar (1.1.0 visible).
+	SAY     : This is E-PBIde, an enhanced version of the PureBasic IDE. It's built from the open-source
+	          IDE, so everything you know still works the same way. What it adds is a full dark theme and
+	          a set of tools to make writing, finding and debugging your code quicker. Let's take a tour.
+
+S02  DARK MODE  (~30 s)
+	CAPTION : Dark mode everywhere
+	SHOW    : Preferences > General, the dark mode tick box. Open the Find window, a requester, the
+	          Form Designer, then a program of yours running dark (Compiler Options > Dark mode application).
+	SAY     : The whole IDE goes dark: menus, title bars, lists, scroll bars and requesters, and the
+	          Form Designer and debugger too. Your own programs can go dark as well. Tick "Dark mode
+	          application" in Compiler Options, or use the DarkMode user library: one call, DarkModeEnable.
+
+S03  FIND / REPLACE  (~35 s)
+	CAPTION : Find / Replace - one window for everything
+	SHOW    : Ctrl+F. Type a word - the live count changes. Switch "Search in" to Project, then Folder
+	          (Ctrl+Shift+F). Press Find All; double-click a result. Tick regex, type a bad pattern (red),
+	          fix it (green).
+	SAY     : Find and Replace is one window for everything: the current file, a selection, the whole
+	          project or a folder. The count updates as you type, worked out in the background by a fast
+	          search engine that uses every core. Find All lists every match, and a double-click takes
+	          you there. And for regular expressions, it tells you straight away if your pattern is valid.
+
+S04  COMMAND PALETTE  (~25 s)
+	CAPTION : Command Palette - Ctrl+Shift+P
+	SHOW    : Ctrl+Shift+P. Type "styl" - Code Styler at the top. Clear, type "view var". Press Enter.
+	SAY     : Can't remember where a menu item lives? Press Control, Shift and P, and type a few letters.
+	          Every command that matches is listed with its shortcut. Words in any order and even rough
+	          spelling still find it. Press Enter and it runs.
+
+S05  FUZZY AUTOCOMPLETE + MULTI-CURSOR  (~35 s)
+	CAPTION : Fuzzy AutoComplete and multi-cursor editing
+	SHOW    : Type "OpnWindw" - the list offers OpenWindow. Then Ctrl+click on three lines, type a few
+	          letters (all three change), press Esc. Alt+drag a column down several lines.
+	SAY     : AutoComplete now forgives typing slips. Type "open window" with letters missing and it still
+	          offers OpenWindow. Hold Control and click to add more cursors, and whatever you type goes into
+	          all of them. Escape drops the extras. Hold Alt and drag to select a column.
+
+S06  HOVER TIPS, SWATCHES, STICKY LINE  (~35 s)
+	CAPTION : Hover tips, colour swatches and the sticky procedure line
+	SHOW    : Rest the mouse on a PB command, then a procedure name, then a structured variable (fields
+	          listed). Show RGB(...) values boxed in colour; Ctrl+click one, pick a colour, see it written
+	          back. Scroll down inside a long procedure - point at the status bar.
+	SAY     : Rest the mouse on any word and a tip tells you what it is: a command and its parameters, a
+	          procedure and its return type, or a variable and its type, even a structure's fields. Colour
+	          values are shown in their own colour, and Control-click opens the colour picker. And when you
+	          scroll deep inside a long procedure, the status bar still shows which one you're in.
+
+S07  RULES CHECKER  (~25 s)
+	CAPTION : Rules checker - on every save
+	SHOW    : Code with a wrong prefix (Procedure.s bName) and a space-indented line. Ctrl+S - orange
+	          arrows and notes appear. Fix one line, save - its note goes.
+	SAY     : Every time you save, the Rules checker looks over your code. A procedure name that doesn't
+	          match its return type, a name that clashes with PureBasic, something made but never freed,
+	          or spaces instead of tabs: each gets an orange arrow and a note. Fix it, save, and the note
+	          disappears.
+
+S08  PANELS AND LAYOUT  (~35 s)
+	CAPTION : Split view, Variable panel, panels and toolbar where you want them
+	SHOW    : Two files side by side; drag a tab across. The Variable panel: hover a structure, boxes
+	          cascade. Preferences: move the error log to the right, the toolbar to the left with large
+	          icons and text. Apply.
+	SAY     : You can work on two files side by side, or the same file twice, and drag tabs between them.
+	          The Variable panel lists every variable with its type and scope, and hovering opens up
+	          structures, even structures inside structures. The error log can sit at the side, and the
+	          toolbar can go on any edge, with bigger icons and labels if you like.
+
+S09  TRACE MODE  (~35 s)
+	CAPTION : Debugger Trace - Shift+F8
+	SHOW    : Breakpoint (F9) in FlowChartDemo.pb, run, it stops. Shift+F8 - lines step by themselves with
+	          the orange box. Debugger > Trace Speed, set 300. Shift+F8 again to stop.
+	SAY     : Here's one for watching your program think. Stop at a breakpoint and press Shift F8. The
+	          debugger now steps through the program by itself, line by line, with an orange box on the
+	          current line, following it into other files. Set the speed to suit, and press Shift F8 again
+	          to stop and look around.
+
+S10  FLOW CHART  (~35 s)
+	CAPTION : Flow Chart - Ctrl+Shift+G
+	SHOW    : Ctrl+Shift+G. Click a few shapes, double-click one (editor jumps). Open the map, Ctrl+wheel
+	          into a procedure until its chart opens. F1 for the legend.
+	SAY     : Press Control, Shift and G and your code becomes a flow chart. Every If, loop and Select gets
+	          its own shape and colour. Double-click a shape to jump to that line. The map shows the whole
+	          project and who calls whom, and zooming into a procedure opens its chart right there.
+
+S11  FLOW CHART TRACE  (~35 s)
+	CAPTION : Flow Chart follows the debugger
+	SHOW    : Flow Chart beside the code, start a Trace. Let it run 15 seconds through loops and If/Else.
+	          Press F for Follow. Optionally show it docked in the Tools panel.
+	SAY     : Put the two together and the flow chart follows the debugger. The current shape lights up,
+	          green lines show an If that was true or a loop going round, red for false or a loop ending,
+	          and a fading trail shows where it's just been. Press F and the view glides along with it. It
+	          can even sit docked in the Tools panel.
+
+S12  DEBUGGER EXTRAS  (~30 s)
+	CAPTION : Changed values, Debug filter, statistics
+	SHOW    : Step a few times - values turn amber in the Variable viewer. Debug output: type in the Filter
+	          box. History > Statistics with the % column.
+	SAY     : The debugger windows got smarter too. Values that changed since the last stop show up in
+	          amber. The Debug output has a filter box and the time between lines, and Statistics lists
+	          your busiest procedures first, with their share of the calls.
+
+S13  CODE STYLER  (~35 s)
+	CAPTION : Code Styler - Ctrl+Shift+Y
+	SHOW    : Ctrl+Shift+Y on a messy file - the list of renames. Show differences. Apply, then Ctrl+Z to
+	          show it undoes in one go. Open "Whole project...", point at the syntax check.
+	SAY     : The Code Styler tidies code into a consistent style: type prefixes, camel case, spacing and
+	          blank lines. You see every change before anything happens, and one undo takes it all back.
+	          It can now do a whole project at once, and it runs PureBasic's syntax check before and after,
+	          so if anything broke, it offers to put every file back.
+
+S14  MORE TOOLS  (~35 s)
+	CAPTION : Translate, Dialog XML Preview, module templates
+	SHOW    : Tools > Dialog XML Preview with a .xml open; change a gadget's text - the window updates.
+	          Tools > Translate Strings and Comments, the list. The Templates panel with module folders;
+	          insert a procedure - the XIncludeFile appears at the top.
+	SAY     : Dialog XML Preview shows your dialog as the real window and updates it as you type. Translate
+	          collects every string and comment, sends them to a translator and puts the results back in
+	          place. And your own modules appear in the Templates panel, so inserting a procedure adds its
+	          include for you.
+
+S15  YOUR CHOICE  (~25 s)
+	CAPTION : Every extra is optional
+	SHOW    : Preferences > Editor, the switches. Then the Build Setup app, the Extras tick boxes.
+	SAY     : Don't want something? Every extra has an on-off switch in Preferences. And if you build it
+	          yourself, the Build Setup app lets you leave any extra out completely, with a tick box.
+
+S16  OUTRO  (~25 s)
+	CAPTION : Download: github.com/sZebuddi/purebasic
+	SHOW    : Help > E-PBIde Guide (PDF) opening. End on the IDE with the GitHub address as a title.
+	SAY     : There's a full guide built in, under the Help menu. E-PBIde is free and open source, under the
+	          GPL. You'll find the download and the source on GitHub, and the thread on the PureBasic forum.
+	          Thanks for watching, and happy coding.
+
+==========================================================================================
+YOUTUBE
+==========================================================================================
+TITLE       : E-PBIde 1.1.0 - Enhanced PureBasic IDE tour (dark mode, Flow Chart, Trace, Code Styler)
+DESCRIPTION :
+	A tour of E-PBIde, an unofficial enhanced fork of the PureBasic IDE: full dark mode, a one-window
+	Find / Replace with a fast Rust search, Command Palette, fuzzy AutoComplete, multi-cursor editing,
+	hover tips, a Rules checker, debugger Trace mode, a Flow Chart that follows the debugger, the Code
+	Styler, Dialog XML Preview and more.
+
+	Download and source: https://github.com/sZebuddi/purebasic
+	PureBasic forum thread: (add the link)
+
+	Chapters:
+	0:00 Intro
+	(add the times once the video is put together - one line per scene)
+
+	Unofficial - not made or supported by Fantaisie Software. GNU GPL v3. By Zeb & Claude.
+TAGS        : PureBasic, IDE, dark mode, flow chart, debugger, code editor, programming, BASIC

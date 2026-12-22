@@ -1,0 +1,1 @@
+Error: Line 29 - ZC_BuildSetup.pb: switch on 'Create threadsafe executable' (Compiler Options) - the build runs in a thread

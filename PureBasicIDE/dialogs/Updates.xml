@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+
+<!-- "New Updates Available" Dialog for the PureBasic IDE -->
+
+<!-- [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software). -->
+<!--              Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-10-10. -->
+<!--              Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3. -->
+
+<!-- [ZC-Resize] made resizable: flags #PB_Window_SizeGadget + forcesize="yes" (never smaller than its contents) -->
+<window flags="#PB_Window_SystemMenu|#PB_Window_SizeGadget" margin="10" id="#WINDOW_Updates" lang="Updates:Title" name="Dialog_Updates" invisible="yes" forcesize="yes">
+  <vbox spacing="10" expand="item:1">
+    <frame>
+      <vbox spacing="5" expand="item:1">
+        <singlebox expand="no" align="center" height="100">
+          <text id="#GADGET_Updates_Message" flags="#PB_Text_Center"/>
+        </singlebox>  
+
+        <hyperlink id="#GADGET_Updates_Website" lang="Updates:VisitWebSite" color="$0000F0" flags="#PB_HyperLink_Underline" />
+        <hyperlink id="#GADGET_Updates_Settings" lang="Updates:ChangeSetting" color="$0000F0" flags="#PB_HyperLink_Underline" />        
+      </vbox>
+    </frame>
+   
+    <singlebox expand="no" align="center">
+      <button id="#GADGET_Updates_Ok" lang="Misc:Ok" width="120" />
+    </singlebox>
+  </vbox>
+
+  <shortcut key="#PB_Shortcut_Return" id="#GADGET_Updates_Ok" />
+  <shortcut key="#PB_Shortcut_Escape" id="#GADGET_Updates_Ok" />
+</window>

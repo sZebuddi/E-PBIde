@@ -1,0 +1,109 @@
+E-PBIde - forum post (phpBB BBCode, paste straight into the PureBasic forum editor)
+Written by Zeb & Claude - last updated 2026-11-17
+Before posting: replace the three [url] placeholders marked >>> and add your screenshots where it says [img].
+-----------------------------------------------------------------------------------------------------------
+
+SUBJECT:
+E-PBIde 1.1.0 - an enhanced PureBasic IDE (dark mode, Flow Chart, Trace, Code Styler, Command Palette and more)
+
+BODY:
+
+[size=150][b]E-PBIde 1.1.0 - the Enhanced PureBasic IDE[/b][/size]
+
+Hi all,
+
+E-PBIde has grown a lot since I first showed the dark mode here, so it gets its own thread now. This is the place for news, downloads, questions and bug reports.
+
+[b]What is it?[/b]
+An unofficial fork of the open-source PureBasic IDE (fantaisie-software/purebasic, devel branch) with a full dark theme and a set of extra tools. Everything the normal IDE does still works the same way. It's a drop-in replacement: keep a copy of your PureBasic.exe and PBDebugger.exe, drop the zip into your PureBasic folder, and you can always go back.
+
+[img]>>> screenshot: the IDE in dark mode with split view and the Variable panel[/img]
+
+[size=125][b]Highlights[/b][/size]
+
+[b]Dark mode everywhere[/b]
+[list]
+[*]The IDE, the standalone debugger and the Form Designer: menus, title bars, lists, trees, scroll bars, requesters
+[*]Your own programs too: Compiler Options > "Dark mode application", or the DarkMode user library - one call, DarkModeEnable()
+[/list]
+
+[b]Find / Replace, all in one window[/b]
+[list]
+[*]Current file, selection, project or folder (Find in Files built in), PCRE2 regex with a live valid / error check
+[*]Find All, a live count as you type, and a multi-core Rust search engine (ZCSearch.dll, optional)
+[/list]
+
+[b]Writing code[/b]
+[list]
+[*][b]Command Palette[/b] (Ctrl+Shift+P): type a few letters, Enter runs the command
+[*][b]Fuzzy AutoComplete[/b]: "OpnWindw" still offers OpenWindow(
+[*][b]Multi-cursor editing[/b]: Ctrl+click adds cursors, Alt+drag selects a column
+[*][b]Hover tips[/b]: rest the mouse on a word to see what it is, its type, a structure's fields
+[*][b]Colour swatches[/b]: RGB() and $BBGGRR values boxed in their own colour - Ctrl+click to pick a new one
+[*][b]Rules checker[/b] on save: an orange arrow and a note under lines that break the rules (prefix = return type, no PB names, free what you make, tabs)
+[*][b]Module templates[/b]: your own modules' procedures in the Templates panel, includes added for you
+[*]Sticky procedure line, clickable web links, Ctrl+double-click to jump to a procedure in any file
+[/list]
+
+[b]Panels and layout[/b]
+[list]
+[*]Split view like Notepad++ (two files, or one file twice), drag tabs between the views
+[*]Variable panel beside the editor, left or right, with hover boxes for structures
+[*]Error log at the bottom, left or right; the toolbar on any side, icons 16 to 48, text under them if you like
+[/list]
+
+[img]>>> screenshot: Flow Chart window during a Trace[/img]
+
+[b]Debugger[/b]
+[list]
+[*][b]Trace mode[/b] (Shift+F8): like QBasic's Trace On, the program steps by itself, line by line, with an orange box on the current line
+[*]Changed values shown in amber, a filter box and timings in the Debug output, call-count % in Statistics, a steadier call stack
+[/list]
+
+[b]Flow Chart[/b] (Ctrl+Shift+G)
+[list]
+[*]Your code as a flow chart, a map of the whole project, and it follows the debugger while tracing
+[*]Can be docked in the Tools panel
+[/list]
+
+[b]Code Styler[/b] (Ctrl+Shift+Y)
+[list]
+[*]Puts code into the type-prefix + camelCase style, with a list to check every change first
+[*]Now does whole projects, with PureBasic's syntax check before and after - and puts everything back if the check fails
+[/list]
+
+[b]Also[/b]
+[list]
+[*]Translate Strings and Comments, Dialog XML Preview (your Dialog XML as the real window, live as you type), new-file info headers
+[*]Standalone tools for ANY PureBasic IDE: Code Styler, Translate, Flow Chart, Garbage Inspector (what you forgot to free) and Icon Maker
+[*]Every extra can be switched off in Preferences, or left out of the build completely with a tick box
+[/list]
+
+[size=125][b]Download[/b][/size]
+[list]
+[*]Ready to use: [url=>>> link to E-PBIde-PreCompiled-Binaries.zip]E-PBIde 1.1.0 - pre-compiled binaries[/url]
+[*]Source and build tools: [url=https://github.com/sZebuddi/purebasic]github.com/sZebuddi/purebasic[/url]
+[*]The user guide (PDF, 17 pages): [url=>>> link to E-PBIde-Guide.pdf]E-PBIde Guide[/url] - also in the IDE under Help > E-PBIde Guide (PDF)
+[*]Video tour: [url=>>> YouTube link]coming soon[/url]
+[/list]
+
+[b]Installing[/b]
+[list=1]
+[*]Close PureBasic. Keep a copy of PureBasic.exe and Compilers\PBDebugger.exe (rename them to ..._original.exe)
+[*]Drop everything from the zip into your PureBasic folder
+[*]Start PureBasic, tick Preferences > General > "Enable Dark Mode appearance", restart the IDE
+[/list]
+Use it with the same PureBasic version it was built with (shown in the guide and the zip's README). Building it yourself is one double-click: Setup.cmd opens the Build Setup app, where you tick which extras you want.
+
+[b]Reporting a problem[/b]
+Please quote the version from the title bar (for example [E-PBIde 1.1.0 build 2026-11-17 06:10]) and, for an extra, the version in its own window title. Here or on GitHub.
+
+[b]Upstream[/b]
+Fred has kindly invited pull requests, and some fixes have already gone in. If anyone fancies taking on turning more of these extras into pull requests for the official IDE, let me know - I'd rather spend my time on new features and fine-tuning.
+
+[b]Licence[/b]
+Unofficial - not made or supported by Fantaisie Software. The original code keeps its dual GPL / Fantaisie licence and copyright headers; all changes and new files are GNU GPL v3.
+
+Thanks to Fantaisie Software and everyone who has tested and reported back.
+
+Zeb (Zebuddi) - written by Zeb & Claude

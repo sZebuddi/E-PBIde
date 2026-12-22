@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- =========================================================================================== -->
+<!--  [ZC-Licence] Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude.          -->
+<!--  Part of an unofficial modified PureBasic IDE. Licensed under the GNU GPL v3 -                -->
+<!--  see LICENSE in the project root. Not made or supported by Fantaisie Software.               -->
+<!--  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.     -->
+<!--  (this header added 26/11/2026 15:54 UK - comments only, nothing else changed)                    -->
+<!-- =========================================================================================== -->
+<!-- [ZC-Palette] New file - the Command Palette window, Ctrl+Shift+P (Zeb & Claude)                -->
+<!-- Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude. GNU GPL v3.             -->
+<!-- Last updated: 2026-11-16 00:10 UK   (version 1)                                                -->
+<!-- Loaded by ZC_Palette.pb with IncludeBinary + CatchXML() (PB Dialog library, not the IDE's own  -->
+<!-- DialogManager, so it is NOT in the DIALOGS list of MakeWindows.cmd / Makefile).                -->
+<!-- No window id and gadget names only, so everything is #PB_Any and can't clash with the IDE.     -->
+<dialogs>
+	<window name="palette" text="Command Palette" minwidth="620" minheight="420"
+	        flags="#PB_Window_SystemMenu | #PB_Window_SizeGadget">
+		<vbox expand="item:2" spacing="6">
+
+			<string   name="StrFind"/>
+			<listicon name="LstCmds" text="Command" flags="#PB_ListIcon_FullRowSelect | #PB_ListIcon_AlwaysShowSelection"/>
+			<text     name="TxtHint" text="Type a few letters (spelling can be rough)  -  Up / Down to choose  -  Enter runs it  -  Esc closes"/>
+
+		</vbox>
+	</window>
+</dialogs>

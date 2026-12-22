@@ -1,0 +1,57 @@
+[ZC-Licence] Licence check of the dark-mode PureBasic IDE source - 18 Oct 2026
+==============================================================================
+
+Base: fantaisie-software/purebasic, branch devel, commit edb9c0e (8 Oct 2026)
+Compared file by file against that commit.
+
+Checked and OK, nothing changed
+  - LICENSE (GPL v3) and LICENSE-FANTAISIE: present and identical to upstream
+  - Original Fantaisie / Gaetan Dupont-Panon copyright headers: intact in all 48 modified files
+  - Credits kept: About window (Silk icons, Scintilla, Monokai), README.md, data\SilkTheme
+  - No third-party or forum code found in the [ZC] additions
+  - Every code change is marked [ZC-...] (3 tiny spots in ToolsPanel.pb / UserInterface.pb
+    sit right under a [ZC] comment block, so they count as marked)
+  - FormDesigner\grid.pbi "proprietary - please do not redistribute" line is Fantaisie's own
+    old note; the GPL header under it applies. Left exactly as it was.
+  - PackageDarkIDE.cmd source package includes LICENSE + LICENSE-FANTAISIE
+
+Fixed in this package (all marked [ZC-Licence])
+  - 47 modified original files: "MODIFIED FILE" notice + date added under the copyright
+    header (GPL v3 section 5a). Original header lines untouched.
+  - 12 new files (ZC_*.pb, Module_DarkMode.pbi, DarkModeLib\*.pb, *.cmd):
+    copyright + GPL v3 header added
+  - CHANGES-DarkMode.txt: "Licence" section added before "How to build"
+
+Not changed (on purpose)
+  - PureBasicIDE\PureBasicIDE.pbp - the IDE rewrites it itself
+  - DarkModeLib\Module_DarkMode.pbi - copied from PureBasicIDE\ at build time
+  - OLDSetupDarkIDE.cmd - old copy, suggest deleting
+
+[ZC-Credit] Licence update - 26 Nov 2026
+========================================
+
+Base now: fantaisie-software/purebasic, branch devel, commit d6bf109 (18 Nov 2026), merged 20 Nov.
+
+Added
+  - ZC-NOTICE.txt (source root): extra GPL v3 term (sections 7b and 7c) for all Zeb & Claude code -
+    keep the credit in the source, show "Contains code by Zeb & Claude (E-PBIde)" in any program
+    that uses it, mark changed versions.
+  - A [ZC-Credit] pointer line to ZC-NOTICE.txt in every [ZC-Licence] header (new files) and every
+    "MODIFIED FILE" notice (changed original files).
+  - IDEDebugger.pb: had [ZC] changes but no "MODIFIED FILE" notice - notice added.
+  - ZC_PaintLog.pb, FlowChartDemo.pb, ZC_FeatureTest.pb, ZCSearch\src\lib.rs, ZCSearch\Build.cmd:
+    had no licence header - copyright + GPL v3 + credit header added.
+  - ZC_Tools\ZC-NC-LICENCE.txt: Zeb & Claude Non-Commercial Licence 1.0. Used by ZC Icon Maker only
+    (ZC_IconMaker.pb / .xml), which contains no PureBasic IDE code.
+
+Why the other tools stay GPL v3
+  - ZC_CodeStyler, ZC_Translate, ZC_FlowChart and ZC_GarbageInspector include ZC_ToolShim.pbi, which
+    includes PureBasicConfigPath.pb (Fantaisie Software, GPL), and their main code (ZC_CodeStyle.pb,
+    ZC_Translate.pb, ZC_FlowChart.pb) is part of the IDE itself. So they must stay GPL v3.
+  - Everything compiled into the IDE or the debugger (incl. Module_DarkMode.pbi, Module_ZCModuleTemplates.pbi)
+    must stay GPL v3 whenever the IDE is shared. The build scripts and ZC_BuildSetup.pb are part of the
+    "corresponding source" (GPL v3 section 1), so they stay GPL v3 too.
+
+Not changed
+  - LICENSE, LICENSE-FANTAISIE: unchanged from upstream.
+  - HelpTool.pb: the official file; only a [ZC-Merge] comment of ours in it.

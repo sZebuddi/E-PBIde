@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<!-- [ZC-Licence] Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude. GNU GPL v3, see LICENSE.
+     Keep the Zeb & Claude credit - see ZC-NOTICE.txt.
+     [ZC-ModernStyler] added 10/12/2026 - the modern look's Code Styler window: built into the IDE by ZC_StylePage.pb,
+     which puts the theme's colours in and calls zcShow() with the names. -->
+<head>
+<meta charset="utf-8">
+<style>
+:root{%VARS%}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--back);color:var(--text);font:13px 'Segoe UI',system-ui,sans-serif;user-select:none;cursor:default}
+body{display:flex;flex-direction:column}
+header,footer{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:9px 14px;background:var(--panel)}
+header{border-bottom:1px solid var(--border)}
+footer{border-top:1px solid var(--border)}
+#count{font-size:14px;font-weight:600}
+.dim{color:var(--dim)}
+.gap{flex:1}
+button{font:inherit;padding:4px 12px;border-radius:5px;border:1px solid var(--border);background:var(--raised);color:var(--text);cursor:pointer;white-space:nowrap}
+button:hover,button:focus-visible{border-color:var(--accent);outline:none}
+#apply{background:var(--accent);border-color:var(--accent);color:var(--onaccent);font-weight:600;min-width:90px}
+#apply:hover,#apply:focus-visible{filter:brightness(1.12)}
+input{width:190px;padding:4px 8px;border:1px solid var(--border);border-radius:5px;background:var(--back);color:var(--text);font:inherit;outline:none}
+input:focus{border-color:var(--accent)}
+#more{padding:5px 14px;background:var(--panel);color:var(--dim);border-bottom:1px solid var(--border)}
+main{flex:1;overflow:auto;padding:6px 8px 10px}
+summary{display:flex;gap:8px;align-items:center;padding:6px;border-radius:5px;cursor:pointer;list-style:none;font-weight:600;color:var(--dim)}
+summary::before{content:'\25B8';width:10px}
+details[open]>summary::before{content:'\25BE'}
+summary:hover{background:var(--raised)}
+summary:focus{outline:none}
+summary.lock{color:var(--warning)}
+.num{font-size:12px;font-weight:400;color:var(--dim);padding:0 7px;border:1px solid var(--border);border-radius:9px}
+.r{display:grid;grid-template-columns:16px minmax(0,3fr) 18px minmax(0,3fr) minmax(0,2fr) minmax(0,2.4fr) 70px;gap:12px;align-items:center;padding:4px 8px;border-radius:4px;border-left:2px solid transparent;line-height:20px}
+.r.lock{grid-template-columns:16px minmax(0,2fr) minmax(0,5fr)}
+.r:hover,.r.sel{background:var(--raised)}
+.r.sel{border-left-color:var(--accent)}
+.m{font-family:'JetBrains Mono','Cascadia Code',Consolas,monospace;overflow-wrap:anywhere}
+.new{color:var(--accent)}
+.r.off .new{color:var(--dim);text-decoration:line-through}
+.box{width:15px;height:15px;border:1px solid var(--dim);border-radius:3px;font-size:12px;line-height:13px;text-align:center;color:var(--onaccent)}
+.r:not(.off) .box{background:var(--accent);border-color:var(--accent)}
+.r:not(.off) .box::before{content:'\2713'}
+.pill{justify-self:start;padding:0 8px;border-radius:9px;background:var(--raised);font-size:12px}
+.uses{text-align:right;color:var(--dim)}
+.none{color:var(--dim);padding:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+	<span id="count"></span><span id="file" class="dim"></span><span class="gap"></span>
+	<input id="q" spellcheck="false"><button id="all"></button><button id="none"></button>
+</header>
+<div id="more" hidden></div>
+<main id="main"></main>
+<footer>
+	<button id="diff"></button><button id="project"></button><button id="options"></button><span class="gap"></span>
+	<button id="cancel"></button><button id="apply"></button>
+</footer>
+<script>
+var D = null, sel = null, folded = {};
+var main = document.getElementById('main'), box = document.getElementById('q');
+
+function el(tag, cls, text) {
+	var e = document.createElement(tag);
+	if (cls) { e.className = cls; }
+	if (text !== undefined) { e.textContent = text; }
+	return e;
+}
+
+// to the IDE: what was clicked, and every name's tick (1 / 0, in the order they came)
+function send(action) {
+	zcStyle(action, D ? D.rows.map(function (r) { return r.on ? '1' : '0'; }).join('') : '');
+}
+
+function locked(r) { return r.why !== ''; }
+
+function count() {
+	var can = D.rows.filter(function (r) { return !locked(r); });
+	var on = can.filter(function (r) { return r.on; }).length;
+	document.getElementById('count').textContent = can.length ? D.text.count.replace('%1', on).replace('%2', can.length) : D.text.noNames;
+}
+
+function tick(d, on) {
+	if (locked(d.item)) { return; }
+	d.item.on = on;
+	d.classList.toggle('off', !on);
+	count();
+}
+
+function row(r) {
+	var d = el('div', 'r' + (locked(r) ? ' lock' : r.on ? '' : ' off'));
+
+	if (locked(r)) {
+		d.appendChild(el('span', 'dim', '\u2013'));
+		d.appendChild(el('span', 'm', r.name));
+		d.appendChild(el('span', 'dim', r.why));
+	} else {
+		d.appendChild(el('span', 'box'));
+		d.appendChild(el('span', 'm dim', r.name));
+		d.appendChild(el('span', 'dim', '\u2192'));
+		d.appendChild(el('span', 'm new', r.to));
+		d.appendChild(el('span', 'pill', r.kind));
+		d.appendChild(el('span', 'm dim', r.where));
+		d.appendChild(el('span', 'uses', r.uses + ' \u00d7'));
+	}
+
+	d.item = r;
+	return d;
+}
+
+function rows() { return Array.from(main.querySelectorAll('.r')); }
+
+function draw() {
+	var q = box.value.trim().toLowerCase(), any = false;
+	sel = null;
+	main.textContent = '';
+
+	[0, 1, 2].forEach(function (g) {
+		var list = D.rows.filter(function (r) {
+			return (locked(r) ? 2 : r.proc ? 1 : 0) === g && (q === '' || (r.name + ' ' + r.to + ' ' + r.where + ' ' + r.kind).toLowerCase().indexOf(q) >= 0);
+		});
+
+		if (list.length === 0) { return; }
+		any = true;
+		var b = el('details'), h = el('summary', g === 2 ? 'lock' : '', D.text.groups[g]);
+		h.appendChild(el('span', 'num', list.length));
+		b.appendChild(h);
+		b.open = !folded[g];
+		b.addEventListener('toggle', function () { folded[g] = !b.open; });
+		list.forEach(function (r) { b.appendChild(row(r)); });
+		main.appendChild(b);
+	});
+
+	if (!any) { main.appendChild(el('div', 'none', D.rows.length ? D.text.noMatch : D.text.noNames)); }
+	count();
+}
+
+// the IDE: the names to show
+function zcShow(d) {
+	D = d;
+	['all', 'none', 'diff', 'project', 'options', 'cancel', 'apply'].forEach(function (id) { document.getElementById(id).textContent = D.text[id]; });
+	document.getElementById('file').textContent = D.file;
+	document.querySelector('header').title = D.text.version;
+	box.placeholder = D.text.filter;
+	var m = document.getElementById('more');
+	m.hidden = D.more === '';
+	m.textContent = D.more;
+	draw();
+	main.scrollTop = 0;
+}
+
+function pick(d) {
+	if (sel) { sel.classList.remove('sel'); }
+	sel = d;
+	d.classList.add('sel');
+	d.scrollIntoView({block: 'nearest'});
+}
+
+main.addEventListener('click', function (e) {
+	var d = e.target.closest('.r');
+	if (d) { pick(d); tick(d, !d.item.on); }
+});
+
+document.addEventListener('contextmenu', function (e) { if (e.target.tagName !== 'INPUT') { e.preventDefault(); } });
+
+// Tick all / Untick all: the names shown (all of them when the filter box is empty)
+document.getElementById('all').onclick = function () { rows().forEach(function (d) { tick(d, true); }); };
+document.getElementById('none').onclick = function () { rows().forEach(function (d) { tick(d, false); }); };
+
+['diff', 'project', 'options', 'cancel', 'apply'].forEach(function (id) {
+	document.getElementById(id).onclick = function () { if (D) { send(id); } };
+});
+
+box.oninput = function () { if (D) { draw(); } };
+
+document.addEventListener('keydown', function (e) {
+	if (e.key === 'Escape') {
+		send('cancel');
+	} else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+		var l = rows().filter(function (x) { return x.offsetParent !== null; }), i = l.indexOf(sel);
+
+		if (l.length) {
+			e.preventDefault();
+			pick(l[e.key === 'ArrowDown' ? Math.min(i + 1, l.length - 1) : Math.max(i - 1, 0)]);
+		}
+	} else if (e.key === ' ' && sel && ['INPUT', 'BUTTON', 'SUMMARY'].indexOf(e.target.tagName) < 0) {
+		e.preventDefault();
+		tick(sel, !sel.item.on);
+	}
+});
+
+zcStyle('ready', '');
+</script>
+</body>
+</html>

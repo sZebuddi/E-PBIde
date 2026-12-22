@@ -1,0 +1,90 @@
+<?xml version="1.0"?>
+
+<!-- Find/Replace Dialog for the PureBasic IDE -->
+
+<!-- [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software). -->
+<!--              Based on fantaisie-software/purebasic, branch devel, commit d6bf109 of 2026-11-18 ([ZC-Merge] merged 2026-11-20, first based on edb9c0e of 2026-10-08). Last modified 2026-10-30. -->
+<!--              Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3. -->
+
+<!-- [ZC-Resize] made resizable: flags #PB_Window_SizeGadget + forcesize="yes" (never smaller than its contents) -->
+<window flags="#PB_Window_SystemMenu|#PB_Window_SizeGadget" margin="10" id="#WINDOW_Find" lang="Find:FindTitle" name="Dialog_Find" width="550" forcesize="yes">
+  <vbox spacing="10" expand="item:2">
+    <gridbox colexpand="item:2">
+      <text lang="Find:SearchFor" text=": " flags="#PB_Text_Right" />
+      <combobox id="#GADGET_Find_FindWord" boxheight="150" flags="#PB_ComboBox_Editable" />
+      
+      <checkbox id="#GADGET_Find_DoReplace" lang="Find:ReplaceWith" text=": " flags="#PB_Checkbox_Right" />
+      <combobox id="#GADGET_Find_ReplaceWord" boxheight="150" flags="#PB_ComboBox_Editable" />
+      
+      <!-- [ZC-FindIn] where to search: current file / selection / project / folder (Find in Files is now here) -->
+      <text lang="Find:SearchIn" text=": " flags="#PB_Text_Right" />
+      <hbox expand="no">
+        <combobox id="#GADGET_Find_SearchIn" width="180" />
+      </hbox>
+      
+      <!-- [ZC-FindIn] the folder search: only used with "Search in: Folder" -->
+      <text lang="Find:Folder" text=": " flags="#PB_Text_Right" />
+      <hbox expand="item:1" spacing="5">
+        <combobox id="#GADGET_Find_Folder"       boxheight="150" flags="#PB_ComboBox_Editable" />
+        <button   id="#GADGET_Find_FolderBrowse" text="..." width="30" />
+      </hbox>
+      
+      <text lang="Find:Types" text=": " flags="#PB_Text_Right" />
+      <hbox expand="item:1" spacing="10">
+        <combobox id="#GADGET_Find_Types"      boxheight="150" flags="#PB_ComboBox_Editable" />
+        <checkbox id="#GADGET_Find_SubFolders" lang="Find:SubFolders" />
+      </hbox>
+      
+      <!-- [ZC-Regex] ready-made regular expressions: built-in ones (fixed) and your own -->
+      <text lang="Find:Patterns" text=": " flags="#PB_Text_Right" />
+      <hbox expand="item:1" spacing="5">
+        <combobox id="#GADGET_Find_Patterns"      boxheight="300" />
+        <button   id="#GADGET_Find_PatternAdd"    lang="Find:PatternAdd" />
+        <button   id="#GADGET_Find_PatternRemove" lang="Find:PatternRemove" />
+      </hbox>
+    </gridbox>
+    
+    <container margin="vertical:10,horizontal:15" flags="#PB_Container_Single">
+      <gridbox rowspacing="0">
+        <checkbox id="#GADGET_Find_Case"          lang="Find:CaseSensitive" />
+        <checkbox id="#GADGET_Find_NoComments"    lang="Find:NoComments" />
+        <checkbox id="#GADGET_Find_WholeWord"     lang="Find:WholeWord" />
+        <checkbox id="#GADGET_Find_NoStrings"     lang="Find:NoStrings" />
+        <!-- [ZC-FindIn] "Search inside Selection only" is now "Search in: Selection" -->
+        <checkbox id="#GADGET_Find_AutoWrap"      lang="Find:AutoWrap" />
+        <empty />
+        <!-- [ZC-Regex] regular expression checkbox + validity / error text -->
+        <checkbox id="#GADGET_Find_Regex"         lang="Find:Regex" />
+        <text     id="#GADGET_Find_RegexInfo"     text=" " />
+        <!-- [ZC-Regex] PureBasic's regular expression flags (case is the "Case Sensitive" box above) -->
+        <hbox colspan="2" expand="no" spacing="15">
+          <checkbox id="#GADGET_Find_MultiLine"   lang="Find:RegexMultiLine" />
+          <checkbox id="#GADGET_Find_AnyNewLine"  lang="Find:RegexAnyNewLine" />
+          <checkbox id="#GADGET_Find_DotAll"      lang="Find:RegexDotAll" />
+          <checkbox id="#GADGET_Find_Extended"    lang="Find:RegexExtended" />
+        </hbox>
+        <!-- [ZC-FindStay] the window goes see-through when you go back to the code (like Notepad++) -->
+        <compiler if="#CompileWindows">
+          <checkbox id="#GADGET_Find_Transparent" lang="Find:Transparent" />
+        </compiler>
+        <!-- [ZC-FindIn] "Search all project files" is now "Search in: Project" -->
+      </gridbox>
+    </container>
+    
+    <hbox spacing="10">
+      <button id="#GADGET_Find_FindNext"     lang="Find:FindNext" />
+      <button id="#GADGET_Find_FindPrevious" lang="Find:FindPrevious" />
+      <!-- [ZC-FindAll] list all matches in the log panel, like Notepad++ (was the Count button) -->
+      <button id="#GADGET_Find_FindAll"      lang="Find:FindAll" />
+      <button id="#GADGET_Find_Replace"      lang="Find:Replace" />
+      <button id="#GADGET_Find_Replaceall"   lang="Find:ReplaceAll" />
+      <button id="#GADGET_Find_Close"        lang="Misc:Close" />
+    </hbox>
+    
+    <!-- [ZC-FindCount] the count: "Count: 12 match(es) in entire file" ([ZC-FindAll] now updated by itself) -->
+    <text id="#GADGET_Find_CountInfo" text=" " />
+  </vbox>
+
+  <shortcut key="#PB_Shortcut_Return" id="#GADGET_Find_FindNext" />
+  <shortcut key="#PB_Shortcut_Escape" id="#GADGET_Find_Close" />
+</window>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<!-- [ZC-Licence] Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude. GNU GPL v3, see LICENSE.
+     Keep the Zeb & Claude credit - see ZC-NOTICE.txt.
+     [ZC-ModernCleaner] added 10/12/2026 - the modern look's Garbage Cleaner window: built into the IDE by
+     ZC_CleanPage.pb, which puts the theme's colours in and calls zcShow() with what there is to free. -->
+<head>
+<meta charset="utf-8">
+<style>
+:root{%VARS%}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--back);color:var(--text);font:13px 'Segoe UI',system-ui,sans-serif;user-select:none;cursor:default}
+body{display:flex;flex-direction:column}
+header,footer{display:flex;gap:8px;align-items:center;padding:9px 14px;background:var(--panel)}
+header{border-bottom:1px solid var(--border)}
+footer{border-top:1px solid var(--border)}
+#count{font-size:14px;font-weight:600}
+.dim{color:var(--dim)}
+.gap{flex:1}
+button{font:inherit;padding:4px 12px;border-radius:5px;border:1px solid var(--border);background:var(--raised);color:var(--text);cursor:pointer;white-space:nowrap}
+button:hover,button:focus-visible{border-color:var(--accent);outline:none}
+#apply{background:var(--accent);border-color:var(--accent);color:var(--onaccent);font-weight:600}
+#apply:hover,#apply:focus-visible{filter:brightness(1.12)}
+#apply:disabled{background:var(--raised);border-color:var(--border);color:var(--dim);cursor:default;filter:none}
+#warn{padding:5px 14px;background:var(--panel);color:var(--warning);border-bottom:1px solid var(--border)}
+main{flex:1;overflow:auto;padding:8px 8px 12px}
+.r{display:grid;grid-template-columns:16px 52px minmax(0,2fr) minmax(0,5fr) minmax(0,5fr);gap:12px;align-items:center;padding:5px 8px;border-radius:4px;border-left:2px solid transparent;line-height:20px}
+.r:hover,.r.sel{background:var(--raised)}
+.r.sel{border-left-color:var(--accent)}
+.m,pre{font-family:'JetBrains Mono','Cascadia Code',Consolas,monospace;font-variant-ligatures:none}
+.m{overflow-wrap:anywhere}
+.line{color:var(--accent);text-align:right;cursor:pointer}
+.line:hover{text-decoration:underline}
+.box{width:15px;height:15px;border:1px solid var(--dim);border-radius:3px;font-size:12px;line-height:13px;text-align:center;color:var(--onaccent)}
+.r.on .box{background:var(--accent);border-color:var(--accent)}
+.r.on .box::before{content:'\2713'}
+.r.lock .box{visibility:hidden}
+.note{color:var(--warning)}
+h2{margin:14px 8px 6px;font-size:13px;font-weight:600;color:var(--dim)}
+.card{margin:0 8px 10px;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.card b{display:block;padding:5px 12px;background:var(--panel);font-weight:600;border-bottom:1px solid var(--border)}
+pre{margin:0;padding:6px 0;font-size:13px;line-height:20px;overflow-x:auto;user-select:text;cursor:text}
+pre div{padding:0 12px;min-width:max-content;white-space:pre}
+pre .add{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--text)}
+pre .ctx{color:var(--dim)}
+#check{flex:1;min-width:0;overflow-wrap:anywhere}
+#check.ok{color:var(--accent)}
+#check.old{color:var(--warning)}
+#check.bad{color:var(--error)}
+.none{color:var(--dim);padding:4px 8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+	<span id="count"></span><span id="file" class="dim"></span><span class="gap"></span>
+	<button id="all"></button><button id="none"></button>
+</header>
+<div id="warn" hidden></div>
+<main id="main"></main>
+<footer>
+	<button id="refresh"></button><span id="check"></span><button id="cancel"></button><button id="apply"></button>
+</footer>
+<script>
+var D = null, sel = -1;
+var main = document.getElementById('main');
+
+function el(tag, cls, text) {
+	var e = document.createElement(tag);
+	if (cls) { e.className = cls; }
+	if (text !== undefined) { e.textContent = text; }
+	return e;
+}
+
+// to the IDE: what was done, the row it was done to and its tick, and the number of this list (an old one's clicks do nothing)
+function send(action, i, on) { zcClean(action, D ? D.id : 0, i === undefined ? -1 : i, on ? 1 : 0); }
+
+function row(r, i) {
+	var d = el('div', 'r' + (r.at ? r.on ? ' on' : '' : ' lock') + (i === sel ? ' sel' : ''));
+	var n = el('span', 'm line', r.line), w = el('span', 'm', r.made + ' \u2192 ' + r.free), p = el('span', '');
+	n.title = D.text.go;
+	w.classList.add('dim');
+	d.appendChild(el('span', 'box'));
+	d.appendChild(n);
+	d.appendChild(el('span', 'm', r.what));
+	d.appendChild(w);
+	p.appendChild(el('div', r.at ? 'dim' : 'note', r.at ? r.where : r.note || r.where));
+	if (r.at && r.note) { p.appendChild(el('div', 'note', r.note)); }
+	d.appendChild(p);
+	d.index = i;
+	return d;
+}
+
+// the preview, as the IDE makes it: "-----  where  -----", then the lines (a + where the number goes = written)
+function preview() {
+	var pre = null, skip = false;
+	main.appendChild(el('h2', '', D.text.preview));
+
+	D.preview.split('\n').forEach(function (s, i) {
+		var h = /^-----  (.*)  -----$/.exec(s);
+
+		if (h) {
+			skip = h[1] === 'not written';		// the rows say why already
+
+			if (!skip) {
+				var c = el('div', 'card');
+				c.appendChild(el('b', '', h[1]));
+				pre = el('pre');
+				c.appendChild(pre);
+				main.appendChild(c);
+			}
+		} else if (pre && !skip && s !== '') {
+			var l = el('div', /^ {5}\+/.test(s) ? 'add' : 'ctx', s);
+			if (D.code[i]) { l.innerHTML = D.code[i]; }		// [ZC-PageCode] coloured by the IDE
+			pre.appendChild(l);
+		}
+	});
+
+	if (!pre) { main.appendChild(el('div', 'none', D.text.nothing)); }
+}
+
+// the IDE: how it all stands now
+function zcShow(d) {
+	var top = D ? main.scrollTop : 0;
+	if (!D || D.id !== d.id) { sel = -1; top = 0; }
+	D = d;
+	['all', 'none', 'refresh', 'cancel', 'apply'].forEach(function (id) { document.getElementById(id).textContent = D.text[id]; });
+	document.getElementById('count').textContent = D.count;
+	document.getElementById('file').textContent = D.file;
+	document.getElementById('apply').disabled = !D.can;
+	var w = document.getElementById('warn'), c = document.getElementById('check');
+	w.hidden = D.warn === '';
+	w.textContent = D.warn;
+	c.textContent = D.check;
+	c.className = D.state;
+	main.textContent = '';
+	D.rows.forEach(function (r, i) { main.appendChild(row(r, i)); });
+	preview();
+	main.scrollTop = top;
+}
+
+function rows() { return Array.from(main.querySelectorAll('.r')); }
+
+function pick(i) {
+	sel = i;
+	rows().forEach(function (d) { d.classList.toggle('sel', d.index === i); });
+	if (rows()[i]) { rows()[i].scrollIntoView({block: 'nearest'}); }
+}
+
+function tick(i) {
+	var r = D.rows[i];
+	if (!r || !r.at) { return; }
+	r.on = !r.on;
+	rows()[i].classList.toggle('on', r.on);
+	document.getElementById('apply').disabled = true;		// until the IDE has checked it again
+	send('tick', i, r.on);
+}
+
+main.addEventListener('click', function (e) {
+	var d = e.target.closest('.r');
+	if (!d) { return; }
+	pick(d.index);
+	if (e.target.classList.contains('line')) { send('go', d.index); } else { tick(d.index); }
+});
+
+['all', 'none', 'refresh', 'cancel', 'apply'].forEach(function (id) {
+	document.getElementById(id).onclick = function () { if (D) { send(id); } };
+});
+
+document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+document.addEventListener('keydown', function (e) {
+	if (e.key === 'Escape') {
+		send('cancel');
+	} else if (D && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+		e.preventDefault();
+		pick(Math.max(0, Math.min(D.rows.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))));
+	} else if (D && sel >= 0 && e.target.tagName !== 'BUTTON') {
+		if (e.key === ' ') { e.preventDefault(); tick(sel); }
+		if (e.key === 'Enter') { send('go', sel); }
+	}
+});
+
+zcClean('ready', 0, -1, 0);
+</script>
+</body>
+</html>

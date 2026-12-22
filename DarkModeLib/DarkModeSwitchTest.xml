@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- [ZC-LiveSwitch] New file - the window of DarkModeSwitchTest.pb (Zeb & Claude)          -->
+<!-- Last updated: 2026-11-04 20:05 UK  (the editor frame in a container, inside the splitter) -->
+<!-- Loaded with IncludeBinary + CatchXML(); gadget names only (#PB_Any).                    -->
+<dialogs>
+	<window name="test" text="DarkMode::SetDark() test" minwidth="640" minheight="520"
+	        flags="#PB_Window_SystemMenu | #PB_Window_SizeGadget | #PB_Window_ScreenCentered">
+		<vbox expand="item:2" spacing="6">
+			<hbox expand="item:1" spacing="8">
+				<text   name="TxtState" text=""/>
+				<button name="BtnSwitch" text="Light / Dark" width="120"/>
+			</hbox>
+			<!-- [ZC-LiveSwitch] 20:15 a splitter above the editor: the list, tree and gadgets on top, the editor under it -->
+			<splitter name="SplitMain" firstmin="200" secondmin="60">
+				<container>
+					<vbox expand="item:1" spacing="6">
+						<splitter name="Split" flags="#PB_Splitter_Vertical" firstmin="100" secondmin="100">
+							<listicon name="LstFiles" flags="#PB_ListIcon_CheckBoxes | #PB_ListIcon_GridLines | #PB_ListIcon_FullRowSelect"/>
+							<tree     name="TrNodes"  flags="#PB_Tree_CheckBoxes"/>
+						</splitter>
+						<gridbox columns="2" colspacing="10" rowspacing="6" colexpand="item:2">
+							<text      text="ComboBox:"/>
+							<combobox  name="CmbPick"/>
+							<text      text="String:"/>
+							<string    name="StrName" text="some text"/>
+							<checkbox  name="ChkOne"  text="A check box"/>
+							<option    name="OptOne"  text="An option"/>
+							<text      text="Progress:"/>
+							<progressbar name="PrgBar" min="0" max="100"/>
+							<text      text="Link:"/>
+							<hyperlink name="LnkHome" text="github.com/sZebuddi/purebasic"/>
+						</gridbox>
+					</vbox>
+				</container>
+				<!-- [ZC-LiveSwitch] 20:05 in a container: a splitter takes two gadgets, and a Frame isn't a container,
+				     so the editor in it was left behind the splitter (not seen) and the frame left trails when resized -->
+				<container>
+					<frame text="Editor">
+						<editor name="EdNotes"/>
+					</frame>
+				</container>
+			</splitter>
+			<!-- [ZC-LiveSwitch] the Dialog library doesn't know about the status bar (it is added after the window
+			     is opened), so the last gadgets went under it: this keeps its height free -->
+			<empty height="26"/>
+		</vbox>
+	</window>
+</dialogs>
