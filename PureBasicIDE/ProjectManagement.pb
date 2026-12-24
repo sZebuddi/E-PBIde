@@ -306,6 +306,31 @@ EndProcedure
 ; Unlink file from project. Set KeepData=#true if the project will not be closed
 ; (so #false on project close or IDE close)
 ;
+; [ZC-ProjOpenCol] added 22/12/2026 - the Project Files list: a dot in the "Open" column of *File's row while it is open in a tab
+Procedure ZC_ProjectInfo_MarkOpen(*File.ProjectFile)
+  Protected iRow.i, iCount.i, sMark.s
+
+  If *ProjectInfo And IsGadget(#GADGET_ProjectInfo_Files) And *File
+
+    If *File\Source
+      sMark = Chr($25CF)		; ●
+    EndIf
+
+    iCount = CountGadgetItems(#GADGET_ProjectInfo_Files)
+
+    For iRow = 0 To iCount - 1
+
+      If GetGadgetItemData(#GADGET_ProjectInfo_Files, iRow) = *File
+        SetGadgetItemText(#GADGET_ProjectInfo_Files, iRow, sMark, 1)
+        Break
+      EndIf
+
+    Next iRow
+
+  EndIf
+
+EndProcedure
+
 Procedure UnlinkSourceFromProject(*Source.SourceFile, RescanFile)
   Protected *File.ProjectFile
   
@@ -313,6 +338,7 @@ Procedure UnlinkSourceFromProject(*Source.SourceFile, RescanFile)
     *File.ProjectFile = *Source\ProjectFile
     *File\Source        = 0
     *Source\ProjectFile = 0
+    ZC_ProjectInfo_MarkOpen(*File)	; [ZC-ProjOpenCol] 22/12/2026 - the dot goes
     RefreshSourceTitle(*Source)
     
     If *Source = *ActiveSource
@@ -356,6 +382,7 @@ Procedure LinkSourceToProject(*Source.SourceFile, *File.ProjectFile = 0)
     If *File
       *Source\ProjectFile = *File
       *File\Source = *Source
+      ZC_ProjectInfo_MarkOpen(*File)	; [ZC-ProjOpenCol] 22/12/2026 - the dot shows
       
       FreeSourceItemArray(@*File\Parser) ; free any data we have from a previous scan
       
@@ -451,6 +478,113 @@ Procedure SetProjectDefaultTarget()
   
 EndProcedure
 
+; ----- [ZC-ProjSort] added 22/12/2026 - Project Files: sort by a column title click, the sort arrow in its title, and
+; columns as wide as their title or their widest entry (filled each time the lists are, not only on a resize)
+
+; the title of Project Files column iCol
+Procedure.s sZC_ProjInfo_Title(iCol.i)
+	Protected sTitle.s
+
+	Select iCol
+		Case 0	: sTitle = Language("Project", "Filename")
+		Case 1	: sTitle = Language("Project", "FileOpenShort")
+		Case 2	: sTitle = Language("Project", "FileLoadShort")
+		Case 3	: sTitle = Language("Project", "FileWarnShort")
+		Case 4	: sTitle = Language("Project", "FileScanShort")
+		Case 5	: sTitle = Language("Project", "FilePanelShort")
+		Case 6	: sTitle = Language("Project", "FileSize")
+		Case 7	: sTitle = Language("Project", "FileModified")
+	EndSelect
+
+	ProcedureReturn sTitle
+EndProcedure
+
+; the titles, with ▲ / ▼ on the column sorted by a click
+Procedure ZC_ProjectInfo_SortTitles()
+	Protected iCol.i, sTitle.s
+
+	If IsGadget(#GADGET_ProjectInfo_Files)
+
+		For iCol = 0 To 7
+			sTitle = sZC_ProjInfo_Title(iCol)
+
+			If iCol = giZCProjSortCol
+
+				If giZCProjSortDown
+					sTitle + " " + Chr($25BC)	; ▼
+				Else
+					sTitle + " " + Chr($25B2)	; ▲
+				EndIf
+
+			EndIf
+
+			SetGadgetItemText(#GADGET_ProjectInfo_Files, -1, sTitle, iCol)
+		Next iCol
+
+	EndIf
+
+EndProcedure
+
+; columns 1 to iCols-2 as wide as their title or widest entry; the last one that too, or the rest of the width
+Procedure ZC_ProjectInfo_AutoWidth(iGadget.i, iCols.i)
+	Protected iImg.i, iCol.i, iRow.i, iRows.i, iW.i, iMax.i, iSum.i, iFont.i, iAvail.i, iLastMax.i
+
+	If IsGadget(iGadget) = 0 Or iCols < 2
+		ProcedureReturn
+	EndIf
+
+	iImg = CreateImage(#PB_Any, 8, 8)
+
+	If iImg = 0
+		ProcedureReturn
+	EndIf
+
+	iRows = CountGadgetItems(iGadget)
+
+	If StartDrawing(ImageOutput(iImg))
+		iFont = GetGadgetFont(iGadget)
+
+		If iFont
+			DrawingFont(iFont)
+		EndIf
+
+		For iCol = 1 To iCols - 1
+			iMax = DesktopUnscaledX(TextWidth(GetGadgetItemText(iGadget, -1, iCol))) + 28	; the title, room for the sort arrow and the header's padding
+
+			For iRow = 0 To iRows - 1
+				iW = DesktopUnscaledX(TextWidth(GetGadgetItemText(iGadget, iRow, iCol))) + 16
+
+				If iW > iMax
+					iMax = iW
+				EndIf
+
+			Next iRow
+
+			If iCol < iCols - 1
+				SetGadgetItemAttribute(iGadget, -1, #PB_ListIcon_ColumnWidth, iMax, iCol)
+				iSum + iMax
+			Else
+				iLastMax = iMax
+			EndIf
+
+		Next iCol
+
+		StopDrawing()
+	EndIf
+
+	FreeImage(iImg)		; cleanup
+
+	; the last column: its own width, or what is left of the gadget (no empty strip on the right)
+	iSum + GetGadgetItemAttribute(iGadget, -1, #PB_ListIcon_ColumnWidth, 0)
+	iAvail = GadgetWidth(iGadget) - iSum - 26	; the scroll bar and the border
+
+	If iAvail > iLastMax
+		iLastMax = iAvail
+	EndIf
+
+	SetGadgetItemAttribute(iGadget, -1, #PB_ListIcon_ColumnWidth, iLastMax, iCols - 1)
+EndProcedure
+
 Procedure ResizeProjectInfo(Width, Height)
   Protected i
   Protected Button1Height.l, Button1Width.l, Button2Height.l, Button2Width.l, ButtonWidth
@@ -493,21 +627,10 @@ Procedure ResizeProjectInfo(Width, Height)
   ResizeGadget(#GADGET_ProjectInfo_FrameTargets, 20-BorderOffset, InfoHeight+PartFilesHeight+30+Button1Height-BorderOffset, Width-40, PartProjectHeight)
   ResizeGadget(#GADGET_ProjectInfo_Targets, 30-BorderOffset, InfoHeight+PartFilesHeight+35+Button1Height+ProjectInfoFrameHeight-BorderOffset, Width-60, PartProjectHeight-15-ProjectInfoFrameHeight)
   
-  CompilerIf #CompileWindows
-    ; Will size the middle columns small, and the last as big as possible
-    For i = 1 To 6
-      If i <> 5 ; leave the "size" column alone
-        SendMessage_(GadgetID(#GADGET_ProjectInfo_Files), #LVM_SETCOLUMNWIDTH, i, #LVSCW_AUTOSIZE_USEHEADER)
-      EndIf
-    Next i
-    
-    For i = 1 To 8
-      If i <> 7 ; leave the "format" column alone
-        SendMessage_(GadgetID(#GADGET_ProjectInfo_Targets), #LVM_SETCOLUMNWIDTH, i, #LVSCW_AUTOSIZE_USEHEADER)
-      EndIf
-    Next i
-    
-  CompilerEndIf
+  ; [ZC-ProjSort] 22/12/2026 - each column as wide as its title or widest entry, the last one fills the rest (was Windows
+  ; only, LVSCW_AUTOSIZE_USEHEADER: that measured the titles with another font than the dark header draws, so they were cut: "Lo...")
+  ZC_ProjectInfo_AutoWidth(#GADGET_ProjectInfo_Files,   8)
+  ZC_ProjectInfo_AutoWidth(#GADGET_ProjectInfo_Targets, 9)
   
 EndProcedure
 
@@ -572,6 +695,27 @@ Procedure UpdateProjectInfo()
       SortStructuredList(ProjectInfoFiles(), #PB_Sort_Ascending,  OffsetOf(ProjectFile\PanelState$), #PB_String)
     EndIf
     
+    If giZCProjSortCol >= 0	; [ZC-ProjSort] added 22/12/2026 - a column title was clicked: sort on it (PanelState$ is only a copy here)
+      ForEach ProjectInfoFiles()
+        RelativePathFilename$ = LCase(CreateRelativePath(GetPathPart(ProjectFile$), ProjectInfoFiles()\Filename$))
+        Select giZCProjSortCol
+          Case 1 : ProjectInfoFiles()\PanelState$ = Str(Bool(ProjectInfoFiles()\Source = 0)) + RelativePathFilename$	; open files first
+          Case 2 : ProjectInfoFiles()\PanelState$ = Str(Bool(ProjectInfoFiles()\AutoLoad = 0)) + RelativePathFilename$
+          Case 3 : ProjectInfoFiles()\PanelState$ = Str(Bool(ProjectInfoFiles()\ShowWarning = 0)) + RelativePathFilename$
+          Case 4 : ProjectInfoFiles()\PanelState$ = Str(Bool(ProjectInfoFiles()\AutoScan = 0)) + RelativePathFilename$
+          Case 5 : ProjectInfoFiles()\PanelState$ = Str(Bool(ProjectInfoFiles()\ShowPanel = 0)) + RelativePathFilename$
+          Case 6 : ProjectInfoFiles()\PanelState$ = RSet(Str(FileSize(ProjectInfoFiles()\Filename$) + 1), 20, "0") + RelativePathFilename$	; a missing file (-1) first
+          Case 7 : ProjectInfoFiles()\PanelState$ = RSet(Str(GetFileDate(ProjectInfoFiles()\Filename$, #PB_Date_Modified)), 20, "0") + RelativePathFilename$
+          Default: ProjectInfoFiles()\PanelState$ = RelativePathFilename$
+        EndSelect
+      Next ProjectInfoFiles()
+      If giZCProjSortDown
+        SortStructuredList(ProjectInfoFiles(), #PB_Sort_Descending, OffsetOf(ProjectFile\PanelState$), #PB_String)
+      Else
+        SortStructuredList(ProjectInfoFiles(), #PB_Sort_Ascending,  OffsetOf(ProjectFile\PanelState$), #PB_String)
+      EndIf
+    EndIf
+    
     ForEach ProjectInfoFiles()
       ; Filter the project list
       RelativePathFilename$  = CreateRelativePath(GetPathPart(ProjectFile$), ProjectInfoFiles()\Filename$)
@@ -582,6 +726,10 @@ Procedure UpdateProjectInfo()
       EndIf
       
       Text$ = RelativePathFilename$ + Chr(10)
+      If ProjectInfoFiles()\Source	; [ZC-ProjOpenCol] 22/12/2026 - "Open": a dot while the file is open in a tab
+        Text$ + Chr($25CF)
+      EndIf
+      Text$ + Chr(10)
       Text$ + ProjectInfo_Boolean(ProjectInfoFiles()\AutoLoad) + Chr(10)
       Text$ + ProjectInfo_Boolean(ProjectInfoFiles()\ShowWarning) + Chr(10)
       Text$ + ProjectInfo_Boolean(ProjectInfoFiles()\AutoScan) + Chr(10)
@@ -660,6 +808,7 @@ Procedure UpdateProjectInfo()
     Next ProjectTargets()
     StopGadgetFlickerFix(#GADGET_ProjectInfo_Targets)
     
+    ZC_ProjectInfo_SortTitles()	; [ZC-ProjSort] the sort arrow (the widths below make room for it)
     ResizeProjectInfo(GadgetWidth(#GADGET_ProjectInfo), GadgetHeight(#GADGET_ProjectInfo))
   EndIf
   
@@ -697,12 +846,14 @@ Procedure UpdateProjectInfoPreferences()
     SetGadgetText(#GADGET_ProjectInfo_OpenCompilerOptions, Language("Project","CompilerOptions"))
     
     SetGadgetItemText(#GADGET_ProjectInfo_Files, -1, Language("Project","Filename"), 0)
-    SetGadgetItemText(#GADGET_ProjectInfo_Files, -1, Language("Project","FileLoadShort"), 1)
-    SetGadgetItemText(#GADGET_ProjectInfo_Files, -1, Language("Project","FileWarnShort"), 2)
-    SetGadgetItemText(#GADGET_ProjectInfo_Files, -1, Language("Project","FileScanShort"), 3)
-    SetGadgetItemText(#GADGET_ProjectInfo_Files, -1, Language("Project","FilePanelShort"), 4)
-    SetGadgetItemText(#GADGET_ProjectInfo_Files, -1, Language("Project","FileSize"), 5)
-    SetGadgetItemText(#GADGET_ProjectInfo_Files, -1, Language("Project","FileModified"), 6)
+    SetGadgetItemText(#GADGET_ProjectInfo_Files, -1, Language("Project","FileOpenShort"), 1)	; [ZC-ProjOpenCol] 22/12/2026 - columns 1-6 moved up one
+    SetGadgetItemText(#GADGET_ProjectInfo_Files, -1, Language("Project","FileLoadShort"), 2)
+    SetGadgetItemText(#GADGET_ProjectInfo_Files, -1, Language("Project","FileWarnShort"), 3)
+    SetGadgetItemText(#GADGET_ProjectInfo_Files, -1, Language("Project","FileScanShort"), 4)
+    SetGadgetItemText(#GADGET_ProjectInfo_Files, -1, Language("Project","FilePanelShort"), 5)
+    SetGadgetItemText(#GADGET_ProjectInfo_Files, -1, Language("Project","FileSize"), 6)
+    SetGadgetItemText(#GADGET_ProjectInfo_Files, -1, Language("Project","FileModified"), 7)
+    ZC_ProjectInfo_SortTitles()	; [ZC-ProjSort] 22/12/2026 - keep the sort arrow on the sorted column's title
     
     SetGadgetItemText(#GADGET_ProjectInfo_Targets, -1, Language("Project","TargetShort"), 0)
     SetGadgetItemText(#GADGET_ProjectInfo_Targets, -1, Language("Project","DebugShort"), 1)
@@ -780,17 +931,18 @@ Procedure AddProjectInfo()
       SetGadgetState(#GADGET_ProjectInfo_SortFiles, ProjectFilesSort)
       ; [ZC-GridLines] #PB_ListIcon_GridLines removed: Windows draws them light grey, ugly in dark mode
       ListIconGadget(#GADGET_ProjectInfo_Files, 0, 0, 300, 0, Language("Project","Filename"), 300, #PB_ListIcon_FullRowSelect|#PB_ListIcon_MultiSelect)
-      AddGadgetColumn(#GADGET_ProjectInfo_Files, 1, Language("Project","FileLoadShort"), 60)
-      AddGadgetColumn(#GADGET_ProjectInfo_Files, 2, Language("Project","FileWarnShort"), 60)
-      AddGadgetColumn(#GADGET_ProjectInfo_Files, 3, Language("Project","FileScanShort"), 60)
-      AddGadgetColumn(#GADGET_ProjectInfo_Files, 4, Language("Project","FilePanelShort"), 60)
-      AddGadgetColumn(#GADGET_ProjectInfo_Files, 5, Language("Project","FileSize"), 80)
-      AddGadgetColumn(#GADGET_ProjectInfo_Files, 6, Language("Project","FileModified"), 60)
+      AddGadgetColumn(#GADGET_ProjectInfo_Files, 1, Language("Project","FileOpenShort"), 45)	; [ZC-ProjOpenCol] 22/12/2026 - "Open" column, the others moved up one
+      AddGadgetColumn(#GADGET_ProjectInfo_Files, 2, Language("Project","FileLoadShort"), 60)
+      AddGadgetColumn(#GADGET_ProjectInfo_Files, 3, Language("Project","FileWarnShort"), 60)
+      AddGadgetColumn(#GADGET_ProjectInfo_Files, 4, Language("Project","FileScanShort"), 60)
+      AddGadgetColumn(#GADGET_ProjectInfo_Files, 5, Language("Project","FilePanelShort"), 60)
+      AddGadgetColumn(#GADGET_ProjectInfo_Files, 6, Language("Project","FileSize"), 80)
+      AddGadgetColumn(#GADGET_ProjectInfo_Files, 7, Language("Project","FileModified"), 60)
       
       CompilerIf #CompileWindows
         Protected column.LVCOLUMN
         ; Make the settings columns centered for a better look
-        For i = 1 To 4
+        For i = 1 To 5	; [ZC-ProjOpenCol] 22/12/2026 - the "Open" column centred too (was 1 To 4)
           column.LVCOLUMN\mask = #LVCF_FMT
           column\fmt = #LVCFMT_CENTER
           SendMessage_(GadgetID(#GADGET_ProjectInfo_Files), #LVM_SETCOLUMN, i, @column)
@@ -1358,7 +1510,7 @@ Procedure LoadProject(Filename$)
         Next FileList()
         
         ; really load all the project file (do it after adding the special project tab for better look)
-        bZCBulkLoad = #True		; [ZC-SpeedProjLoad] panels rebuilt once at the end, not for every file
+        giZCBulkLoad = #True		; [ZC-SpeedProjLoad] panels rebuilt once at the end, not for every file
 		giZCLoadTiming = #True	; [ZC-LoadTime] added 19/12/2026 - each file's load steps into ZC_StartStop.log
 		iZCLoadAll = ListSize(ProjectFiles())	; [ZC-ProjProgress] added 19/12/2026 - the status-bar progress while the files load
 		gbZCLoadStopped = #False	; [ZC-LoadStop] added 19/12/2026
@@ -1482,7 +1634,7 @@ Procedure LoadProject(Filename$)
 			ZC_Progress_Done(sZC_Tr("Opening project"))	; [ZC-ProjProgress] added 19/12/2026 - full, then gone 1.5 s later
 		EndIf
 
-        bZCBulkLoad = #False		; [ZC-SpeedProjLoad]
+        giZCBulkLoad = #False		; [ZC-SpeedProjLoad]
 		gbZCLoadOneShown = #False	; [ZC-LoadHidden] added 19/12/2026
 
 		CompilerIf #CompileWindows	; [ZC-LoadFreeze] added 20/12/2026 - the tools panel paints again, once, for the file in front
@@ -2061,7 +2213,7 @@ Procedure CloseProject(IsIDEShutdown = #False)
     If ProjectCloseFiles
       *RealActiveSource = *ActiveSource
       
-			bZCBulkClose = #True	; [ZC-SpeedClose] closing the project's files: no panel / log / scan work for each file in between
+			giZCBulkClose = #True	; [ZC-SpeedClose] closing the project's files: no panel / log / scan work for each file in between
 			giZCStopTiming = IsIDEShutdown	; [ZC-StopTime] added 19/12/2026 - the parts of each close into ZC_StartStop.log
 			giZCExitClose = IsIDEShutdown	; [ZC-ExitClose] added 19/12/2026 - closing the IDE: no tab switch / FlushEvents() for each file
 			
@@ -2100,7 +2252,7 @@ Procedure CloseProject(IsIDEShutdown = #False)
         EndIf
       Next ProjectFiles()
 			
-			bZCBulkClose = #False	; [ZC-SpeedClose]
+			giZCBulkClose = #False	; [ZC-SpeedClose]
 			giZCStopTiming = #False	; [ZC-StopTime] added 19/12/2026
 			giZCExitClose = #False	; [ZC-ExitClose] added 19/12/2026
       

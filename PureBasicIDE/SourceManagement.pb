@@ -242,7 +242,7 @@ Procedure ChangeActiveSourcecode(*OldSource.SourceFile = 0)
   
 	qZCT = ElapsedMilliseconds()					; [ZC-CloseTiming] [ZC-Explicit]
 	
-	If bZCBulkClose = #False						; [ZC-SpeedClose] not while many files close (the log of each next file)
+	If giZCBulkClose = #False						; [ZC-SpeedClose] not while many files close (the log of each next file)
   ErrorLog_Refresh()   ; always update, even if hidden
 	EndIf											; [ZC-SpeedClose]
 	
@@ -363,7 +363,7 @@ Procedure ChangeActiveSourcecode(*OldSource.SourceFile = 0)
   If *ActiveSource <> *ProjectInfo And Not *ActiveSource\IsForm
 		qZCT = ElapsedMilliseconds()					; [ZC-CloseTiming]
 		
-		If bZCBulkClose								; [ZC-SpeedClose] about to be closed too: no scan (done when it is really shown)
+		If giZCBulkClose								; [ZC-SpeedClose] about to be closed too: no scan (done when it is really shown)
 			
     ElseIf *ActiveSource\ScannedTextChangeCount <> *ActiveSource\TextChangeCount	; [ZC-SpeedClose] If -> ElseIf  [ZC-Merge2] upstream's counter (#559) in place of [ZC-SpeedScan]'s iZCScanCount() / iZCEditCount()
       FullSourceScan(*ActiveSource)
@@ -381,7 +381,7 @@ Procedure ChangeActiveSourcecode(*OldSource.SourceFile = 0)
   ; (the Variable Viewer with "show project" goes through every project file each time)
 	qZCT = ElapsedMilliseconds()					; [ZC-CloseTiming]
 	
-  If bZCBulkLoad Or bZCBulkClose Or bZCStartup					; [ZC-SpeedProjLoad] [ZC-SpeedClose] Or bZCBulkClose added [ZC-SpeedStartup] Or bZCStartup
+  If giZCBulkLoad Or giZCBulkClose Or giZCStartup					; [ZC-SpeedProjLoad] [ZC-SpeedClose] Or giZCBulkClose added [ZC-SpeedStartup] Or giZCStartup
     ZC_PanelsLater()											; [ZC-SpeedProjLoad]
   Else															; [ZC-SpeedProjLoad]
     UpdateProcedureList(*ActiveSource\ProcedureBrowserScroll) ; apply previous scroll position (if any)
@@ -391,7 +391,7 @@ Procedure ChangeActiveSourcecode(*OldSource.SourceFile = 0)
 	ZC_CloseTime("  tab change: panels", qZCT)	; [ZC-CloseTiming]
 	
 	CompilerIf #ZC_FlowChart	; [ZC-Features]
-	If bZCBulkLoad = #False And bZCBulkClose = #False And bZCStartup = #False	; [ZC-FlowFollow] not while many tabs open / close
+	If giZCBulkLoad = #False And giZCBulkClose = #False And giZCStartup = #False	; [ZC-FlowFollow] not while many tabs open / close
 		ZC_FlowFollowEditor()													; [ZC-FlowFollow] an open Flow Chart follows the editor
 	EndIf																		; [ZC-FlowFollow]
 	CompilerEndIf
@@ -419,6 +419,8 @@ Procedure ChangeActiveSourcecode(*OldSource.SourceFile = 0)
   
 EndProcedure
 
+Declare.i iDualView_NewSide()	; [ZC-DualOwn2] added 22/12/2026 - in ZC_DualView.pb (included after this file)
+
 Procedure NewSource(FileName$, ExecuteTool)
   Protected *OldSource, Title$, Pos
 	Protected *ZCOld.SourceFile	; [ZC-LoadHidden] added 19/12/2026
@@ -431,6 +433,7 @@ Procedure NewSource(FileName$, ExecuteTool)
   ; Generate a unique ID for the target in this structure
   ;
   FileList()\ID = GetUniqueID()
+  FileList()\ZCSide = iDualView_NewSide()	; [ZC-DualOwn2] 22/12/2026 - split view, each view its own files: a new / opened file joins the view being worked in
   
   If FileName$ = ""
     Title$ =  Language("FileStuff","NewSource")
@@ -491,7 +494,7 @@ Procedure NewSource(FileName$, ExecuteTool)
 	; [ZC-LoadHidden] added 19/12/2026 - while a project loads, every file after the first one loads into a hidden
 	; editor: no tab switch, no showing, no painting (that was most of each file's time). LoadProject() shows the
 	; right tab once at the end. The editor still gets its size from UpdateSourceContainer() below.
-	If bZCBulkLoad And gbZCLoadOneShown
+	If giZCBulkLoad And gbZCLoadOneShown
 		*ZCOld = *OldSource
 
 		If *ZCOld And *ZCOld <> *ProjectInfo And *ZCOld\IsForm = 0	; (as ChangeActiveSourcecode() does for the file it leaves)
@@ -514,7 +517,7 @@ Procedure NewSource(FileName$, ExecuteTool)
   EndIf
   
 
-	If bZCBulkLoad = #False Or gbZCLoadOneShown = #False	; [ZC-LoadHidden] added 19/12/2026 - a file loaded hidden doesn't become the selected tab
+	If giZCBulkLoad = #False Or gbZCLoadOneShown = #False	; [ZC-LoadHidden] added 19/12/2026 - a file loaded hidden doesn't become the selected tab
 		SetTabBarGadgetState(#GADGET_FilesPanel, CountTabBarGadgetItems(#GADGET_FilesPanel)-1)
 	EndIf
 
@@ -1937,7 +1940,7 @@ Procedure LoadSourceFile(FileName$, Activate = 1, AddToRecentFiles = 1)
   EndIf
   
 
-	If bZCBulkLoad = #False	; [ZC-ProjProgress] added 19/12/2026 - not while a project loads its files (the progress bar shows it; it flickered)
+	If giZCBulkLoad = #False	; [ZC-ProjProgress] added 19/12/2026 - not while a project loads its files (the progress bar shows it; it flickered)
 		ChangeStatus(Language("FileStuff","StatusLoading"), -1)
 	EndIf
 
@@ -2077,7 +2080,7 @@ Procedure LoadSourceFile(FileName$, Activate = 1, AddToRecentFiles = 1)
       EndIf
       
 
-			If bZCBulkLoad = #False	; [ZC-ProjProgress] added 19/12/2026 - not while a project loads its files
+			If giZCBulkLoad = #False	; [ZC-ProjProgress] added 19/12/2026 - not while a project loads its files
 				ChangeStatus(Language("FileStuff","StatusLoaded"), 1000)
 			EndIf
 
@@ -2103,7 +2106,7 @@ Procedure LoadSourceFile(FileName$, Activate = 1, AddToRecentFiles = 1)
 			ZC_LoadTime("header (ZC)", qZCLt) : qZCLt = ElapsedMilliseconds()	; [ZC-LoadTime] added 19/12/2026
       
 
-			If bZCBulkLoad = #False	; [ZC-ProjProgress] added 19/12/2026 - not while a project loads its files (the progress bar shows it; it flickered)
+			If giZCBulkLoad = #False	; [ZC-ProjProgress] added 19/12/2026 - not while a project loads its files (the progress bar shows it; it flickered)
 				ZC_ShowStatus() ; [ZC-FileHeader] added - show what the header/history code did (with its version)
 			Else
 				sZCStatus = ""		; [ZC-ProjProgress] forgotten, so it doesn't show up later
@@ -2144,7 +2147,7 @@ Procedure LoadSourceFile(FileName$, Activate = 1, AddToRecentFiles = 1)
       
       ; call this again to update the ErrorLog, ProcedureBrowser etc (and project stuff)
 
-			If bZCBulkLoad = #False	; [ZC-LoadFast] added 19/12/2026 - not for every file while a project loads (~130 ms each): LoadProject() shows the right tab once at the end
+			If giZCBulkLoad = #False	; [ZC-LoadFast] added 19/12/2026 - not for every file while a project loads (~130 ms each): LoadProject() shows the right tab once at the end
 				ChangeActiveSourcecode()
 			EndIf
 
@@ -2166,7 +2169,7 @@ Procedure LoadSourceFile(FileName$, Activate = 1, AddToRecentFiles = 1)
   
   ; If the first file can't be opened for any reasons, this pointer will be null
   ;
-  If *ActiveSource And (bZCBulkLoad = #False Or gbZCLoadOneShown = #False)	; [ZC-LoadHidden] 19/12/2026 not to a file loaded hidden
+  If *ActiveSource And (giZCBulkLoad = #False Or gbZCLoadOneShown = #False)	; [ZC-LoadHidden] 19/12/2026 not to a file loaded hidden
     SetActiveGadget(*ActiveSource\EditorGadget)
   EndIf
   

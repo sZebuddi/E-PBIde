@@ -799,6 +799,7 @@ DataSection
   Data$ "FileScanShort",    "Scan"
   Data$ "FileLoadShort",    "Load"
   Data$ "FilePanelShort",   "Panel"
+  Data$ "FileOpenShort",    "Open"		; [ZC-ProjOpenCol] added 22/12/2026 - Project Files: the file is open in a tab
   Data$ "FileWarnShort",    "Warn"
   Data$ "FileSize",         "Size"
   Data$ "FileModified",     "Last Modified"
@@ -844,6 +845,7 @@ DataSection
   Data$ "PanelOpen",        "Open"
   Data$ "PanelOpenViewer",  "Open in FileViewer"
   Data$ "PanelOpenIn",      "Open in %name%"
+  Data$ "PanelClose",       "Close"		; [ZC-ProjClose]
   Data$ "PanelAdd",         "Add file to Project..."
   Data$ "PanelRemove",      "Remove from Project"
   Data$ "PanelRescan",      "Refresh AutoComplete data"
@@ -910,6 +912,12 @@ DataSection
   Data$ "ZCLinks",          "Underline web links in the code (Ctrl+click opens them in the browser)" ; [ZC-LinksPref] added - Editor page
   Data$ "ZCHoverInfo",      "Show what a word is when the mouse rests on it (type, parameters, return type)" ; [ZC-HoverInfo] added - Editor page
 	Data$ "ZCLiveCheck",		"Live error check while typing (a red wavy line under an error)"					; [ZC-LiveCheck] added
+	Data$ "ZCLiveTint",		"Red tint behind the error line"								; [ZC-LiveOpts] added 22/12/2026
+	Data$ "ZCLivePulse",		"Pulse the tint when a new error appears"						; [ZC-LiveOpts] added 22/12/2026
+	Data$ "ZCGrpTyping",		"While typing"											; [ZC-PrefGroups] added 22/12/2026 - Editor page box titles
+	Data$ "ZCGrpMouse",		"Mouse and links"										; [ZC-PrefGroups]
+	Data$ "ZCGrpLinter",		"Linter"												; [ZC-PrefGroups]
+	Data$ "ZCGrpMinimap",		"Minimap and panels"									; [ZC-PrefGroups]
 	Data$ "ZCParamHint",		"Parameter hints while typing (the current parameter lit)"						; [ZC-ParamHint] added
 	Data$ "ZCChangeBars",		"Change marks on changed lines (orange; they go when you save)"					; [ZC-ChangeBars] added  [ZC-ChangeBars3] was "Change marks: changed text tinted ..."
 	Data$ "ZCChangeMarkBars",	"   ... as a thin bar beside the line (unticked: a tint over the changed text) - files opened from now on"	; [ZC-ChangeBars3] added
@@ -951,6 +959,11 @@ DataSection
   Data$ "FilesPanelMultiline",    "Display multiple rows"
   Data$ "FilesPanelCloseButtons", "Display close buttons in each tab"
   Data$ "FilesPanelNewButton",    "Add a tab to create a new source"
+	Data$ "ZCDualBarWide",	"In split view, the file tabs go across both views"	; [ZC-DualBarWide] added 22/12/2026
+	Data$ "ZCDualOwn",	"In split view, each view has its own files (its own tab bar)"	; [ZC-DualOwn] added 22/12/2026
+	Data$ "ZCDualShare",	"When split view starts, share the open files between both views"	; [ZC-DualOwn2] added 22/12/2026 (worded as a choice 22/12/2026)
+	Data$ "ZCTabMaxRows",	"... at most this many rows (the mouse wheel scrolls the rest):"	; [ZC-TabRows] added 22/12/2026
+	Data$ "ZCTabRowsNone",	"No limit"	; [ZC-TabRows]
   Data$ "CodeFileExtensions","Code file extensions"
   Data$ "OnSave",           "On Save"
   Data$ "RemoveTrailingWhitespace", "Remove trailing whitespace"

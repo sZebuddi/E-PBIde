@@ -97,7 +97,7 @@ Global iZCVarDockTitle.i	; [ZC-VarDock] text at the top of the panel (counts)
 Global iZCVarDockClose.i	; [ZC-VarDock] "x" button that hides the panel
 Global iZCVarDockMode.i		; [ZC-VarCompact] button that switches compact / all columns
 Global iZCVarLegend.i		; [ZC-VarLegend] added 24/11/2026 - canvas under the list: what the Check column's dots mean (compact view)
-; [ZC-VarSide] Global iZCVarDockWidth moved to Common.pb (Preferences.pb reads it)
+; [ZC-VarSide] Global giZCVarDockWidth moved to Common.pb (Preferences.pb reads it)
 Global iZCVarDockLeft.i		; [ZC-VarDockL] left edge of the editor area (for dragging) - was iZCVarDockRight
 Global iZCVarDockUsed.i		; [ZC-VarDockL] width taken by panel + bar, 0 when hidden (see iZC_VarDock_Used)
 Global iZCVarDockTotal.i	; [ZC-VarDrag] width of panel + bar + editor at the last layout (limits for dragging)
@@ -820,7 +820,7 @@ EndProcedure
 
 ; [ZC-VarCompact] a column's header text: in compact view the Check column is only a mark, headed "!"
 Procedure.s sZC_VarHeadText(iCol.i)
-	If iZCVarCompact And iCol = 6
+	If giZCVarCompact And iCol = 6
 		ProcedureReturn "!"
 	EndIf
 
@@ -911,9 +911,9 @@ Procedure ZC_VarDebug_Show()	; [ZC-VarSort] sort the rows on the chosen column a
 
 		; [ZC-VarProcName] changed 24/11/2026 - compact view: written as in PB, name.type -> Procedure() (e.g. T.i -> DoOpen()),
 		; a global just name.type (was: Name  (ProcName))
-		If iZCVarCompact And ZCVarRows()\sProc <> ""
+		If giZCVarCompact And ZCVarRows()\sProc <> ""
 			ZCVarRows()\sShown = ZCVarRows()\sName + sZC_VarSuffix(ZCVarRows()\sName, ZCVarRows()\sType) + " -> " + ZCVarRows()\sProc + "()"
-		ElseIf iZCVarCompact																		; [ZC-VarProcName] added
+		ElseIf giZCVarCompact																		; [ZC-VarProcName] added
 			ZCVarRows()\sShown = ZCVarRows()\sName + sZC_VarSuffix(ZCVarRows()\sName, ZCVarRows()\sType)
 		Else
 			ZCVarRows()\sShown = ZCVarRows()\sName
@@ -943,8 +943,8 @@ Procedure ZC_VarDebug_Show()	; [ZC-VarSort] sort the rows on the chosen column a
 	EndSelect
 
 	; [ZC-VarNoFlash] the header texts are only set when the sorting changed (each set repaints the header)
-	If iZCVarHeadCol <> iZCVarSortCol Or iZCVarHeadDesc <> iZCVarSortDesc Or iZCVarHeadList <> iZCVarDebugList Or iZCVarHeadCompact <> iZCVarCompact	; [ZC-VarNoFlash] [ZC-VarCompact] or the view changed
-		iZCVarHeadCompact	= iZCVarCompact	; [ZC-VarCompact]
+	If iZCVarHeadCol <> iZCVarSortCol Or iZCVarHeadDesc <> iZCVarSortDesc Or iZCVarHeadList <> iZCVarDebugList Or iZCVarHeadCompact <> giZCVarCompact	; [ZC-VarNoFlash] [ZC-VarCompact] or the view changed
+		iZCVarHeadCompact	= giZCVarCompact	; [ZC-VarCompact]
 		iZCVarHeadCol	= iZCVarSortCol		; [ZC-VarNoFlash]
 		iZCVarHeadDesc	= iZCVarSortDesc	; [ZC-VarNoFlash]
 		iZCVarHeadList	= iZCVarDebugList	; [ZC-VarNoFlash] a new list after the GUI was rebuilt
@@ -1043,7 +1043,7 @@ Procedure ZC_VarDebug_Show()	; [ZC-VarSort] sort the rows on the chosen column a
 		aText(5)	= sUses
 		aText(6)	= ZCVarRows()\sCheck
 
-		If iZCVarCompact And aText(6) <> ""		; [ZC-VarCompact] only a mark: the words are in the hover box
+		If giZCVarCompact And aText(6) <> ""		; [ZC-VarCompact] only a mark: the words are in the hover box
 			aText(6) = Chr($25CF)
 		EndIf
 		aText(7)	= sLine
@@ -1122,7 +1122,7 @@ Procedure ZC_VarDebug_Show()	; [ZC-VarSort] sort the rows on the chosen column a
 			glZCVarCellColor(1, iRow) = lTypeColor
 		EndIf
 
-		If ZCVarRows()\sCheck <> "" And iZCVarCompact		; [ZC-VarCompact] the mark's colour says what kind
+		If ZCVarRows()\sCheck <> "" And giZCVarCompact		; [ZC-VarCompact] the mark's colour says what kind
 			lTypeColor = lZC_VarMarkColor(ZCVarRows()\sCheck)						; [ZC-SpeedVarShow] (lTypeColor reused for the Check colour)
 		ElseIf ZCVarRows()\sCheck <> ""
 			lTypeColor = Colors(#COLOR_BadBrace)\DisplayValue						; [ZC-SpeedVarShow] Check
@@ -1550,7 +1550,7 @@ EndProcedure
 Procedure.i iZC_VarCompactMaxW()
 	Protected iCol.i, iSum.i
 
-	If iZCVarCompact = 0 Or IsGadget(iZCVarDebugList) = 0
+	If giZCVarCompact = 0 Or IsGadget(iZCVarDebugList) = 0
 		ProcedureReturn 0
 	EndIf
 
@@ -1632,7 +1632,7 @@ Procedure ZC_VarDebug_ColumnWidths()	; [ZC-VarCols] fixed widths from the longes
 
 	; [ZC-VarCompact] compact view: Procedure, Uses, Line, File and Path at width 0 (their widths kept to go back to),
 	; Check only as wide as its mark
-	If iZCVarCompact
+	If giZCVarCompact
 
 		For iCol = 4 To 9
 
@@ -1695,7 +1695,7 @@ Procedure ZC_VarDebug_ColumnWidths()	; [ZC-VarCols] fixed widths from the longes
 		iNameW	= iZC_ColWidth(1, sWidestName)		; [ZC-VarCompact2] measured into variables first, so they can be capped
 		iTypeW	= iZC_ColWidth(2, sWidestType)
 
-		If iZCVarCompact	; [ZC-VarCompact2] capped: a very long name / type ends in "..." (all of it is in the hover box)
+		If giZCVarCompact	; [ZC-VarCompact2] capped: a very long name / type ends in "..." (all of it is in the hover box)
 			iW = iZC_ColWidth(1, LSet("", #ZC_VarNameMaxChars, "0"))
 
 			If iNameW > iW
@@ -1726,7 +1726,7 @@ Procedure ZC_VarDebug_ColumnWidths()	; [ZC-VarCols] fixed widths from the longes
 	CompilerEndIf
 
 	; [ZC-VarCompact2] the columns' total width changed: lay the IDE out again so the panel fits them (once per change)
-	If iZCVarCompact And iZCVarDebugWin And ListSize(ZCVarRows())	; (not while the GUI is still being made: no rows yet)
+	If giZCVarCompact And iZCVarDebugWin And ListSize(ZCVarRows())	; (not while the GUI is still being made: no rows yet)
 		iW = iZC_VarDock_Width(iZCVarDockTotal)		; [ZC-SpeedVarW] the width a new layout would give it (was the columns' width, capped)
 
 		If iW <> giZCVarMaxDone
@@ -1867,7 +1867,7 @@ Procedure ZC_VarDebug_Resize()	; [ZC-VarDebug] title, x button and list fill the
 		ResizeGadget(iZCVarDockMode,	iPanelW - DesktopScaledX(48),	DesktopScaledY(1),	DesktopScaledX(22),				DesktopScaledY(22))	; [ZC-VarCompact] added
 		ResizeGadget(iZCVarDockClose,	iPanelW - DesktopScaledX(24),	DesktopScaledY(1),	DesktopScaledX(22),				DesktopScaledY(22))
 		; [ZC-VarLegend] added 24/11/2026 - compact view: the legend at the bottom, the list that much shorter
-		If iZCVarCompact And IsGadget(iZCVarLegend)
+		If giZCVarCompact And IsGadget(iZCVarLegend)
 			iLegendH = iZC_VarLegend_Paint(iPanelW, #False)
 		EndIf
 
@@ -1961,7 +1961,7 @@ Procedure ZC_VarDock_DrawBar()	; [ZC-VarDock] paint the drag bar like the split 
 	If StartDrawing(CanvasOutput(iZCVarDockBar))
 		Box(0,					0,	OutputWidth(),	OutputHeight(),	lBack)
 
-		If iZCVarDockSide = 1																	; [ZC-VarSide] panel on the right: its edge is the bar's right edge
+		If giZCVarDockSide = 1																	; [ZC-VarSide] panel on the right: its edge is the bar's right edge
 			Box(OutputWidth() - 2,	0,	2,				OutputHeight(),	lEdge)	; [ZC-VarSide]
 		Else																					; [ZC-VarSide]
 			Box(0,					0,	2,				OutputHeight(),	lEdge)	; edge on the panel side [ZC-VarDockL] panel is on the left now
@@ -1975,7 +1975,7 @@ EndProcedure
 ; [ZC-SpeedVarW] added 25/11/2026 - the panel's width in an area iWidth wide (moved out of iZC_VarDock_Layout(), so
 ; ZC_VarDebug_ColumnWidths() can tell whether a new layout would change anything)
 Procedure.i iZC_VarDock_Width(iWidth.i)
-	Protected iDock.i = iZCVarDockWidth
+	Protected iDock.i = giZCVarDockWidth
 
 	If iDock > iWidth - DesktopScaledX(200)	; leave the editor at least 200 wide
 		iDock = iWidth - DesktopScaledX(200)
@@ -2019,7 +2019,7 @@ Procedure.i iZC_VarDock_Layout(iLeft.i, iTop.i, iWidth.i, iHeight.i)	; [ZC-VarDo
 	iZCVarDockLeft	= iLeft
 	iZCVarDockTotal	= iWidth	; [ZC-VarDrag]
 
-	If iZCVarDockSide = 1								; [ZC-VarSide]
+	If giZCVarDockSide = 1								; [ZC-VarSide]
 		iLeft			= iLeft + iWidth - iDock		; [ZC-VarSide] the panel's left edge
 		iZCVarDockUsed	= 0								; [ZC-VarSide]
 	Else												; [ZC-VarSide]
@@ -2041,7 +2041,7 @@ Procedure.i iZC_VarDock_Layout(iLeft.i, iTop.i, iWidth.i, iHeight.i)	; [ZC-VarDo
 
 		ResizeGadget(iZCVarDock,	iLeft,			iTop,	iDock,	iHeight)
 
-		If iZCVarDockSide = 1																; [ZC-VarSide] bar on the panel's left
+		If giZCVarDockSide = 1																; [ZC-VarSide] bar on the panel's left
 			ResizeGadget(iZCVarDockBar,	iLeft - iBar,	iTop,	iBar,	iHeight)	; [ZC-VarSide]
 		Else																				; [ZC-VarSide]
 			ResizeGadget(iZCVarDockBar,	iLeft + iDock,	iTop,	iBar,	iHeight)
@@ -2070,7 +2070,7 @@ Procedure ZC_VarDrag_Show(iWidth.i)	; [ZC-VarDrag2] the line where the bar would
 
 	Protected iMove.i = DesktopScaledX(iWidth - iZCVarDragStart)	; [ZC-VarSide] how far the bar has moved
 
-	If iZCVarDockSide = 1	; [ZC-VarSide] panel on the right: a wider panel moves the bar to the left
+	If giZCVarDockSide = 1	; [ZC-VarSide] panel on the right: a wider panel moves the bar to the left
 		iMove = -iMove		; [ZC-VarSide]
 	EndIf					; [ZC-VarSide]
 
@@ -2102,12 +2102,12 @@ Procedure ZC_VarDock_BarProc(hWnd, uMsg, wParam, lParam)	; [ZC-VarDock] drag the
 		; the mouse button is let go (resizing the whole IDE on every mouse move made it lag for seconds)
 		Case #WM_LBUTTONDOWN
 			iZCVarDockDrag	= #True
-			iZCVarDragStart	= iZCVarDockWidth
+			iZCVarDragStart	= giZCVarDockWidth
 			iZCVarDragGrab	= PeekW(@lParam)									; x on the bar (pixels)
 			GetWindowRect_(hWnd, @rcZCVarDragBar)
 			SetCapture_(hWnd)
 			ZC_DragLineStart()													; lock the IDE window
-			ZC_VarDrag_Show(iZCVarDockWidth)									; the line over the bar
+			ZC_VarDrag_Show(giZCVarDockWidth)									; the line over the bar
 			ProcedureReturn 0
 
 		Case #WM_MOUSEMOVE
@@ -2115,7 +2115,7 @@ Procedure ZC_VarDock_BarProc(hWnd, uMsg, wParam, lParam)	; [ZC-VarDock] drag the
 			If iZCVarDockDrag
 				iMouse = PeekW(@lParam)												; can be off the bar (negative too)
 
-				If iZCVarDockSide = 1																	; [ZC-VarSide] panel on the right
+				If giZCVarDockSide = 1																	; [ZC-VarSide] panel on the right
 					iWidth = iZCVarDragStart - DesktopUnscaledX(iMouse - iZCVarDragGrab)	; [ZC-VarSide] dragging left widens it
 				Else																					; [ZC-VarSide]
 					iWidth = iZCVarDragStart + DesktopUnscaledX(iMouse - iZCVarDragGrab)	; [ZC-VarDockL] panel on the left
@@ -2135,7 +2135,7 @@ Procedure ZC_VarDock_BarProc(hWnd, uMsg, wParam, lParam)	; [ZC-VarDock] drag the
 				EndIf
 
 				If iWidth <> iZCVarDragShown
-					iZCVarDockWidth = iWidth
+					giZCVarDockWidth = iWidth
 					ZC_VarDrag_Show(iWidth)
 				EndIf
 
@@ -2155,7 +2155,7 @@ Procedure ZC_VarDock_BarProc(hWnd, uMsg, wParam, lParam)	; [ZC-VarDock] drag the
 
 			If iZCVarDockDrag				; cut off (Alt+Tab...): put the width back
 				ZC_VarDrag_End()
-				iZCVarDockWidth = iZCVarDragStart
+				giZCVarDockWidth = iZCVarDragStart
 			EndIf
 
 	EndSelect
@@ -2174,7 +2174,7 @@ CompilerElse	; [ZC-VarLinux] Linux / macOS: the bar is dragged with canvas event
 
 			Case #PB_EventType_LeftButtonDown
 				iZCVarDockDrag	= #True
-				iZCVarDragStart	= iZCVarDockWidth
+				iZCVarDragStart	= giZCVarDockWidth
 				iZCVarDragGrab	= GetGadgetAttribute(iZCVarDockBar, #PB_Canvas_MouseX)
 
 			Case #PB_EventType_MouseMove
@@ -2182,7 +2182,7 @@ CompilerElse	; [ZC-VarLinux] Linux / macOS: the bar is dragged with canvas event
 				If iZCVarDockDrag
 					iMouse = GetGadgetAttribute(iZCVarDockBar, #PB_Canvas_MouseX)
 
-					If iZCVarDockSide = 1																	; [ZC-VarSide] panel on the right
+					If giZCVarDockSide = 1																	; [ZC-VarSide] panel on the right
 						iWidth = iZCVarDragStart - DesktopUnscaledX(iMouse - iZCVarDragGrab)	; [ZC-VarSide]
 					Else																					; [ZC-VarSide]
 						iWidth = iZCVarDragStart + DesktopUnscaledX(iMouse - iZCVarDragGrab)
@@ -2200,7 +2200,7 @@ CompilerElse	; [ZC-VarLinux] Linux / macOS: the bar is dragged with canvas event
 						iWidth = iZC_VarCompactMaxW()
 					EndIf
 
-					iZCVarDockWidth = iWidth
+					giZCVarDockWidth = iWidth
 				EndIf
 
 			Case #PB_EventType_LeftButtonUp
@@ -2220,7 +2220,7 @@ Procedure ZC_VarDebug_Close()	; [ZC-VarDebug] x button: hide the panel and free 
 
 	If iZCVarDebugWin
 		iZCVarDebugWin = #False
-		iZCVarDockOpen = #False	; [ZC-VarSide] remembered for the next start
+		giZCVarDockOpen = #False	; [ZC-VarSide] remembered for the next start
 		HideGadget(iZCVarDock,		#True)
 		HideGadget(iZCVarDockBar,	#True)
 		ClearGadgetItems(iZCVarDebugList)
@@ -2252,7 +2252,7 @@ EndProcedure
 
 Procedure ZC_VarDebug_Shutdown()	; [ZC-VarShutdown] added 19/12/2026 - closing: stop the panel before the sources close
 	; each closed source refreshed it (rows removed one by one = the slow emptying), and its 150 ms timer could
-	; still run on lists freed later in ShutdownIDE(). iZCVarDockOpen is left alone: it opens again next start.
+	; still run on lists freed later in ShutdownIDE(). giZCVarDockOpen is left alone: it opens again next start.
 
 	If iZCVarDebugWin
 		iZCVarDebugWin		= #False
@@ -2270,7 +2270,7 @@ EndProcedure
 
 ; [ZC-VarCompact] the button's text and tip for the view it switches to
 Procedure ZC_VarDebug_ModeText()
-	If iZCVarCompact
+	If giZCVarCompact
 		SetGadgetText(iZCVarDockMode, Chr($00BB))		; >> : show all columns
 		GadgetToolTip(iZCVarDockMode, "Show all columns")
 	Else
@@ -2281,7 +2281,7 @@ EndProcedure
 
 ; [ZC-VarCompact] the button: compact <-> all columns (remembered in the Preferences file)
 Procedure ZC_VarDebug_ModeClick()
-	iZCVarCompact = 1 - iZCVarCompact
+	giZCVarCompact = 1 - giZCVarCompact
 	ZC_VarDebug_ModeText()
 
 	If ListSize(ZCVarRows())
@@ -2408,14 +2408,14 @@ Procedure ZC_VarDock_Create()	; [ZC-VarDock] called once by CreateGUI() while th
 
 	; [ZC-VarSide] changed: shown from the start only if it was open when the IDE was last closed (Preferences)
 	; [ZC-VarStart] unless Preferences > ToolsPanel says always shown (1) or always hidden (2)
-	Select iZCVarDockStart														; [ZC-VarStart]
+	Select giZCVarDockStart														; [ZC-VarStart]
 		
-		Case 1 : iZCVarDockOpen = #True												; [ZC-VarStart]
-		Case 2 : iZCVarDockOpen = #False											; [ZC-VarStart]
+		Case 1 : giZCVarDockOpen = #True												; [ZC-VarStart]
+		Case 2 : giZCVarDockOpen = #False											; [ZC-VarStart]
 		
 	EndSelect																	; [ZC-VarStart]
 	
-	If iZCVarDockOpen																	; [ZC-VarSide]
+	If giZCVarDockOpen																	; [ZC-VarSide]
 		iZCVarDebugWin = #True	; [ZC-VarOpen] shown from the start (CreateGUI calls ResizeMainWindow() next, which places it)
 		HideGadget(iZCVarDock,		#False)
 		HideGadget(iZCVarDockBar,	#False)
@@ -2454,7 +2454,7 @@ Procedure ZC_VarDebug_Open()	; [ZC-VarDebug] show the panel if it isn't shown ye
 
 	If iZCVarDebugWin = 0 And IsGadget(iZCVarDock)
 		iZCVarDebugWin = #True
-		iZCVarDockOpen = #True	; [ZC-VarSide] remembered for the next start
+		giZCVarDockOpen = #True	; [ZC-VarSide] remembered for the next start
 		HideGadget(iZCVarDock,		#False)
 		HideGadget(iZCVarDockBar,	#False)
 		AddWindowTimer(#WINDOW_Main, #ZC_VarTipTimer, 150)	; [ZC-VarTip]
@@ -3112,7 +3112,7 @@ Procedure ZC_VarTip_Show(iRow.i)	; [ZC-VarTip] build the first box for a row and
 	ZCTip(0)\iFirst = 0
 	sStruct = StringField(ZCVarRows()\sRawType, 1, "/")
 
-	If iZCVarCompact	; [ZC-VarCompact] what the hidden columns hold, at the top of the box
+	If giZCVarCompact	; [ZC-VarCompact] what the hidden columns hold, at the top of the box
 
 		If ZCVarRows()\sProc <> ""
 			ZC_VarTip_AddLine(0, "Procedure", ZCVarRows()\sProc)

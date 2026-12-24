@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-LintTest] New file - added by Zeb & Claude, 07/12/2026
-;  Last updated : 08/12/2026 UK   (version 2: [ZC-LintTestClip] the report is also copied to the clipboard);  07/12/2026 UK   (version 1)
+;  Last updated : 23/12/2026 UK   (version 3: [ZC-LintFolder] every file read at once in the test);  08/12/2026 UK   (version 2: [ZC-LintTestClip] the report is also copied to the clipboard);  07/12/2026 UK   (version 1)
 ;
 ;  Tools > Linter Self-Test: checks that the Linter (ZC_Rules.pb) says what it should.
 ;    - asks for the test folder (the last one is offered again: it is on the report's second line)
@@ -20,7 +20,7 @@
 ;  Included by PureBasic.pb after ZC_Cleanup.pb; UserInterface.pb calls ZC_LintTestRun().
 ; --------------------------------------------------------------------------------------------
 
-#ZC_Ver_LintTest$	= "2"						; version: + 1 each change
+#ZC_Ver_LintTest$	= "3"						; version: + 1 each change
 #ZC_LT_AnnGet		= 2541						; Scintilla's SCI_ANNOTATIONGETTEXT
 #ZC_LT_Report$		= "E-PBIde-LintTest.txt"	; in the settings folder
 
@@ -215,7 +215,9 @@ Procedure ZC_LintTestRun()
 			Continue
 		EndIf
 
+		gbZCLintNow = #True		; [ZC-LintFolder] added 23/12/2026 - every note at once, nothing left for later
 		ZC_Rules_Check()
+		gbZCLintNow = #False
 		iLines = SendEditorMessage(#SCI_GETLINECOUNT)
 
 		For iLine = 0 To iLines - 1

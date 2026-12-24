@@ -87,7 +87,7 @@ CompilerIf #CompileWindows
 
 
 	Procedure.i iZC_TB_Vertical()	; [ZC-Toolbar] #True when the toolbar is a column (Left / Right)
-		ProcedureReturn Bool(iZCTbPos = 2 Or iZCTbPos = 3)
+		ProcedureReturn Bool(giZCTbPos = 2 Or giZCTbPos = 3)
 	EndProcedure
 
 	; [ZC-ModernBar] #True when the modern toolbar is drawn: the modern look on and the toolbar a row (Top / Bottom)
@@ -97,7 +97,7 @@ CompilerIf #CompileWindows
 
 	; [ZC-ModernBar] #True when the text goes under the icons (the modern row is compact: tooltips only)
 	Procedure.i iZC_TB_ShowText()
-		ProcedureReturn Bool(bZCTbText And iZC_TB_Modern() = 0)
+		ProcedureReturn Bool(giZCTbText And iZC_TB_Modern() = 0)
 	EndProcedure
 
 	; [ZC-ModernBar] #True for the buttons that go into the Run group on the right of the modern row
@@ -458,13 +458,13 @@ CompilerIf #CompileWindows
 
 		ZC_TB_FreeScaled()
 
-		Select iZCTbSize	; [ZC-TbLog] only these sizes, whatever came in
+		Select giZCTbSize	; [ZC-TbLog] only these sizes, whatever came in
 			Case 16, 24, 32, 48
 			Default
-				iZCTbSize = 16
+				giZCTbSize = 16
 		EndSelect
 
-		iIcon		= DesktopScaledX(iZCTbSize)
+		iIcon		= DesktopScaledX(giZCTbSize)
 		iPad		= DesktopScaledX(4)
 		iSepGap		= DesktopScaledX(9)
 		iMaxText	= DesktopScaledX(84)	; longest line under an icon ([ZC-TbWrap] longer texts go onto two lines, then end in "...")
@@ -473,7 +473,7 @@ CompilerIf #CompileWindows
 			iMaxText = DesktopScaledX(84 * giZCTbFontSize / 8)
 		EndIf
 
-		If iZC_TB_ShowText()	; [ZC-ModernBar] was bZCTbText (the modern row has no text)
+		If iZC_TB_ShowText()	; [ZC-ModernBar] was giZCTbText (the modern row has no text)
 
 			If iZCTbFont = 0
 
@@ -497,19 +497,19 @@ CompilerIf #CompileWindows
 
 		If iMeasure And StartDrawing(ImageOutput(iMeasure))
 
-			If iZC_TB_ShowText() And iZCTbFont	; [ZC-ModernBar] was bZCTbText
+			If iZC_TB_ShowText() And iZCTbFont	; [ZC-ModernBar] was giZCTbText
 				DrawingFont(FontID(iZCTbFont))
 				iTextH = TextHeight("Ag")
 			EndIf
 
 			; button size: icon + padding, taller for its text if that's shown
-			If iZC_TB_ShowText()	; [ZC-ModernBar] was bZCTbText
+			If iZC_TB_ShowText()	; [ZC-ModernBar] was giZCTbText
 				iBtnH + iTextH + DesktopScaledY(2)
 			EndIf
 
 			ForEach ZCTb()
 
-				If ZCTb()\iKind = #ZC_TbKindButton And iZC_TB_ShowText()	; [ZC-ModernBar] was bZCTbText
+				If ZCTb()\iKind = #ZC_TbKindButton And iZC_TB_ShowText()	; [ZC-ModernBar] was giZCTbText
 					; [ZC-TbWrap] changed - made from the whole text each time (was: cut to one line, which was also kept for the next measure)
 					ZCTb()\sLabel	= ZCTb()\sFull
 					ZCTb()\sLabel2	= ""
@@ -549,7 +549,7 @@ CompilerIf #CompileWindows
 			ForEach ZCTb()
 				iBtnW = iIcon + 2 * iPad
 
-				If ZCTb()\iKind = #ZC_TbKindButton And iZC_TB_ShowText()	; [ZC-ModernBar] was bZCTbText
+				If ZCTb()\iKind = #ZC_TbKindButton And iZC_TB_ShowText()	; [ZC-ModernBar] was giZCTbText
 					iText = ZCTb()\iTextW + 2 * iPad	; [ZC-TbWrap] was TextWidth(ZCTb()\sLabel)
 
 					If iText > iBtnW
@@ -596,11 +596,11 @@ CompilerIf #CompileWindows
 		; the icons at the chosen size (smooth resize of a copy; the IDE's own images are left alone)
 		ForEach ZCTb()
 
-			If ZCTb()\iKind = #ZC_TbKindButton And iZCTbStyle = 2					; [ZC-TbVector] our own vector icon, when there is one
+			If ZCTb()\iKind = #ZC_TbKindButton And giZCTbStyle = 2					; [ZC-TbVector] our own vector icon, when there is one
 				ZCTb()\iScaled = iZC_TbVec_Image(ZCTb()\sAction, iIcon)
 			EndIf
 
-			If ZCTb()\iKind = #ZC_TbKindButton And iZCTbStyle >= 1 And ZCTb()\iScaled = 0	; [ZC-TbModern] the Modern glyph, when it has one ([ZC-TbVector] >= 1: also when ZC Vector has none)
+			If ZCTb()\iKind = #ZC_TbKindButton And giZCTbStyle >= 1 And ZCTb()\iScaled = 0	; [ZC-TbModern] the Modern glyph, when it has one ([ZC-TbVector] >= 1: also when ZC Vector has none)
 				ZCTb()\iScaled = iZC_TB_GlyphImage(ZCTb()\sAction, iIcon)
 			EndIf
 
@@ -668,7 +668,7 @@ CompilerIf #CompileWindows
 			iRound = DesktopScaledX(#ZC_Theme_Corner)
 		EndIf
 
-		iIcon	= DesktopScaledX(iZCTbSize)
+		iIcon	= DesktopScaledX(giZCTbSize)
 		iPad	= DesktopScaledX(4)
 
 		If StartDrawing(CanvasOutput(iZCTbCanvas))
@@ -678,7 +678,7 @@ CompilerIf #CompileWindows
 				ZC_TB_ModernLayout(OutputWidth())
 			EndIf
 
-			If iZC_TB_ShowText() And iZCTbFont	; [ZC-ModernBar] was bZCTbText
+			If iZC_TB_ShowText() And iZCTbFont	; [ZC-ModernBar] was giZCTbText
 				DrawingFont(FontID(iZCTbFont))
 			EndIf
 
@@ -763,7 +763,7 @@ CompilerIf #CompileWindows
 						EndIf
 
 						; text under the icon
-						If iZC_TB_ShowText() And iZCTbFont	; [ZC-ModernBar] was bZCTbText
+						If iZC_TB_ShowText() And iZCTbFont	; [ZC-ModernBar] was giZCTbText
 							DrawingMode(#PB_2DDrawing_Transparent)
 
 							; [ZC-TbWrap] changed - one or two lines, each centred (was one line)
@@ -818,7 +818,7 @@ CompilerIf #CompileWindows
 			EndIf
 
 			; a thin line on the side that faces the editor
-			Select iZCTbPos
+			Select giZCTbPos
 				Case 0	:	Box(0,					OutputHeight() - 1,	OutputWidth(),	1,				lEdge)	; top
 				Case 1	:	Box(0,					0,					OutputWidth(),	1,				lEdge)	; bottom
 				Case 2	:	Box(OutputWidth() - 1,	0,					1,				OutputHeight(),	lEdge)	; left
@@ -1075,7 +1075,7 @@ CompilerIf #CompileWindows
 	Procedure.i iZC_TB_MenuImage(sAction.s)
 		Protected sKey.s, iPx.i, iImage.i
 
-		If iZCTbStyle = 0 And Left(sAction, 5) <> "Tool:"					; [ZC-ToolIcons] + tools get their icon in every style (they have no classic one)
+		If giZCTbStyle = 0 And Left(sAction, 5) <> "Tool:"					; [ZC-ToolIcons] + tools get their icon in every style (they have no classic one)
 			ProcedureReturn 0
 		EndIf
 
@@ -1090,7 +1090,7 @@ CompilerIf #CompileWindows
 
 		EndIf
 
-		sKey	= Str(iZCTbStyle) + "|" + Str(iPx) + "|" + Str(DarkMode::IsEnabled())
+		sKey	= Str(giZCTbStyle) + "|" + Str(iPx) + "|" + Str(DarkMode::IsEnabled())
 
 		If sKey <> gsZCTbMenuKey											; style / size / theme changed: start again
 			gsZCTbMenuKey = sKey
@@ -1101,7 +1101,7 @@ CompilerIf #CompileWindows
 
 			If Left(sAction, 5) = "Tool:"									; [ZC-ToolIcons] a Configure Tools entry: its program's icon
 				iImage = iZC_TB_ToolIcon(Mid(sAction, 6), iPx)
-			ElseIf iZCTbStyle = 2
+			ElseIf giZCTbStyle = 2
 				iImage = iZC_TbVec_Image(sAction, iPx)
 			EndIf
 
@@ -1109,7 +1109,7 @@ CompilerIf #CompileWindows
 				iImage = iZC_TB_GlyphImage(sAction, iPx)
 			EndIf
 
-			If iImage = 0 And iZCTbStyle = 1								; [ZC-TbMenuIcons2] Modern has no glyph for it: the ZC Vector icon, not a classic / blank one
+			If iImage = 0 And giZCTbStyle = 1								; [ZC-TbMenuIcons2] Modern has no glyph for it: the ZC Vector icon, not a classic / blank one
 				iImage = iZC_TbVec_Image(sAction, iPx)
 			EndIf
 
@@ -1164,18 +1164,18 @@ CompilerIf #CompileWindows
 	Procedure ZC_TB_MenuEvent()	; [ZC-Toolbar] the right-click menu
 
 		Select EventMenu()
-			Case #ZC_TbMenuTop		:	iZCTbPos	= 0
-			Case #ZC_TbMenuBottom	:	iZCTbPos	= 1
-			Case #ZC_TbMenuLeft		:	iZCTbPos	= 2
-			Case #ZC_TbMenuRight	:	iZCTbPos	= 3
-			Case #ZC_TbMenuSize16	:	iZCTbSize	= 16
-			Case #ZC_TbMenuSize24	:	iZCTbSize	= 24
-			Case #ZC_TbMenuSize32	:	iZCTbSize	= 32
-			Case #ZC_TbMenuSize48	:	iZCTbSize	= 48
-			Case #ZC_TbMenuText		:	bZCTbText	= 1 - bZCTbText
-			Case #ZC_TbMenuClassic	:	iZCTbStyle	= 0	: ZC_TB_RemakeMenu()	; [ZC-TbModern] [ZC-TbMenuIcons] + the menu's icons follow
-			Case #ZC_TbMenuModern	:	iZCTbStyle	= 1	: ZC_TB_RemakeMenu()	; [ZC-TbModern] [ZC-TbMenuIcons]
-			Case #ZC_TbMenuVector	:	iZCTbStyle	= 2	: ZC_TB_RemakeMenu()	; [ZC-TbVector] [ZC-TbMenuIcons]
+			Case #ZC_TbMenuTop		:	giZCTbPos	= 0
+			Case #ZC_TbMenuBottom	:	giZCTbPos	= 1
+			Case #ZC_TbMenuLeft		:	giZCTbPos	= 2
+			Case #ZC_TbMenuRight	:	giZCTbPos	= 3
+			Case #ZC_TbMenuSize16	:	giZCTbSize	= 16
+			Case #ZC_TbMenuSize24	:	giZCTbSize	= 24
+			Case #ZC_TbMenuSize32	:	giZCTbSize	= 32
+			Case #ZC_TbMenuSize48	:	giZCTbSize	= 48
+			Case #ZC_TbMenuText		:	giZCTbText	= 1 - giZCTbText
+			Case #ZC_TbMenuClassic	:	giZCTbStyle	= 0	: ZC_TB_RemakeMenu()	; [ZC-TbModern] [ZC-TbMenuIcons] + the menu's icons follow
+			Case #ZC_TbMenuModern	:	giZCTbStyle	= 1	: ZC_TB_RemakeMenu()	; [ZC-TbModern] [ZC-TbMenuIcons]
+			Case #ZC_TbMenuVector	:	giZCTbStyle	= 2	: ZC_TB_RemakeMenu()	; [ZC-TbVector] [ZC-TbMenuIcons]
 
 			Case #ZC_TbMenuHide		; Preferences > General > "Show main Toolbar" brings it back
 				ShowMainToolbar = 0
@@ -1215,17 +1215,17 @@ CompilerIf #CompileWindows
 			MenuBar()
 			MenuItem(#ZC_TbMenuHide,	"Hide the toolbar")
 
-			SetMenuItemState(iZCTbPopup, #ZC_TbMenuTop + iZCTbPos, #True)
+			SetMenuItemState(iZCTbPopup, #ZC_TbMenuTop + giZCTbPos, #True)
 
-			Select iZCTbSize
+			Select giZCTbSize
 				Case 24	:	SetMenuItemState(iZCTbPopup, #ZC_TbMenuSize24, #True)
 				Case 32	:	SetMenuItemState(iZCTbPopup, #ZC_TbMenuSize32, #True)
 				Case 48	:	SetMenuItemState(iZCTbPopup, #ZC_TbMenuSize48, #True)
 				Default	:	SetMenuItemState(iZCTbPopup, #ZC_TbMenuSize16, #True)
 			EndSelect
 
-			SetMenuItemState(iZCTbPopup, #ZC_TbMenuText, bZCTbText)
-			SetMenuItemState(iZCTbPopup, #ZC_TbMenuClassic + iZCTbStyle, #True)	; [ZC-TbModern] [ZC-TbVector] 0 / 1 / 2
+			SetMenuItemState(iZCTbPopup, #ZC_TbMenuText, giZCTbText)
+			SetMenuItemState(iZCTbPopup, #ZC_TbMenuClassic + giZCTbStyle, #True)	; [ZC-TbModern] [ZC-TbVector] 0 / 1 / 2
 
 			For iItem = #ZC_TbMenuTop To #ZC_TbMenuVector	; [ZC-TbModern] [ZC-TbVector] was To #ZC_TbMenuHide
 				BindMenuEvent(iZCTbPopup, iItem, @ZC_TB_MenuEvent())

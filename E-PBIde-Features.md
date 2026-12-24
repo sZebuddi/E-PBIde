@@ -35,7 +35,7 @@ No versions here: the history is in E-PBIde-Additions.md.
 - **Go to Definition** - jump to where a name is made. Ctrl+F12
 - **Peek Definition** - the definition in a tip. Alt+F12
 - **Find All References** - every use of a name, in the References tab. Shift+F12
-- **Rename Symbol** - rename a name everywhere. Ctrl+Alt+R
+- **Rename Symbol** - rename a name everywhere or in this file only; the files it changes are listed first, each with a tick box. Ctrl+Alt+R
 - **Go Back / Forward** - back to where you were. Alt+Left / Alt+Right
 - **Go to Symbol** - find any procedure, structure or constant. Ctrl+Alt+T
 - **Highlight All** - every copy of a word in the file and minimap. Ctrl+Alt+H

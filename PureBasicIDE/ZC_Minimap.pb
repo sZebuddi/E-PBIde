@@ -984,7 +984,7 @@ Procedure ZC_MapTimer()
 		ProcedureReturn
 	EndIf
 
-	If bZCBulkLoad And gbZCLoadOneShown And *ActiveSource And *ActiveSource\EditorGadget <> VisibleScintillaGadget	; [ZC-LoadHidden] 19/12/2026 while a project loads: the first (shown) file is drawn, the hidden ones are not (the strip stayed white); the wish stays, it draws again at the end
+	If giZCBulkLoad And gbZCLoadOneShown And *ActiveSource And *ActiveSource\EditorGadget <> VisibleScintillaGadget	; [ZC-LoadHidden] 19/12/2026 while a project loads: the first (shown) file is drawn, the hidden ones are not (the strip stayed white); the wish stays, it draws again at the end
 		ProcedureReturn
 	EndIf
 	

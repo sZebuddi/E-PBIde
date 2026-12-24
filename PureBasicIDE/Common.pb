@@ -161,6 +161,7 @@ Runtime Enumeration 1 ; 0 is reserved for uninitialized #PB_Any
   #GADGET_ToolsDummy ; dummy to put in when it is not used (to replace the seconds splitter)
   #GADGET_DualDivider ; [ZC-DualView] the bar between the two editors in split view
   #GADGET_DualHeader  ; [ZC-DualView2] tab header above the right view
+	#GADGET_DualTabs	; [ZC-DualOwn] added 22/12/2026 - the right view's own tab bar (split view, each view with its own files)
   
   #GADGET_ProjectInfo
   #GADGET_ProjectInfo_FrameProject
@@ -391,6 +392,8 @@ Runtime Enumeration 1 ; 0 is reserved for uninitialized #PB_Any
   #GADGET_Preferences_ZCLinks           ; [ZC-LinksPref] added - Editor: underline web links, Ctrl+click opens them
   #GADGET_Preferences_ZCHoverInfo        ; [ZC-HoverInfo] added - Editor: a tip saying what the word under the mouse is
 	#GADGET_Preferences_ZCLiveCheck		; [ZC-LiveCheck] added - Editor: live error check
+	#GADGET_Preferences_ZCLiveTint		; [ZC-LiveOpts] added 22/12/2026 - Editor: the red tint behind the error line
+	#GADGET_Preferences_ZCLivePulse		; [ZC-LiveOpts] added 22/12/2026 - Editor: the tint pulses when an error is new
 	#GADGET_Preferences_ZCParamHint		; [ZC-ParamHint] added - Editor: parameter hints
 	#GADGET_Preferences_ZCChangeBars	; [ZC-ChangeBars] added - Editor: change bars
 	#GADGET_Preferences_ZCChangeMarkBars	; [ZC-ChangeBars3] added - Editor: the change marks as bars (not a tint)
@@ -585,6 +588,10 @@ Runtime Enumeration 1 ; 0 is reserved for uninitialized #PB_Any
   #GADGET_Preferences_FilesPanelMultiline
   #GADGET_Preferences_FilesPanelCloseButtons
   #GADGET_Preferences_FilesPanelNewButton
+	#GADGET_Preferences_ZCDualBarWide	; [ZC-DualBarWide] added 22/12/2026 - File selection: in split view the file tabs go across both views
+	#GADGET_Preferences_ZCTabMaxRows	; [ZC-TabRows] added 22/12/2026 - File selection: at most this many rows of tabs
+	#GADGET_Preferences_ZCDualOwn	; [ZC-DualOwn] added 22/12/2026 - File selection: in split view each view has its own files
+	#GADGET_Preferences_ZCDualShare	; [ZC-DualOwn2] added 22/12/2026 - ... and starting split view shares the open files between the two views
   #GADGET_Preferences_UpdateCheckInterval
   #GADGET_Preferences_UpdateCheckVersions
   #GADGET_Preferences_IssueList
@@ -1385,6 +1392,7 @@ Enumeration 0
   #MENU_ProjectPanel_OpenExplorer
   #MENU_ProjectPanel_Rescan
   #MENU_ProjectPanel_Add
+  #MENU_ProjectPanel_Close        ; [ZC-ProjClose] added 22/12/2026 - close the selected project files that are open
   #MENU_ProjectPanel_Remove       ; last in Case ... To ...
   
   #MENU_ProjectInfo_EditTarget
@@ -1789,9 +1797,11 @@ Enumeration 1
 	#TIMER_ZCMinimap	; [ZC-Minimap] the code minimap: drawn when something changed (ZC_Minimap.pb)
 	#TIMER_ZCTplSearch	; [ZC-TplFast] the Templates search: starts when typing pauses (as the Find window's count)
 	#TIMER_ZCLiveCheck	; [ZC-LiveCheck] the live error check: starts when typing pauses (ZC_LiveAssist.pb)
+	#TIMER_ZCLivePulse	; [ZC-LiveLoud] added 22/12/2026 - a new error's line tint pulses a few times (ZC_LiveAssist.pb)
 	#TIMER_ZCChangeBars	; [ZC-ChangeBars3] the change bars: drawn again when the changes pause (ZC_LiveAssist.pb)
 	#TIMER_ZCLintPause	; [ZC-LintPause] added 04/12/2026 - the Linter: checks again when typing pauses (ZC_Rules.pb)
 	#TIMER_ZCLintLeave	; [ZC-LintHold] added 04/12/2026 - the cursor off the held line for a second: its new notes shown
+	#TIMER_ZCLintRead	; [ZC-LintFolder] added 23/12/2026 - the Linter: the next few files of a big folder read
 	#TIMER_ZCLintStale	; [ZC-LintStale] added 09/12/2026 - lines added / removed since the save: the Linter list read again
 	#TIMER_ZCExpSearch	; [ZC-ExpSearch] the Explorer search: starts when typing pauses (ZC_ExpSearch.pb)
 	#TIMER_ZCColourAhead	; [ZC-ColourAhead] added 23/11/2026 - the file coloured in the background, a piece at a time (ScintillaHighlighting.pb)
@@ -1804,6 +1814,7 @@ EndEnumeration
 Enumeration #PB_EventType_FirstCustomValue
   #EVENTTYPE_WordUpdate ; Linux specific
   #EVENTTYPE_JsMessage  ; WebView callback actions are deferred to the event loop
+  #ZC_EventType_ProjSort	; [ZC-ProjSort] added 22/12/2026 - a Project Files column title was clicked (EventData() = the column)
 EndEnumeration
  
 ;- Some predefined color values
@@ -2210,6 +2221,7 @@ EndStructure
 Global gbZCShowEOL.b				; [ZC-ShowAll] added 03/12/2026 - the line ends (CR LF) are shown too (prefs "ZCShowEOL"; on only with ShowWhiteSpace)
 Global gbZCSnipOn.b				; [ZC-Snippets] added 25/11/2026 - a snippet is being filled in (here: ScintillaHighlighting.pb looks at it)
 #INDICATOR_ZCLiveError		= 7	; [ZC-LiveCheck] added - the red wavy line under a line the live check found an error in
+#INDICATOR_ZCLiveLine		= 20	; [ZC-LiveLoud] added 22/12/2026 - the red tint behind that line (pulses when the error is new)
 
 ;- UpdateCheck
 
@@ -2535,6 +2547,7 @@ Structure SourceFile Extends CompileTarget
   FreshFile.l         ; true if the file was new and not saved yet
   
   LineNumberDigits.l  ; number of digits the line number margin was last sized for
+	ZCSide.i	; [ZC-DualOwn] added 22/12/2026 - split view, each view with its own files: 1 = in the right view's group
 EndStructure
 
 ;- ProjectFile structure
@@ -2844,10 +2857,12 @@ Global iNewFileHeader ; [ZC-FileHeader] added - 1 = insert info header in new fi
 Global iZCAutoOpenFlowChart ; [ZC-FlowAutoOpen] added - 1 = open the Flow Chart when a debug run starts
 Global iZCLinks ; [ZC-LinksPref] added - 1 = web links in the editor underlined, Ctrl+click opens them (off by default)
 Global iZCHoverInfo ; [ZC-HoverInfo] added - 1 = a tip saying what the word under the mouse is (when not debugging)
-Global iZCLiveCheck.i = 1	; [ZC-LiveCheck] 1 = syntax-check the source while typing (red wavy line under an error)
-Global iZCParamHint.i = 1	; [ZC-ParamHint] 1 = show a command's parameters while typing it, the current one lit
-Global iZCChangeBars.i = 1	; [ZC-ChangeBars] 1 = bars in the margin beside changed lines (orange unsaved, green saved)
-Global iZCChangeMarkBars.i = 1	; [ZC-ChangeBars3] the look of the change marks: 1 = a thin bar beside each changed line, 0 = a tint over the changed text
+Global giZCLiveCheck.i = 1	; [ZC-LiveCheck] 1 = syntax-check the source while typing (red wavy line under an error) [ZC-GlobalG] g added 22/12/2026
+Global giZCLiveTint.i = 1	; [ZC-LiveOpts] added 22/12/2026 - 1 = a red tint behind the line with the Live check error [ZC-GlobalG] g added 22/12/2026
+Global giZCLivePulseOn.i = 1	; [ZC-LiveOpts] added 22/12/2026 - 1 = that tint pulses 3 times when the error is new [ZC-GlobalG] g added 22/12/2026
+Global giZCParamHint.i = 1	; [ZC-ParamHint] 1 = show a command's parameters while typing it, the current one lit [ZC-GlobalG] g added 22/12/2026
+Global giZCChangeBars.i = 1	; [ZC-ChangeBars] 1 = bars in the margin beside changed lines (orange unsaved, green saved) [ZC-GlobalG] g added 22/12/2026
+Global giZCChangeMarkBars.i = 1	; [ZC-ChangeBars3] the look of the change marks: 1 = a thin bar beside each changed line, 0 = a tint over the changed text [ZC-GlobalG] g added 22/12/2026
 Global iZCStructPeek		= 1	; [ZC-Switches] added - 1 = the hover tip of a structured variable lists its fields (ZC_HoverInfo.pb)
 Global iZCFuzzyComplete	= 1	; [ZC-Switches] moved here from ZC_FuzzyComplete.pb - 1 = AutoComplete offers close matches
 Global iZCRules			= 1	; [ZC-Switches] moved here from ZC_Rules.pb - 1 = Zeb's code rules checked on save
@@ -2870,17 +2885,17 @@ XIncludeFile #PB_Compiler_FilePath + "ZC_ModuleTemplatesOpts.pbi"	; [ZC-ModTpl] 
 Global iFileHistory   ; [ZC-FileHistory] added - 1 = keep open/save history in an NTFS stream
 Global ToolsPanelMode, ToolsPanelWidth, ToolsPanelSide, SplitterMoving, SplitterCursor, SelectedFilePattern
 ; [ZC-VarSide] the Variable panel (VariableViewer.pb) - here, as Preferences.pb (included before VariableViewer.pb) reads and writes them
-Global iZCVarDockSide.i			; [ZC-VarSide] 0 = left of the editor, 1 = right
-Global iZCVarDockWidth.i = 600	; [ZC-VarDock] panel width [ZC-VarSide] moved here from VariableViewer.pb, now remembered
-Global iZCVarDockOpen.i = 1		; [ZC-VarSide] open when the IDE starts (remembered: it was open when the IDE was closed)
-Global iZCVarDockStart.i = 0	; [ZC-VarStart] Variable panel at start: 0 = as when the IDE was closed, 1 = always shown, 2 = always hidden
-Global iZCVarCompact.i = 1		; [ZC-VarCompact] Variable panel: 1 = compact (No. Name Type Scope + mark, the rest on hover), 0 = all columns
+Global giZCVarDockSide.i			; [ZC-VarSide] 0 = left of the editor, 1 = right [ZC-GlobalG] g added 22/12/2026
+Global giZCVarDockWidth.i = 600	; [ZC-VarDock] panel width [ZC-VarSide] moved here from VariableViewer.pb, now remembered [ZC-GlobalG] g added 22/12/2026
+Global giZCVarDockOpen.i = 1		; [ZC-VarSide] open when the IDE starts (remembered: it was open when the IDE was closed) [ZC-GlobalG] g added 22/12/2026
+Global giZCVarDockStart.i = 0	; [ZC-VarStart] Variable panel at start: 0 = as when the IDE was closed, 1 = always shown, 2 = always hidden [ZC-GlobalG] g added 22/12/2026
+Global giZCVarCompact.i = 1		; [ZC-VarCompact] Variable panel: 1 = compact (No. Name Type Scope + mark, the rest on hover), 0 = all columns [ZC-GlobalG] g added 22/12/2026
 ; [ZC-LogZone] where the error log goes (ZC_Zones.pb) - here, as Preferences.pb and UserInterface.pb use them
-Global iZCLogZone.i				; [ZC-LogZone] 0 = bottom (under the editor), 1 = left, 2 = right
-Global iZCLogWidth.i = 400		; [ZC-LogZone] width of the log's own column on a side
-Global iZCLogHeight.i = 200		; [ZC-LogZone] height of the log under the Variable panel (same side)
-Global bZCLogSide.i				; [ZC-LogZone] #True while the log gadget is out of #GADGET_LogSplitter
-Global bZCSideLogShown.i		; [ZC-LogZone] #True while it is shown on a side
+Global giZCLogZone.i				; [ZC-LogZone] 0 = bottom (under the editor), 1 = left, 2 = right [ZC-GlobalG] g added 22/12/2026
+Global giZCLogWidth.i = 400		; [ZC-LogZone] width of the log's own column on a side [ZC-GlobalG] g added 22/12/2026
+Global giZCLogHeight.i = 200		; [ZC-LogZone] height of the log under the Variable panel (same side) [ZC-GlobalG] g added 22/12/2026
+Global giZCLogSide.i				; [ZC-LogZone] #True while the log gadget is out of #GADGET_LogSplitter [ZC-GlobalG] g added 22/12/2026
+Global giZCSideLogShown.i		; [ZC-LogZone] #True while it is shown on a side [ZC-GlobalG] g added 22/12/2026
 Global giZCInQuickHelp.i		; [ZC-ModernStatus6] added 10/12/2026 - 1 while QuickHelpFromLine() runs (ChangeStatus() notes its text)
 Global gsZCSBQuickHelp.s		; [ZC-ModernStatus6] the last Quick Help text put in the status bar (drawn centred, semibold, in the modern look)
 Global giZCProgState.i, giZCProgPct.i, gqZCProgLast.q, gsZCProgText.s, gbZCProgBack.b	; [ZC-Progress] ZC_Progress.pb: 0 hidden / 1 working / 2 done; per cent (-1 = not known)
@@ -2934,10 +2949,10 @@ Global giZCTbFontUse.i, gsZCTbFont.s, giZCTbFontSize.i = 8, giZCTbFontStyle.i
 Global gsZCTbPrefFont.s, giZCTbPrefSize.i, giZCTbPrefStyle.i	; the Preferences window's copies until Apply / OK
 Global gsZCGlobalPrefFont.s, giZCGlobalPrefSize.i, giZCGlobalPrefStyle.i	; [ZC-FontsAll] the last font the Global font row gave out (this window only)
 ; [ZC-Toolbar] our own toolbar (ZC_Toolbar.pb) - here, as Preferences.pb and UserInterface.pb use them
-Global iZCTbPos.i				; [ZC-Toolbar] 0 = top, 1 = bottom, 2 = left, 3 = right
-Global iZCTbSize.i = 16			; [ZC-Toolbar] icon size: 16, 24, 32 or 48
-Global bZCTbText.i				; [ZC-Toolbar] #True: text under the icons
-Global iZCTbStyle.i				; [ZC-TbModern] icon style: 0 = Classic (the theme's pictures), 1 = Modern (Windows' icon font, sharp), [ZC-TbVector] 2 = ZC Vector (ZC_TbIcons.pbi)
+Global giZCTbPos.i				; [ZC-Toolbar] 0 = top, 1 = bottom, 2 = left, 3 = right [ZC-GlobalG] g added 22/12/2026
+Global giZCTbSize.i = 16			; [ZC-Toolbar] icon size: 16, 24, 32 or 48 [ZC-GlobalG] g added 22/12/2026
+Global giZCTbText.i				; [ZC-Toolbar] #True: text under the icons [ZC-GlobalG] g added 22/12/2026
+Global giZCTbStyle.i				; [ZC-TbModern] icon style: 0 = Classic (the theme's pictures), 1 = Modern (Windows' icon font, sharp), [ZC-TbVector] 2 = ZC Vector (ZC_TbIcons.pbi) [ZC-GlobalG] g added 22/12/2026
 Global gsZCTbMenuKey.s			; [ZC-TbMenuIcons] style | size | theme the menu icons below were made for
 Global NewList gll_ZCTbMenuOld.i()	; [ZC-TbMenuIcons2] menu icons of an earlier style, kept until the IDE closes
 Global NewMap mp_ZCTbMenuImg.i()	; [ZC-TbMenuIcons] menu icon image per action ("Menu:New" ...), 0 = has none
@@ -2954,6 +2969,11 @@ Global InitialSourceLine, MemorizeMarkers, LanguageFile$, ToolsPanelWidth_Hidden
 Global EnableBraceMatch, EnableKeywordMatch, ShowWhiteSpace, ShowIndentGuides, MonitorFileChanges, RemoveTrailingWhitespaceOnSave, NormalizeSourceFileEndOnSave, FormatIndentationOnSave
 Global FormVariable, FormVariableCaption, FormGrid, FormGridSize, FormEventProcedure, FormSkin, FormSkinVersion, FormVersionWarnings
 Global FilesPanelMultiline, FilesPanelCloseButtons, FilesPanelNewButton
+Global giZCDualBarWide.i = 1	; [ZC-DualBarWide] added 22/12/2026 - 1 = in split view the file tab bar spans both views (fewer rows; the right view's tab sits under it)
+Global giZCTabMaxRows.i	; [ZC-TabRows] added 22/12/2026 - multi-row file tabs: at most this many rows, the rest scrolled (0 = no limit)
+Global giZCDualOwn.i	; [ZC-DualOwn] added 22/12/2026 - 1 = in split view each view has its own files and its own tab bar
+Global gbZCShuttingDown.b	; [ZC-CloseCrash] added 23/12/2026 - #True once the IDE is closing (ShutdownIDE()): no scope colouring then
+Global giZCDualShare.i	; [ZC-DualOwn2] added 22/12/2026 - 1 = starting split view gives the right view the second half of the open files (0 = only the file sent there)
 Global CurrentZoom, SynchronizingZoom
 Global ExtraWordChars$
 Global UseTabIndentForSplittedLines
@@ -2990,21 +3010,21 @@ Global FindRegexMultiLine, FindRegexAnyNewLine, FindRegexDotAll, FindRegexExtend
 Global FindRegexGreedyOk$ ; [ZC-Regex] expression the user already said yes to in the .* / .+ warning
 Global FindTransparent ; [ZC-FindStay] Find window see-through when not in use
 Global FindProjectFiles ; [ZC-FindProject] "Search all project files" ticked
-Global iFindSearchIn.i			; [ZC-FindIn] "Search in" of the Find window (0 file, 1 selection, 2 project, 3 folder), kept in the preferences
+Global giFindSearchIn.i			; [ZC-FindIn] "Search in" of the Find window (0 file, 1 selection, 2 project, 3 folder), kept in the preferences [ZC-GlobalG] g added 22/12/2026
 Global NewList ZCFolderLog.s()	; [ZC-FindIn] the log rows of the last Find All in a folder (shown by ErrorLog_Refresh)
 Global NewMap iZCEditCount.i()	; [ZC-SpeedScan] text changes per editor gadget (key: Str(gadget)), counted in #SCN_MODIFIED
 Global NewMap iZCScanCount.i()	; [ZC-SpeedScan] that count when the source was last fully scanned
-Global bZCBulkLoad.i			; [ZC-SpeedProjLoad] a project is loading its files: the panels are updated once at the end
-Global bZCStartup.i				; [ZC-SpeedStartup] the IDE is opening the last session's files: the panels wait until the last one is in
-Global bZCTrace.i				; [ZC-Trace] the debugger is tracing (stepping by itself)
+Global giZCBulkLoad.i			; [ZC-SpeedProjLoad] a project is loading its files: the panels are updated once at the end [ZC-GlobalG] g added 22/12/2026
+Global giZCStartup.i				; [ZC-SpeedStartup] the IDE is opening the last session's files: the panels wait until the last one is in [ZC-GlobalG] g added 22/12/2026
+Global giZCTrace.i				; [ZC-Trace] the debugger is tracing (stepping by itself) [ZC-GlobalG] g added 22/12/2026
 Global *ZCTraceDebugger			; [ZC-Trace] the debugger being traced
-Global iZCTraceMs.i = 500		; [ZC-Trace] ms per line (Debugger > Trace Speed..., kept in the preferences)
-Global bZCTraceStarting.i		; [ZC-Trace] started while the program was running: wait for it to stop first
-Global bZCTraceOver.i			; [ZC-Trace]
-Global sZCTronMsg.s				; [ZC-FlowTron] "line<Tab>file" sent by the standalone debugger (WM_COPYDATA)
-#ZC_Event_FlowTron = #PB_Event_FirstCustomValue + 272	; [ZC-FlowTron] posted to #WINDOW_Main when sZCTronMsg came in
+Global giZCTraceMs.i = 500		; [ZC-Trace] ms per line (Debugger > Trace Speed..., kept in the preferences) [ZC-GlobalG] g added 22/12/2026
+Global giZCTraceStarting.i		; [ZC-Trace] started while the program was running: wait for it to stop first [ZC-GlobalG] g added 22/12/2026
+Global giZCTraceOver.i			; [ZC-Trace] [ZC-GlobalG] g added 22/12/2026
+Global gsZCTronMsg.s				; [ZC-FlowTron] "line<Tab>file" sent by the standalone debugger (WM_COPYDATA) [ZC-GlobalG] g added 22/12/2026
+#ZC_Event_FlowTron = #PB_Event_FirstCustomValue + 272	; [ZC-FlowTron] posted to #WINDOW_Main when gsZCTronMsg came in
 #ZC_FlowTronMagic  = $5A43464C	; [ZC-FlowTron] "ZCFL": the COPYDATASTRUCT\dwData of those messages #True: procedure calls are run in one go (Step Over), not traced into
-#ZC_Event_FlowOpen = #PB_Event_FirstCustomValue + 274	; [ZC-FlowBtn] the standalone debugger's Flow Chart button (sZCFlowOpenMsg); + 273 is [ZC-ModTpl]
+#ZC_Event_FlowOpen = #PB_Event_FirstCustomValue + 274	; [ZC-FlowBtn] the standalone debugger's Flow Chart button (gsZCFlowOpenMsg); + 273 is [ZC-ModTpl]
 #ZC_Event_LiveDone      = #PB_Event_FirstCustomValue + 276	; [ZC-LiveCheck] a live check thread finished (EventData() = its job)
 #ZC_Event_TplSearchDone = #PB_Event_FirstCustomValue + 275	; [ZC-TplThread] a Templates search thread finished (EventData() = its job)
 #ZC_Event_GcCheckDone  = #PB_Event_FirstCustomValue + 277	; [ZC-Cleanup] the Garbage Cleaner's syntax check finished (EventData() = its job)
@@ -3018,8 +3038,10 @@ Global sZCTronMsg.s				; [ZC-FlowTron] "line<Tab>file" sent by the standalone de
 #ZC_Event_NavRef       = #PB_Event_FirstCustomValue + 283	; [ZC-Navigate] added 24/11/2026 - a References row double-clicked (EventData() = its row)
 #ZC_Event_Console      = #PB_Event_FirstCustomValue + 281	; [ZC-Console] added 24/11/2026 - the console: EventType = its shell, EventData = 0 output / 1 ended / 2 start
 #ZC_FlowOpenMagic  = $5A43464F	; [ZC-FlowBtn] "ZCFO": "open the Flow Chart at line<Tab>file" (the same in the debugger)
-Global sZCFlowOpenMsg.s			; [ZC-FlowBtn] that message ("" = at the cursor)
-Global bZCBulkClose.i			; [ZC-SpeedClose] many files are closing (IDE exit, Close All, closing a project): no panel / log / scan work per file
+Global gsZCFlowOpenMsg.s			; [ZC-FlowBtn] that message ("" = at the cursor) [ZC-GlobalG] g added 22/12/2026
+Global giZCProjSortCol.i = -1		; [ZC-ProjSort] added 22/12/2026 - Project Files: the column sorted by a title click (-1 = none: "Sort on Filename" decides)
+Global giZCProjSortDown.i			; [ZC-ProjSort] #True = that column sorts downwards (Z-A, biggest / newest first)
+Global giZCBulkClose.i			; [ZC-SpeedClose] many files are closing (IDE exit, Close All, closing a project): no panel / log / scan work per file [ZC-GlobalG] g added 22/12/2026
 
 ; [ZC-DebugLog] -------------------------------------------------------------------------------
 ; Debug logs for finding slow spots (closing files, and later PBFlow etc). Set #IsDebugMode to #True
@@ -3256,8 +3278,8 @@ Global UpdateCheckInterval, UpdateCheckVersions, LastUpdateCheck
 ; Hilighgtning:
 ;
 Global EditorFontName$, EditorFontSize, EditorFontStyle, EditorFontStyle$, EditorFontID, EditorBoldFontID
-Global sFlowFontName.s, iFlowFontSize.i				; [ZC-FlowFont] the flow chart's font ("" = DejaVu Sans Mono, or Consolas if DejaVu isn't installed)
-Global sPrefFlowFontName.s, iPrefFlowFontSize.i		; [ZC-FlowFont] the same while the Preferences window is open
+Global gsFlowFontName.s, giFlowFontSize.i				; [ZC-FlowFont] the flow chart's font ("" = DejaVu Sans Mono, or Consolas if DejaVu isn't installed) [ZC-GlobalG] g added 22/12/2026
+Global gsPrefFlowFontName.s, giPrefFlowFontSize.i		; [ZC-FlowFont] the same while the Preferences window is open [ZC-GlobalG] g added 22/12/2026
 Global IsHighlightingReady, HighlightGadgetID, LineNumbersCursor, EditorBoldFontName$
 Global MarkProcedureBackground
 

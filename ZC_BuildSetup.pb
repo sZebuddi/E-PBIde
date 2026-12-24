@@ -68,7 +68,7 @@
 ; --------------------------------------------------------------------------------------------
 ; [ZC-FlowPkg] a CallDebugger left here was taken out (it stopped Build Setup at the start when run with the debugger)
 #ZC_BS_Amber	= $0096E6		; [ZC-BuildTicks] added - RGB(230, 150, 0), the "Leaving out" log line
-#ZC_BS_Version$ = "37"		; [ZC-VerTitle] Build Setup's version (+ 1 each change), shown in its title [ZC-BuildName] 28, 29 [ZC-ShellMenu] 32 [ZC-Console] 33 [ZC-BSNew25] 34 [ZC-Credit] 35 [ZC-Toolchain] 36 [ZC-BuildTicks] 37
+#ZC_BS_Version$ = "38"		; [ZC-CloseCrash] 38 /LINENUMBERING with Debug build; [ZC-VerTitle] Build Setup's version (+ 1 each change), shown in its title [ZC-BuildName] 28, 29 [ZC-ShellMenu] 32 [ZC-Console] 33 [ZC-BSNew25] 34 [ZC-Credit] 35 [ZC-Toolchain] 36 [ZC-BuildTicks] 37
 UseZipPacker()				; [ZC-FlowPkg] for the Flow Chart tool zip
 XIncludeFile #PB_Compiler_FilePath + "PureBasicIDE" + #PS$ + "ZC_PBNames.pbi"	; [ZC-PBNames] asks the compiler for its names, writes ZC_PBNames.txt
 
@@ -1722,6 +1722,11 @@ Procedure StartBuild()
 	If GetGadgetState(#ChkFtRepl) = #False	: sJobFeatures + sFeatureOff("ZC_ReplFiles") : EndIf	; [ZC-BSNew25]
 	If GetGadgetState(#ChkFtSpell) = #False	: sJobFeatures + sFeatureOff("ZC_Spell") : EndIf	; [ZC-BSNew25]
 	If GetGadgetState(#ChkDebug)                : sJobFeatures + ReplaceString(sFeatureOff("ZC_DebugBuild"), "=0", "=1") : EndIf	; [ZC-Versions] debug build
+	CompilerIf #PB_Compiler_OS = #PB_OS_Windows	; [ZC-CloseCrash] added 23/12/2026 - a debug build gets OnError line support: a crash names its file and line
+		If GetGadgetState(#ChkDebug)	: sJobFeatures + " /LINENUMBERING" : EndIf
+	CompilerElse
+		If GetGadgetState(#ChkDebug)	: sJobFeatures + " --linenumbering" : EndIf
+	CompilerEndIf
 
 	sJobFeatures = Trim(sJobFeatures)
 	iJobDll		= 0

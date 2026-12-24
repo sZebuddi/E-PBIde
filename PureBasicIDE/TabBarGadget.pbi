@@ -22,7 +22,7 @@
 ;|-------------------------------------------------------------------------------------------------
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial E-PBIde fork, not by UnionBytes or Fantaisie Software).
-;  Last modified 2026-12-09 ([ZC-ModernLight] the accent from the colour table; [ZC-ModernTabs] the modern look: flat tabs, accent underline on the active tab,
+;  Last modified 2026-12-22 ([ZC-TabRows] multi-row mode: at most N rows, the wheel scrolls them; [ZC-DualOwn] hidden tabs; before: 2026-12-09 [ZC-ModernLight] the accent from the colour table; [ZC-ModernTabs] the modern look: flat tabs, accent underline on the active tab,
 ;  close (x) only on hover, a dot for "modified"). Every change is marked [ZC-...]. Changes released under the GPL v3.
 ;  [ZC-Credit] Extra term for these changes (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ;  Needs giZCModern and gstZCTheme\lAccent from ZC_Theme.pbi (included before this file).
@@ -214,6 +214,7 @@ Structure TabBarGadgetItem
   DataValue.i                             ; Benutzer-Daten-Wert
   Attributes.i                            ; Attribute
   Disabled.i                              ; Deaktiviert
+  ZCHidden.i                              ; [ZC-DualOwn] added 22/12/2026 - hidden: takes no space, not drawn, not clickable (the file is in the other view's bar)
   Selected.i                              ; Aktuell ausgewählt
   Checked.i                               ; Abgehakt
   ToolTip.s                               ; ToolTop
@@ -296,6 +297,11 @@ Structure TabBarGadget
   ToolTip.TabBarGadgetToolTip       ; ToolTip
   TabSize.i                         ; Größer einer Registerkarte
   Rows.i                            ; Anzahl der Zeilen
+  ZCMaxRows.i                       ; [ZC-TabRows] added 22/12/2026 - multi-row mode: show at most this many rows (0 = all)
+  ZCRowShift.i                      ; [ZC-TabRows] the first row shown (rows count from the editor side)
+  ZCRowsAll.i                       ; [ZC-TabRows] the rows all the tabs need
+  ZCLastSel.i                       ; [ZC-TabRows] the selected tab at the last update (a new one is scrolled into view)
+  ZCLastSelRow.i                    ; [ZC-TabRowFollow] added 22/12/2026 - its row then (tabs added or closed before it move it: brought back into view)
   Resized.i                         ; Das Gadget muss vergrößert werden
   Editor.TabBarGadgetEditor         ; Editor für eine Karte
   Layout.TabBarGadgetLayout         ; Layout der Leiste
@@ -857,6 +863,10 @@ Procedure.i TabBarGadget_ItemLength(*TabBarGadget.TabBarGadget, *Item.TabBarGadg
   Protected TextLength.i = TextWidth(*Item\ShortText)
   Protected Length.i = 2 * TabBarGadgetInclude\PaddingX
   Protected Characters.i, VerticalTextBugFix.f = 1.0
+  
+  If *Item\ZCHidden ; [ZC-DualOwn] a hidden tab: 1 = no width (each tab overlaps the one before by 1)
+    ProcedureReturn 1
+  EndIf
   
   If *TabBarGadget\Attributes & #TabBarGadget_Vertical
     TextLength * TabBarGadgetInclude\VerticalTextBugFix ; 5% länger, wegen Ungenaugikeit von TextWidth bei Rotation
@@ -1763,6 +1773,7 @@ EndProcedure
 Procedure TabBarGadget_Examine(*TabBarGadget.TabBarGadget)
   
   Protected MinLength.i, X.i, Y.i, Shift.i, MousePosition.i, Row.i
+  Protected bZCWheel.i ; [ZC-TabRows] the wheel scrolled the rows (so it doesn't also change the tab)
   Protected Index.i, Distance.i, MinDistance.i
   
   With *TabBarGadget
@@ -1846,8 +1857,16 @@ Procedure TabBarGadget_Examine(*TabBarGadget.TabBarGadget)
       
     EndIf
     
+    ; [ZC-TabRows] added 22/12/2026 - multi-row mode with a row limit: the wheel scrolls the rows
+    If EventType() = #PB_EventType_MouseWheel And \Attributes & #TabBarGadget_MultiLine And \ZCMaxRows > 0 And \ZCRowsAll > \ZCMaxRows
+      \ZCRowShift + Sign(GetGadgetAttribute(\Number, #PB_Canvas_WheelDelta))
+      If \ZCRowShift < 0 : \ZCRowShift = 0 : EndIf
+      If \ZCRowShift > \ZCRowsAll - \ZCMaxRows : \ZCRowShift = \ZCRowsAll - \ZCMaxRows : EndIf
+      bZCWheel = #True
+    EndIf
+    
     ; MouseWheel Change Action
-    If EventType() = #PB_EventType_MouseWheel
+    If EventType() = #PB_EventType_MouseWheel And bZCWheel = #False ; [ZC-TabRows] And bZCWheel = #False
       If TabBarGadgetInclude\WheelAction = #TabBarGadgetWheelAction_Change
         If TabBarGadget_ItemID(*TabBarGadget, #TabBarGadgetItem_Selected)
           Index = ListIndex(\Item()) + TabBarGadgetInclude\WheelDirection * Sign(GetGadgetAttribute(\Number, #PB_Canvas_WheelDelta))
@@ -2114,6 +2133,7 @@ Procedure TabBarGadget_Update(*TabBarGadget.TabBarGadget)
   Protected OldAttributes.i
   Protected Difference.f, Factor.f, Position.i, Length.i, MaxWidth.i, MousePosition.i
   Protected *Item.TabBarGadgetItem, Row.i, Rows.i=1
+  Protected *ZCSel.TabBarGadgetItem ; [ZC-TabRows]
   Protected *Current, *Last, AddLength.i, RowCount.i
   Protected Dim Row.TabBarGadgetRow(0)
   
@@ -2176,7 +2196,7 @@ Procedure TabBarGadget_Update(*TabBarGadget.TabBarGadget)
             Row(Row)\Length = 1
           EndIf
           Row(Row)\Length - 1 + \Item()\Length
-          Row(Row)\Items + 1
+          Row(Row)\Items + Bool(\Item()\ZCHidden = 0) ; [ZC-DualOwn] a hidden tab doesn't count (was + 1)
           \Item()\Row = Row
         Next
       Else
@@ -2188,6 +2208,9 @@ Procedure TabBarGadget_Update(*TabBarGadget.TabBarGadget)
       If Rows > 1
         MaxWidth = TabBarGadget_MaxLength(*TabBarGadget, #False)
         ForEach \Item()
+          If \Item()\ZCHidden ; [ZC-DualOwn] a hidden tab isn't widened
+            Continue
+          EndIf
           AddLength = (MaxWidth-Row(\Item()\Row)\Length)/Row(\Item()\Row)\Items
           If \Item()\Row <> Rows-1 Or AddLength < 0
             \Item()\Length + AddLength
@@ -2216,6 +2239,46 @@ Procedure TabBarGadget_Update(*TabBarGadget.TabBarGadget)
       Else
         \NewTabItem\Row = Rows-1
         \NewTabItem\Position = TabBarGadgetInclude\Margin+Row(\NewTabItem\Row)\Length - 1
+      EndIf
+      
+      ; [ZC-TabRows] added 22/12/2026 - at most \ZCMaxRows rows: only a window of rows is shown (the others are scrolled
+      ; away - the wheel moves the window, a newly selected tab is brought into it). The rows are renumbered from the
+      ; window's first row, so the drawing, the hit tests and the gadget's height only see the rows shown.
+      \ZCRowsAll = Rows
+      If \ZCMaxRows > 0 And Rows > \ZCMaxRows
+        *ZCSel = #Null
+        PushListPosition(\Item())
+        ForEach \Item()
+          If \Item()\Selected
+            *ZCSel = @\Item()
+            Break
+          EndIf
+        Next
+        PopListPosition(\Item())
+        If *ZCSel And (*ZCSel <> \ZCLastSel Or *ZCSel\Row <> \ZCLastSelRow)	; [ZC-TabRowFollow] 22/12/2026 also when its row moved (files opened or closed before it) - was only a new selection
+          If *ZCSel\Row < \ZCRowShift
+            \ZCRowShift = *ZCSel\Row
+          ElseIf *ZCSel\Row >= \ZCRowShift + \ZCMaxRows
+            \ZCRowShift = *ZCSel\Row - \ZCMaxRows + 1
+          EndIf
+        EndIf
+        \ZCLastSel = *ZCSel
+        If *ZCSel						; [ZC-TabRowFollow] its row before the renumbering below
+          \ZCLastSelRow = *ZCSel\Row
+        EndIf
+        If \ZCRowShift > Rows - \ZCMaxRows : \ZCRowShift = Rows - \ZCMaxRows : EndIf
+        If \ZCRowShift < 0 : \ZCRowShift = 0 : EndIf
+        PushListPosition(\Item())
+        ForEach \Item()
+          \Item()\Row - \ZCRowShift
+          \Item()\Visible = Bool(\Item()\Row >= 0 And \Item()\Row < \ZCMaxRows)
+        Next
+        PopListPosition(\Item())
+        \NewTabItem\Row - \ZCRowShift
+        Rows = \ZCMaxRows
+      Else
+        \ZCRowShift = 0
+        \ZCLastSel  = #Null			; [ZC-TabRowFollow] 22/12/2026 so when the rows grow past the limit again the selected tab is brought into view
       EndIf
       
       ; Einzeilige Registerkartenleiste
@@ -2361,6 +2424,15 @@ Procedure TabBarGadget_Update(*TabBarGadget.TabBarGadget)
       Row(0)\Length = Position - TabBarGadgetInclude\Margin+\Length+1
       
     EndIf
+    
+    ; [ZC-DualOwn] added 22/12/2026 - hidden tabs are never shown (whatever the layout above made of them)
+    PushListPosition(\Item())
+    ForEach \Item()
+      If \Item()\ZCHidden
+        \Item()\Visible = #False
+      EndIf
+    Next
+    PopListPosition(\Item())
     
     ; Größenänderung des Gadgets
     If Rows <> \Rows And (EventType() >= #PB_EventType_FirstCustomValue Or GetGadgetAttribute(\Number, #PB_Canvas_Buttons) & #PB_Canvas_LeftButton = #False)
@@ -3463,6 +3535,20 @@ EndProcedure
 
 
 ; Ändert den Status der angegebenen Registerkarte.
+; [ZC-DualOwn] added 22/12/2026 - hide a tab (#True) or show it again; call UpdateTabBarGadget() afterwards
+Procedure ZC_SetTabBarGadgetItemHidden(Gadget.i, Tab.i, Hidden.i)
+  Protected *TabBarGadget.TabBarGadget = GetGadgetData(Gadget)
+  Protected *Item.TabBarGadgetItem
+  
+  If *TabBarGadget
+    *Item = TabBarGadget_ItemID(*TabBarGadget, Tab)
+    If *Item
+      *Item\ZCHidden = Bool(Hidden)
+    EndIf
+  EndIf
+  
+EndProcedure
+
 Procedure SetTabBarGadgetItemState(Gadget.i, Tab.i, State.i, Mask.i=#TabBarGadget_Disabled|#TabBarGadget_Selected|#TabBarGadget_Checked) ; Code OK, Hilfe OK
   
   Protected *TabBarGadget.TabBarGadget = GetGadgetData(Gadget)

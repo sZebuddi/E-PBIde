@@ -11,7 +11,7 @@
 ;  have seen them and said yes.
 ;    - the Linter (ZC_Rules.pb, rule 3) finds what is made and never freed in this file: AllocateMemory /
 ;      AllocateStructure, images, fonts, files, mutexes, semaphores, regular expressions, XML, JSON,
-;      NewList, NewMap and Dim. It hands them over in gstZCCleanMade() (it runs for this even when the
+;      (not lists, maps and arrays: PureBasic frees them  [ZC-LintFred]). It hands them over in gstZCCleanMade() (it runs for this even when the
 ;      Linter is switched off; its marks are taken off again then)
 ;    - each one gets a line that frees it safely: If IsImage(#img) : FreeImage(#img) : EndIf,
 ;      If *pMem : FreeMemory(*pMem) : EndIf, FreeList(sNames()) ...

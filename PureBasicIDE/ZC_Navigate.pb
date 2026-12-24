@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Navigate] New file - added by Zeb & Claude, 2026-11-24
-;  Last updated : 11/12/2026 UK   (version 15 [ZC-LogSame] the References tab's background as the other tabs');  09/12/2026 UK   ([ZC-ModernSpace] References rows 24 px in the modern look);  04/12/2026 11:50 UK   (version 14 [ZC-DollarToS] Rename Symbol: Folder$ -> sFolder (no $) makes it sFolder.s where
+;  Last updated : 22/12/2026 UK   (version 17 [ZC-RenameScope] + [ZC-RenameRescan] each renamed file read again at once; Rename Symbol: one window - the new name, All files / This file only, and the files it changes with a tick box each);  11/12/2026 UK   (version 15 [ZC-LogSame] the References tab's background as the other tabs');  09/12/2026 UK   ([ZC-ModernSpace] References rows 24 px in the modern look);  04/12/2026 11:50 UK   (version 14 [ZC-DollarToS] Rename Symbol: Folder$ -> sFolder (no $) makes it sFolder.s where
 ;                 it is declared (or first written) and plain sFolder everywhere else - it stays a string);  28/11/2026 21:25 UK   (version 13 [ZC-LiveLen2] a Global ending in $ has its $ coloured too);  28/11/2026 21:15 UK   (version 12 [ZC-LiveLen] a Global is coloured to the end of its name as written now (a renamed, longer name was coloured to its old length));  26/11/2026 07:46 UK   (version 11 [ZC-Lang4] its texts in the IDE's language);  25/11/2026 09:14 UK   ([ZC-DlgLang] version 10 the window's texts in the IDE's language);  25/11/2026 07:56 UK   (version 9 [ZC-NavKeyword] right-click on a PureBasic keyword (Wend, If ...): Go to
 ;                 Definition, Peek, References, Rename, Watchlist greyed out; Structure Viewer only for a structure, interface or
 ;                 constant the viewer has);  25/11/2026 07:52 UK   (version 8 [ZC-ScopeColour] global variables in gold wherever they are used (not
@@ -1359,18 +1359,36 @@ Procedure.b bZC_Nav_ValidName(sName.s, iKind.i)
 	ProcedureReturn #True
 EndProcedure
 
+; [ZC-RenameScope] added 22/12/2026 - the note under the Rename window's file list: what is left alone, and the $ note
+; when a $ variable is given a name without the $ (see [ZC-DollarToS])
+Procedure.s sZC_Nav_RenameNote(sOld.s, iKind.i, sNew.s)
+	Protected sNote.s = sZC_Tr("Not in strings or comments. Files that aren't open are opened (not saved): look them over, Ctrl+Z takes it back in each file.")
+
+	If iKind = #ZC_Nav_KindVar And Right(sOld, 1) = "$" And sNew <> "" And Right(sNew, 1) <> "$"
+		sNote + #LF$ + sZC_TrF("The $ goes: %1 is declared as %2 where it is first written, so it stays a string.", sNew, sNew + ".s")
+	EndIf
+
+	ProcedureReturn sNote
+EndProcedure
+
 ; Rename Symbol (Ctrl+Alt+R): every reference changed, file by file, each file one Undo step
+; [ZC-RenameScope] 22/12/2026 - one window in place of the two requesters: the new name, All files / This file only, and
+; the list of files it will change (places in each, open or not) with a tick box each, so a file can be left out
 Procedure ZC_NavRename(sSuggest.s = "")	; [ZC-LintFix] sSuggest added 25/11/2026: the new name offered first (a Linter fix), "" = the name now
 	Protected NewList Targets.ZC_JumpTarget(), NewList stRef.ZC_NavRef(), NewMap iFileOf.i()
 	Protected NewList sFiles.s()
+	Protected NewMap iPlaces.i()		; [ZC-RenameScope] places in each file
+	Protected NewMap sNameOf.s()		; [ZC-RenameScope] each file's name as written
+	Protected NewMap bUse.b()			; [ZC-RenameScope] the ticked files
 	Protected stName.String, iKind.i, stDecl.ZC_NavRef, bLocal.b, bHasDecl.b, *pDecl
 	Protected sNew.s, sNewBase.s, sOld.s, sRepl.s, iCount.i, iDone.i, iSkipped.i, iStart.i, *pBuf, *Keep.SourceFile
 	Protected sFileKey.s, *pText, iFiles.i, stRange.TextRange
-	Protected bToS.b, *pTypeRef, sNote.s		; [ZC-DollarToS]
+	Protected bToS.b, *pTypeRef				; [ZC-DollarToS]
+	Protected iXml.i, iDlg.i, iWin.i, iAsk.i, iName.i, iAll.i, iThis.i, iList.i, iNote.i, iOK.i, iCancel.i	; [ZC-RenameScope]
+	Protected iEvent.i, iResult.i, iRow.i, iRows.i, sThisKey.s, iUseFiles.i, iUsePlaces.i, sShow.s, sOpen.s	; [ZC-RenameScope]
 
 	If bZC_Nav_Resolve(Targets(), @stName, @iKind, @stDecl, @bLocal, @bHasDecl) = #False
 		ChangeStatus(sZC_Tr("Rename Symbol: put the cursor on a name first"), 3000)	; [ZC-Lang4] in the IDE's language
-		FreeList(Targets()) : FreeList(stRef()) : FreeMap(iFileOf()) : FreeList(sFiles())
 		ProcedureReturn
 	EndIf
 
@@ -1382,7 +1400,6 @@ Procedure ZC_NavRename(sSuggest.s = "")	; [ZC-LintFix] sSuggest added 25/11/2026
 
 	If iCount = 0
 		ChangeStatus(sZC_TrF("Rename Symbol: %1 wasn't found anywhere", stName\s), 3000)	; [ZC-Lang4] in the IDE's language
-		FreeList(Targets()) : FreeList(stRef()) : FreeMap(iFileOf()) : FreeList(sFiles())
 		ProcedureReturn
 	EndIf
 
@@ -1390,25 +1407,219 @@ Procedure ZC_NavRename(sSuggest.s = "")	; [ZC-LintFix] sSuggest added 25/11/2026
 		sSuggest = stName\s
 	EndIf
 
-	sNew = Trim(InputRequester(sZC_Tr("Rename Symbol") + "  (Navigate v" + #ZC_Ver_Navigate$ + ")", sZC_TrF("Rename %1 (%2 place(s)) to:", stName\s, Str(iCount)), sSuggest))	; [ZC-LintFix] sSuggest (was stName\s)	; [ZC-Lang4] in the IDE's language
+	; the files, in order, with how many places each - and which one is this file
+	ForEach stRef()
+		sFileKey = LCase(stRef()\sFile) + "|" + Str(stRef()\Source)
 
-	If sNew = "" Or sNew = stName\s
-		FreeList(Targets()) : FreeList(stRef()) : FreeMap(iFileOf()) : FreeList(sFiles())
+		If FindMapElement(iFileOf(), sFileKey) = 0
+			iFileOf(sFileKey)	= 1
+			sNameOf(sFileKey)	= stRef()\sFile
+			AddElement(sFiles())
+			sFiles() = sFileKey
+		EndIf
+
+		iPlaces(sFileKey) + 1
+
+		If stRef()\Source And stRef()\Source = *ActiveSource
+			sThisKey = sFileKey
+		EndIf
+
+	Next
+
+	; [ZC-RenameScope] the window (ZC_Navigate.xml "rename")
+	iXml = iZC_DlgLang_CatchXML(#PB_Any, ?ZCNavXmlStart, ?ZCNavXmlEnd - ?ZCNavXmlStart)
+
+	If iXml = 0 Or XMLStatus(iXml) <> #PB_XML_Success
+
+		If iXml
+			FreeXML(iXml)
+		EndIf
+
 		ProcedureReturn
 	EndIf
 
-	If iKind = #ZC_Nav_KindConst And Left(sNew, 1) <> "#"
-		sNew = "#" + sNew
+	iDlg = CreateDialog(#PB_Any)
+
+	If iDlg = 0 Or OpenXMLDialog(iDlg, iXml, "rename", #PB_Ignore, #PB_Ignore, #PB_Ignore, #PB_Ignore, WindowID(#WINDOW_Main)) = 0
+
+		If iDlg
+			FreeDialog(iDlg)
+		EndIf
+
+		FreeXML(iXml)
+		ProcedureReturn
 	EndIf
 
-	If bZC_Nav_ValidName(sNew, iKind) = #False
-		MessageRequester(sZC_Tr("Rename Symbol"), sZC_TrF("%1 isn't a name PureBasic takes (letters, digits and _, not starting with a digit).", sNew), #PB_MessageRequester_Warning)	; [ZC-Lang4] in the IDE's language
-		FreeList(Targets()) : FreeList(stRef()) : FreeMap(iFileOf()) : FreeList(sFiles())
+	iWin	= DialogWindow(iDlg)
+	iAsk	= DialogGadget(iDlg, "TxtAsk")
+	iName	= DialogGadget(iDlg, "StrName")
+	iAll	= DialogGadget(iDlg, "OptAll")
+	iThis	= DialogGadget(iDlg, "OptThis")
+	iList	= DialogGadget(iDlg, "LstFiles")
+	iNote	= DialogGadget(iDlg, "TxtNote")
+	iOK		= DialogGadget(iDlg, "BtnOK")
+	iCancel	= DialogGadget(iDlg, "BtnCancel")
+
+	SetWindowTitle(iWin, sZC_Tr("Rename Symbol") + "  (Navigate v" + #ZC_Ver_Navigate$ + ")")
+	SetGadgetText(iAsk,		sZC_TrF("Rename %1 (%2 place(s)) to:", stName\s, Str(iCount)))
+	SetGadgetText(iName,	sSuggest)
+	SetGadgetText(iAll,		sZC_TrF("All files of the program (%1 file(s), %2 place(s))", Str(ListSize(sFiles())), Str(iCount)))
+	SetGadgetText(iNote,	sZC_Nav_RenameNote(stName\s, iKind, sSuggest))
+
+	If sThisKey
+		SetGadgetText(iThis, sZC_TrF("This file only (%1 place(s))", Str(iPlaces(sThisKey))))
+	Else
+		SetGadgetText(iThis, sZC_Tr("This file only"))
+		DisableGadget(iThis, #True)		; the cursor's file has none of them (it can't happen, but just in case)
+	EndIf
+
+	SetGadgetItemText(iList, -1, sZC_Tr("File"), 0)
+	SetGadgetItemAttribute(iList, -1, #PB_ListIcon_ColumnWidth, DesktopScaledX(220), 0)
+	AddGadgetColumn(iList, 1, sZC_Tr("Places"),	DesktopScaledX(70))
+	AddGadgetColumn(iList, 2, sZC_Tr("Open"),	DesktopScaledX(60))
+	AddGadgetColumn(iList, 3, sZC_Tr("Folder"),	DesktopScaledX(340))
+
+	ForEach sFiles()
+
+		If sNameOf(sFiles()) <> ""
+			sShow = GetFilePart(sNameOf(sFiles()))
+		Else
+			sShow = sZC_Tr("(new file, not saved)")
+		EndIf
+
+		If Val(StringField(sFiles(), 2, "|"))
+			sOpen = sZC_Tr("Yes")
+		Else
+			sOpen = sZC_Tr("No")
+		EndIf
+
+		AddGadgetItem(iList, -1, sShow + #LF$ + Str(iPlaces(sFiles())) + #LF$ + sOpen + #LF$ + GetPathPart(sNameOf(sFiles())))
+		SetGadgetItemState(iList, CountGadgetItems(iList) - 1, #PB_ListIcon_Checked)
+	Next
+
+	SetGadgetState(iAll, 1)
+	AddKeyboardShortcut(iWin, #PB_Shortcut_Return,	1)
+	AddKeyboardShortcut(iWin, #PB_Shortcut_Escape,	2)
+	RefreshDialog(iDlg)
+	ResizeWindow(iWin, #PB_Ignore, #PB_Ignore, DesktopScaledX(700), DesktopScaledY(440))
+	HideWindow(iWin, #False, #PB_Window_WindowCentered)
+	DisableWindow(#WINDOW_Main, #True)
+	SetActiveGadget(iName)
+	CompilerIf #CompileWindows
+		SendMessage_(GadgetID(iName), #EM_SETSEL, 0, -1)	; the name selected, so typing replaces it
+	CompilerEndIf
+
+	iRows	= CountGadgetItems(iList)
+	iResult	= 0
+
+	Repeat
+		iEvent = WaitWindowEvent()
+
+		If EventWindow() <> iWin
+			DispatchEvent(iEvent)		; the rest of the IDE carries on as normal
+			Continue
+		EndIf
+
+		Select iEvent
+			Case #PB_Event_CloseWindow
+				iResult = 1
+
+			Case #PB_Event_Menu
+
+				Select EventMenu()
+					Case 1		; Enter / Rename button: check the name and the ticks
+						sNew = Trim(GetGadgetText(iName))
+
+						If sNew = "" Or sNew = stName\s
+							iResult = 1
+						Else
+
+							If iKind = #ZC_Nav_KindConst And Left(sNew, 1) <> "#"
+								sNew = "#" + sNew
+							EndIf
+
+							ClearMap(bUse())
+							iUseFiles	= 0
+							iUsePlaces	= 0
+
+							For iRow = 0 To iRows - 1
+
+								If GetGadgetItemState(iList, iRow) & #PB_ListIcon_Checked
+									SelectElement(sFiles(), iRow)
+									bUse(sFiles()) = #True
+									iUseFiles	+ 1
+									iUsePlaces	+ iPlaces(sFiles())
+								EndIf
+
+							Next
+
+							If bZC_Nav_ValidName(sNew, iKind) = #False
+								MessageRequester(sZC_Tr("Rename Symbol"), sZC_TrF("%1 isn't a name PureBasic takes (letters, digits and _, not starting with a digit).", sNew), #PB_MessageRequester_Warning)	; [ZC-Lang4] in the IDE's language
+								SetActiveGadget(iName)
+							ElseIf iUseFiles = 0
+								MessageRequester(sZC_Tr("Rename Symbol"), sZC_Tr("Tick at least one file."), #PB_MessageRequester_Warning)
+							Else
+								iResult = 2
+							EndIf
+
+						EndIf
+
+					Case 2		; Esc
+						iResult = 1
+
+				EndSelect
+
+			Case #PB_Event_Gadget
+
+				Select EventGadget()
+					Case iAll, iThis		; tick every file, or only this one
+
+						For iRow = 0 To iRows - 1
+							SelectElement(sFiles(), iRow)
+
+							If GetGadgetState(iAll) Or sFiles() = sThisKey
+								SetGadgetItemState(iList, iRow, #PB_ListIcon_Checked)
+							Else
+								SetGadgetItemState(iList, iRow, 0)
+							EndIf
+
+						Next
+
+					Case iName
+
+						If EventType() = #PB_EventType_Change
+							SetGadgetText(iNote, sZC_Nav_RenameNote(stName\s, iKind, Trim(GetGadgetText(iName))))
+						EndIf
+
+					Case iOK
+						PostEvent(#PB_Event_Menu, iWin, 1)		; as Enter
+
+					Case iCancel
+						iResult = 1
+
+				EndSelect
+
+		EndSelect
+
+	Until iResult
+
+	DisableWindow(#WINDOW_Main, #False)
+	FreeDialog(iDlg)
+	FreeXML(iXml)
+	SetActiveWindow(#WINDOW_Main)
+
+	If iResult <> 2
+
+		If *ActiveSource
+			SetActiveGadget(*ActiveSource\EditorGadget)
+		EndIf
+
 		ProcedureReturn
 	EndIf
 
 	; [ZC-DollarToS] added 04/12/2026 - a $ variable given a name without the $ (Folder$ -> sFolder): it stays a string - the
 	; place it is declared (else the first place it is written) gets sFolder.s, every other place plain sFolder
+	; [ZC-RenameScope] only in a ticked file
 	bToS = Bool(iKind = #ZC_Nav_KindVar And Right(stName\s, 1) = "$" And Right(sNew, 1) <> "$")
 
 	If bToS
@@ -1419,6 +1630,23 @@ Procedure ZC_NavRename(sSuggest.s = "")	; [ZC-LintFix] sSuggest added 25/11/2026
 			ForEach stRef()
 
 				If stRef()\iLine = stDecl\iLine And stRef()\iPos = stDecl\iPos And stRef()\Source = stDecl\Source And LCase(stRef()\sFile) = LCase(stDecl\sFile)
+
+					If FindMapElement(bUse(), LCase(stRef()\sFile) + "|" + Str(stRef()\Source))
+						*pTypeRef = @stRef()
+					EndIf
+
+					Break
+				EndIf
+
+			Next
+
+		EndIf
+
+		If *pTypeRef = 0
+
+			ForEach stRef()
+
+				If FindMapElement(bUse(), LCase(stRef()\sFile) + "|" + Str(stRef()\Source))
 					*pTypeRef = @stRef()
 					Break
 				EndIf
@@ -1427,28 +1655,6 @@ Procedure ZC_NavRename(sSuggest.s = "")	; [ZC-LintFix] sSuggest added 25/11/2026
 
 		EndIf
 
-		If *pTypeRef = 0 And FirstElement(stRef())
-			*pTypeRef = @stRef()
-		EndIf
-
-		sNote = #LF$ + #LF$ + sZC_TrF("The $ goes: %1 is declared as %2 where it is first written, so it stays a string.", sNew, sNew + ".s")
-	EndIf
-
-	; the files, in order
-	ForEach stRef()
-		sFileKey = LCase(stRef()\sFile) + "|" + Str(stRef()\Source)
-
-		If FindMapElement(iFileOf(), sFileKey) = 0
-			iFileOf(sFileKey) = 1
-			AddElement(sFiles())
-			sFiles() = sFileKey
-		EndIf
-
-	Next
-
-	If MessageRequester(sZC_Tr("Rename Symbol"), sZC_TrF("Rename %1 to %2 in %3 place(s), %4 file(s)?", stName\s, sNew, Str(iCount), Str(ListSize(sFiles()))) + #LF$ + #LF$ + sZC_Tr("Not in strings or comments. Files that aren't open are opened (not saved): look them over, Ctrl+Z takes it back in each file.") + sNote, #PB_MessageRequester_YesNo | #PB_MessageRequester_Info) <> #PB_MessageRequester_Yes	; [ZC-Lang4] in the IDE's language  [ZC-DollarToS] + sNote
-		FreeList(Targets()) : FreeList(stRef()) : FreeMap(iFileOf()) : FreeList(sFiles())
-		ProcedureReturn
 	EndIf
 
 	sNewBase	= RemoveString(sNew, "$")
@@ -1457,6 +1663,11 @@ Procedure ZC_NavRename(sSuggest.s = "")	; [ZC-LintFix] sSuggest added 25/11/2026
 
 	; file by file: opened when need be, its places changed from the last one up (so the earlier ones don't move)
 	ForEach sFiles()
+
+		If FindMapElement(bUse(), sFiles()) = 0		; [ZC-RenameScope] not ticked: left alone
+			Continue
+		EndIf
+
 		ForEach stRef()
 
 			If LCase(stRef()\sFile) + "|" + Str(stRef()\Source) = sFiles()
@@ -1522,17 +1733,24 @@ Procedure ZC_NavRename(sSuggest.s = "")	; [ZC-LintFix] sSuggest added 25/11/2026
 		Until PreviousElement(stRef()) = 0
 
 		SendEditorMessage(#SCI_ENDUNDOACTION)
+
+		; [ZC-RenameRescan] added 22/12/2026 - the file read again now (as Replace All does): the IDE only re-reads a
+		; file as it is typed in, so a second rename / Find References found the new name in this file only
+		FullSourceScan(*ActiveSource)
+		UpdateFolding(*ActiveSource, 0, -1)
 	Next
 
 	If bZC_Nav_SourceOpen(*Keep)	; back to the file it started in
 		bZC_Nav_ShowSource(*Keep, "")
 	EndIf
 
+	If iFiles > 0					; [ZC-RenameRescan] the lists of the file shown now
+		UpdateProcedureList()
+		UpdateVariableViewer()
+	EndIf
+
 	ChangeStatus(sZC_TrF("Rename Symbol: %1 -> %2 in %3 place(s), %4 file(s), %5 skipped. Ctrl+Z in a file takes it back.", stName\s, sNew, Str(iDone), Str(iFiles), Str(iSkipped)), 8000)	; [ZC-Lang4] in the IDE's language
-	FreeList(Targets())
-	FreeList(stRef())
-	FreeMap(iFileOf())
-	FreeList(sFiles())
+	; (the Protected lists and maps are freed by PureBasic when the procedure ends)
 EndProcedure
 
 ; ----------------------------------------------------------------------------------------------------------------
@@ -2535,12 +2753,17 @@ Procedure ZC_Scope_Mark(iEditor.i)
 	Protected sKey.s, sSeen.s, iScan.i, bGlobal.b, iCount.i
 	Protected iStart.i, iLen.i		; [ZC-LiveLen] the name's place and its length as it is in the editor now
 
+	If gbZCShuttingDown		; [ZC-CloseCrash] added 23/12/2026 - closing: nothing to colour (the files are being freed)
+		FreeList(stRange()) : FreeMap(iOwn())
+		ProcedureReturn
+	EndIf
+
 	If *ActiveSource = 0 Or *ActiveSource = *ProjectInfo Or *ActiveSource\IsCode = 0 Or *ActiveSource\EditorGadget <> iEditor
 		FreeList(stRange()) : FreeMap(iOwn())
 		ProcedureReturn
 	EndIf
 
-	If bZCBulkLoad	; [ZC-ScopeLoad] added 19/12/2026 - not while a project loads its files: the Globals were gathered again for every file (~3 s each); the file in front gets them on its next update
+	If giZCBulkLoad	; [ZC-ScopeLoad] added 19/12/2026 - not while a project loads its files: the Globals were gathered again for every file (~3 s each); the file in front gets them on its next update
 		FreeList(stRange()) : FreeMap(iOwn())
 		ProcedureReturn
 	EndIf

@@ -536,6 +536,7 @@ Procedure DisplayProjectPanelMenu(*Entry.ToolsPanelEntry, SourceGadget)
     DisableMenuItem(#POPUPMENU_ProjectPanel, #MENU_ProjectPanel_OpenExplorer, #True)
     DisableMenuItem(#POPUPMENU_ProjectPanel, #MENU_ProjectPanel_Rescan, #True)
     DisableMenuItem(#POPUPMENU_ProjectPanel, #MENU_ProjectPanel_Remove, #True)
+    DisableMenuItem(#POPUPMENU_ProjectPanel, #MENU_ProjectPanel_Close, #True)	; [ZC-ProjClose]
   Else
     *File.ProjectFile = GetGadgetItemData(SourceGadget, Index)
     If ProjectPanel_IsFile(*File)
@@ -543,7 +544,14 @@ Procedure DisplayProjectPanelMenu(*Entry.ToolsPanelEntry, SourceGadget)
       DisableMenuItem(#POPUPMENU_ProjectPanel, #MENU_ProjectPanel_OpenViewer, #False)
       DisableMenuItem(#POPUPMENU_ProjectPanel, #MENU_ProjectPanel_OpenExplorer, #False)
       DisableMenuItem(#POPUPMENU_ProjectPanel, #MENU_ProjectPanel_Remove, #False)
-      
+
+      ; [ZC-ProjClose] the multi-select list (*Entry = 0): always on, files that are not open are skipped
+      If *Entry = 0 Or *File\Source
+        DisableMenuItem(#POPUPMENU_ProjectPanel, #MENU_ProjectPanel_Close, #False)
+      Else
+        DisableMenuItem(#POPUPMENU_ProjectPanel, #MENU_ProjectPanel_Close, #True)
+      EndIf
+
       ; In ProjectInfo mode, there is multiselect, so do not disable this item then
       If *Entry = 0 Or *File\AutoScan
         DisableMenuItem(#POPUPMENU_ProjectPanel, #MENU_ProjectPanel_Rescan, #False)
@@ -555,7 +563,8 @@ Procedure DisplayProjectPanelMenu(*Entry.ToolsPanelEntry, SourceGadget)
       DisableMenuItem(#POPUPMENU_ProjectPanel, #MENU_ProjectPanel_OpenViewer, #False)
       DisableMenuItem(#POPUPMENU_ProjectPanel, #MENU_ProjectPanel_Remove, #True)
       DisableMenuItem(#POPUPMENU_ProjectPanel, #MENU_ProjectPanel_Rescan, #False) ; can re-scan a full directory
-      
+      DisableMenuItem(#POPUPMENU_ProjectPanel, #MENU_ProjectPanel_Close, #False)  ; [ZC-ProjClose] closes the open files in the folder
+
       If *File = #ProjectPanel_ExternalBase
         DisableMenuItem(#POPUPMENU_ProjectPanel, #MENU_ProjectPanel_OpenExplorer, #True)
       Else
@@ -574,6 +583,9 @@ EndProcedure
 Procedure ProjectPanelMenuEvent(MenuItemID)
   Protected SelectedFolder$, Index, *File.ProjectFile, Sublevel, Count, Last, i, FileName$, found
   Protected NewFile
+  Protected NewList *ZCClose.SourceFile()	; [ZC-ProjClose] the open sources to close
+  Protected iZCLeft.i						; [ZC-ProjClose] how many are still to close
+  Protected bZCGo.i							; [ZC-ProjClose] #False once Cancel was chosen
   ; Make a list of all files that are selected with this entry (subitems)
   ; This handler is only called with real menu events, so there is no slowdown here
   ; (unlike the ProjectPanel_EventHandler() which gets called with other gadget events)
@@ -698,6 +710,52 @@ Procedure ProjectPanelMenuEvent(MenuItemID)
         UpdateProjectPanel()
       EndIf
       
+    Case #MENU_ProjectPanel_Close	; [ZC-ProjClose] added 22/12/2026 - close every selected file that is open
+      ForEach *Files()
+
+        If *Files()\Source
+          AddElement(*ZCClose())
+          *ZCClose() = *Files()\Source
+        EndIf
+
+      Next *Files()
+
+      ; ask about unsaved changes first (like Close All): Cancel closes nothing
+      bZCGo = #True
+      ForEach *ZCClose()
+
+        If CheckSourceSaved(*ZCClose()) <> 1	; -1 = Cancel, 0 = error
+          bZCGo = #False
+          Break
+        EndIf
+
+      Next *ZCClose()
+
+      If bZCGo
+
+        ; the active tab closes last, so the tab that is shown afterwards gets the full (non-bulk) refresh
+        ForEach *ZCClose()
+
+          If *ZCClose() = *ActiveSource
+            MoveElement(*ZCClose(), #PB_List_Last)
+            Break
+          EndIf
+
+        Next *ZCClose()
+
+        iZCLeft = ListSize(*ZCClose())
+        ForEach *ZCClose()
+
+          iZCLeft - 1
+          giZCBulkClose = Bool(iZCLeft > 0)	; [ZC-SpeedClose] the last one: panels / log / scan get everything again
+          RemoveSource(*ZCClose())
+
+        Next *ZCClose()
+        giZCBulkClose = #False
+      EndIf
+
+      ClearList(*ZCClose())	; (a Protected list: freed by PureBasic when the procedure ends)
+
     Case #MENU_ProjectPanel_Remove
       If ListSize(*Files()) <= 1 Or MessageRequester(#ProductName$, LanguagePattern("Project","RemoveMany", "%count%", Str(ListSize(*Files()))), #PB_MessageRequester_YesNo|#FLAG_Question) = #PB_MessageRequester_Yes
         ForEach *Files()

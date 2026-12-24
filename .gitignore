@@ -134,3 +134,6 @@ New folder/
 /HANDOVER-*.md
 /BuildDarkIDE.path
 /DarkModeLib/BuildDarkModeLib.path
+
+## [ZC-SrcGitOnly] 23/12/2026 - compiled residents of the PureBasic install, not ours to share (they stay on the disk)
+/Residents/*.res

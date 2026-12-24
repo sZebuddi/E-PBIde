@@ -88,7 +88,7 @@ CompilerIf #CompileWindows
 			ProcedureReturn -1
 		EndIf
 
-		If ErrorLogVisible = 0 And bZCSideLogShown = 0
+		If ErrorLogVisible = 0 And giZCSideLogShown = 0
 			ProcedureReturn -1
 		EndIf
 
@@ -626,7 +626,7 @@ CompilerIf #CompileWindows
 
 		CompilerIf #ZC_LogTabs
 
-			If IsGadget(#GADGET_LogSplitter) = 0 Or IsGadget(#GADGET_ZCLogTabs) = 0 Or ErrorLogVisible = 0 Or bZCSideLogShown
+			If IsGadget(#GADGET_LogSplitter) = 0 Or IsGadget(#GADGET_ZCLogTabs) = 0 Or ErrorLogVisible = 0 Or giZCSideLogShown
 				gbZCLogFolded = #False
 				ProcedureReturn
 			EndIf
@@ -701,7 +701,7 @@ CompilerIf #CompileWindows
 
 			EndIf
 
-			If ErrorLogVisible = 0 Or bZCSideLogShown					; hidden or on a side: not folded any more
+			If ErrorLogVisible = 0 Or giZCSideLogShown					; hidden or on a side: not folded any more
 				gbZCLogFolded = #False
 			EndIf
 

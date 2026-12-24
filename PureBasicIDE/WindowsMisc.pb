@@ -311,8 +311,19 @@ CompilerIf #CompileWindows
     Protected iZCFullDrag.i	; [ZC-OutlineSize] added 21/12/2026: Windows' "show contents while dragging" before our drag
     Protected rcZCErase.RECT, hZCBrush.i	; [ZC-SizeDark] added 21/12/2026
     Protected iZCNewW.i, iZCNewH.i, hZCDC.i, rcZCStrip.RECT	; [ZC-GrowFill] added 21/12/2026
+    Protected *ZCNm.NMHDR, *ZCLv.NMLISTVIEW	; [ZC-ProjSort] added 22/12/2026
     
     Result = #PB_ProcessPureBasicEvents
+
+		If Message = #WM_NOTIFY And IsGadget(#GADGET_ProjectInfo_Files)	; [ZC-ProjSort] added 22/12/2026 - a Project Files column title clicked:
+			*ZCNm = lParam															; sorted in the event loop (not here, while the list is busy)
+
+			If *ZCNm\hwndFrom = GadgetID(#GADGET_ProjectInfo_Files) And *ZCNm\code = #LVN_COLUMNCLICK
+				*ZCLv = lParam
+				PostEvent(#PB_Event_Gadget, #WINDOW_Main, #GADGET_ProjectInfo_Files, #ZC_EventType_ProjSort, *ZCLv\iSubItem)
+			EndIf
+
+		EndIf
 
 		If Message = #WM_SIZE And giZCModern And Window = WindowID(#WINDOW_Main)	; [ZC-GrowFill] added 21/12/2026: the strips the window grew into,
 			iZCNewW = lParam & $FFFF												; dark at once - before the layout runs. The editor (Scintilla)
@@ -381,13 +392,13 @@ CompilerIf #CompileWindows
 			*ZCCopy = lParam	; [ZC-Explicit] type moved to the declaration
 
 			If *ZCCopy\dwData = #ZC_FlowTronMagic And *ZCCopy\lpData And *ZCCopy\cbData > 0
-				sZCTronMsg = PeekS(*ZCCopy\lpData, *ZCCopy\cbData / SizeOf(Character))
+				gsZCTronMsg = PeekS(*ZCCopy\lpData, *ZCCopy\cbData / SizeOf(Character))
 				PostEvent(#ZC_Event_FlowTron, #WINDOW_Main, 0)		; handled in MainWindowEvents(), outside this callback
 				ProcedureReturn #True
 			EndIf
 
 			If *ZCCopy\dwData = #ZC_FlowOpenMagic And *ZCCopy\lpData And *ZCCopy\cbData > 0	; [ZC-FlowBtn] the debugger's Flow Chart button
-				sZCFlowOpenMsg = PeekS(*ZCCopy\lpData, *ZCCopy\cbData / SizeOf(Character))
+				gsZCFlowOpenMsg = PeekS(*ZCCopy\lpData, *ZCCopy\cbData / SizeOf(Character))
 				PostEvent(#ZC_Event_FlowOpen, #WINDOW_Main, 0)		; handled in MainWindowEvents(), outside this callback
 				ProcedureReturn #True
 			EndIf

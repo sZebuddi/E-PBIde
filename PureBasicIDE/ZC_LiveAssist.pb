@@ -5,18 +5,18 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-LiveAssist] New file - added by Zeb & Claude, 2026-11-22
-;  Last updated : 10/12/2026 UK   ([ZC-ChangeBars4] Change bars 4: none after a save);  26/11/2026 14:20 UK   (version 3 [ZC-Lang5] its texts in the IDE's language);  22/11/2026 21:20 UK   ([ZC-ChangeBars3] Change bars 3: a choice in Preferences - thin bars beside changed lines (new) or the tint);  22/11/2026 20:40 UK   ([ZC-ChangeBars2] Change bars 2: shown as a tint behind the changed text (indicators), not margin markers - those clashed with the breakpoint symbol, bookmarks and current line arrow);  22/11/2026 19:50 UK   ([ZC-StatusColour] Live check 2: its status bar message red for an error, green for no errors);  22/11/2026 14:32 UK   (version 1)
+;  Last updated : 22/12/2026 UK   ([ZC-LiveStop] an include checked on its own: a grey "checked up to line N" note, its tip says what was not found);  22/12/2026 UK   ([ZC-LiveOpts] the tint and the pulse each have a tick box in Preferences > Editor);  22/12/2026 UK   ([ZC-LiveLoud] the error: wavy line 2.5 px and brighter, a red tint behind its line, 3 pulses when it is new);  22/12/2026 UK   ([ZC-LiveInclude] Live check: an include file checked on its own - "not found" errors (made elsewhere in the program) are not marked);  10/12/2026 UK   ([ZC-ChangeBars4] Change bars 4: none after a save);  26/11/2026 14:20 UK   (version 3 [ZC-Lang5] its texts in the IDE's language);  22/11/2026 21:20 UK   ([ZC-ChangeBars3] Change bars 3: a choice in Preferences - thin bars beside changed lines (new) or the tint);  22/11/2026 20:40 UK   ([ZC-ChangeBars2] Change bars 2: shown as a tint behind the changed text (indicators), not margin markers - those clashed with the breakpoint symbol, bookmarks and current line arrow);  22/11/2026 19:50 UK   ([ZC-StatusColour] Live check 2: its status bar message red for an error, green for no errors);  22/11/2026 14:32 UK   (version 1)
 ;
 ;  Three helpers while typing, each with its own switch in Preferences > Editor:
 ;
-;  1. [ZC-LiveCheck] Live error check (iZCLiveCheck): a moment after typing stops (#ZC_Live_Delay ms,
+;  1. [ZC-LiveCheck] Live error check (giZCLiveCheck): a moment after typing stops (#ZC_Live_Delay ms,
 ;     #TIMER_ZCLiveCheck) the source is syntax-checked by the compiler (/CHECK) in a thread - the window
 ;     never waits. An error gets a red wavy underline (#INDICATOR_ZCLiveError); resting the mouse on it shows
 ;     the message (also in the status bar). The check runs on a copy in %TEMP% with IncludePath set to the
 ;     source's folder at the start of its first line, so relative includes are found and the line numbers stay.
-;  2. [ZC-ParamHint] Parameter hints (iZCParamHint): typing "Name(" shows the command's / procedure's
+;  2. [ZC-ParamHint] Parameter hints (giZCParamHint): typing "Name(" shows the command's / procedure's
 ;     parameters in a tip; the one the cursor is on is lit in gold, and the tip follows each comma.
-;  3. [ZC-ChangeBars] Change marks (iZCChangeBars), one of two looks (iZCChangeMarkBars, Preferences > Editor):
+;  3. [ZC-ChangeBars] Change marks (giZCChangeBars), one of two looks (giZCChangeMarkBars, Preferences > Editor):
 ;     [ZC-ChangeBars3] a thin bar beside each changed line, in a narrow margin of its own (orange = not saved, green =
 ;     changed since opened and saved) - each line is compared with the file as opened and as last saved; or the tint:
 ;     Scintilla's change history - the text changed since the file
@@ -30,9 +30,15 @@
 ; --------------------------------------------------------------------------------------------
 
 #ZC_Live_Delay			= 1200		; ms after the last key before the check
-#ZC_Live_Colour			= $3C3CFF	; BGR: the error underline (red)
+#ZC_Live_Colour			= $4040FF	; BGR: the error underline (red)  [ZC-LiveLoud] brighter (was $3C3CFF)
+#ZC_Live_Stroke			= 250		; [ZC-LiveLoud] the wavy line's thickness in 1/100 px (Scintilla's default is 100)
+#ZC_Live_TintSoft		= 45		; [ZC-LiveLoud] the line tint (0 - 255) once it has settled
+#ZC_Live_TintStrong		= 150		; [ZC-LiveLoud] the line tint at the top of a pulse
+#ZC_Live_PulseMs		= 170		; [ZC-LiveLoud] the time of each half pulse
+#ZC_Live_Pulses			= 6			; [ZC-LiveLoud] half pulses (6 = 3 flashes, about 1 s)
 #ZC_Live_TextRed		= $5050FF	; [ZC-StatusColour] BGR: the status bar message when there is an error (light red, reads on the dark bar)
 #ZC_Live_TextGreen		= $60D060	; [ZC-StatusColour] BGR: "no errors" (green)
+#ZC_Live_TextGrey		= $A8A8A8	; [ZC-LiveStop] BGR: "checked up to line ..." (calm grey)
 #ZC_Hint_LitColour		= $00D7FF	; BGR: the parameter the cursor is on (gold)
 #ZC_Bars_Modified		= $00A0FF	; BGR: changed, not saved (orange)
 #ZC_Bars_Saved			= $50B450	; BGR: changed and saved (green)
@@ -126,7 +132,7 @@ CompilerIf #ZC_ChangeBars
 
 	; [ZC-ChangeBars3] #True when the active editor shows bars (on, and the bar look chosen)
 	Procedure.b bZC_Bars_On()
-		ProcedureReturn Bool(iZCChangeBars And iZCChangeMarkBars And *ActiveSource And *ActiveSource\IsCode)
+		ProcedureReturn Bool(giZCChangeBars And giZCChangeMarkBars And *ActiveSource And *ActiveSource\IsCode)
 	EndProcedure
 
 	; [ZC-ChangeBars3] the bars of the active editor drawn again: a line not there when the file was opened is changed -
@@ -274,7 +280,7 @@ CompilerIf #ZC_ChangeBars
 	Procedure ZC_ChangeBars_Reset()
 		SendEditorMessage(#ZC_SCI_SetChangeHistory, 0)
 
-		If iZCChangeBars And iZCChangeMarkBars = #False		; [ZC-ChangeBars3] the tint: Scintilla's history
+		If giZCChangeBars And giZCChangeMarkBars = #False		; [ZC-ChangeBars3] the tint: Scintilla's history
 			SendEditorMessage(#ZC_SCI_SetChangeHistory, #ZC_ChangeHistoryOn)
 		EndIf
 
@@ -282,7 +288,7 @@ CompilerIf #ZC_ChangeBars
 		SendEditorMessage(#SCI_MARGINTEXTCLEARALL)
 		SendEditorMessage(#SCI_SETMARGINWIDTHN, #ZC_BarsMargin, 0)
 
-		If iZCChangeBars And iZCChangeMarkBars And *ActiveSource
+		If giZCChangeBars And giZCChangeMarkBars And *ActiveSource
 			If FindMapElement(gmZCBarsOpen(), Str(*ActiveSource\EditorGadget)) = 0
 				AddMapElement(gmZCBarsOpen(), Str(*ActiveSource\EditorGadget))
 			EndIf
@@ -313,6 +319,7 @@ CompilerIf #ZC_LiveCheck
 		sTemp.s						; the copy that was checked
 		sOutput.s					; what the compiler printed
 		iExit.i
+		bInclude.b					; [ZC-LiveInclude] the source is part of a program (not checked on its own: "not found" errors ignored)
 	EndStructure
 
 	Global giZCLiveGen.i			; [ZC-LiveCheck] + 1 at each change of the text
@@ -320,16 +327,60 @@ CompilerIf #ZC_LiveCheck
 	Global giZCLiveLine.i = -1		; the line with the error (0 based, -1 = none)
 	Global gsZCLiveMsg.s			; its message
 	Global *gZCLiveSource			; the source the error is in
+	Global giZCLivePulse.i			; [ZC-LiveLoud] half pulses still to go (0 = not pulsing)
+	Global giZCLivePulseEd.i		; [ZC-LiveLoud] the editor gadget that pulses
+	Global gbZCLiveNote.b			; [ZC-LiveStop] giZCLiveLine is where an include's check stopped (not an error)
+	Global gsZCLiveNote.s			; [ZC-LiveStop] what wasn't found there (its tip)
+	Global gsZCLiveNoteLast.s		; [ZC-LiveStop] the grey note last shown
 
 	; [ZC-LiveCheck] the text changed: check again once typing stops
 	Procedure ZC_Live_Changed()
 
-		If iZCLiveCheck
+		If giZCLiveCheck
 			giZCLiveGen + 1	; a check still running is now out of date
 			RemoveWindowTimer(#WINDOW_Main, #TIMER_ZCLiveCheck)
 			AddWindowTimer(#WINDOW_Main, #TIMER_ZCLiveCheck, #ZC_Live_Delay)
 		EndIf
 
+	EndProcedure
+
+	; [ZC-LiveInclude] added 22/12/2026 - is this source a part of a program, not one to check on its own? Its main file
+	; option is set (Compiler Options), it is a .pbi, or it is in the project but no target compiles it
+	Procedure.b bZC_Live_IsInclude(*Source.SourceFile)
+		Protected bInclude.b = #False
+
+		If *Source\UseMainFile
+			bInclude = #True
+		ElseIf LCase(GetExtensionPart(*Source\FileName$)) = "pbi"
+			bInclude = #True
+		ElseIf *Source\ProjectFile And *Source\FileName$ <> ""
+			bInclude = #True
+			PushListPosition(ProjectTargets())
+
+			ForEach ProjectTargets()
+
+				If ProjectTargets()\FileName$ <> "" And IsEqualFile(ProjectTargets()\FileName$, *Source\FileName$)
+					bInclude = #False		; a target compiles this file: it is a main file
+					Break
+				EndIf
+
+			Next
+
+			PopListPosition(ProjectTargets())
+		EndIf
+
+		ProcedureReturn bInclude
+	EndProcedure
+
+	; [ZC-LiveInclude] a compiler message about something missing (made in another file of the program)
+	Procedure.b bZC_Live_Missing(sMsg.s)
+		Protected sLow.s = LCase(sMsg), bMissing.b = #False
+
+		If FindString(sLow, "not found") Or FindString(sLow, "is not a function, array, list, map or macro")
+			bMissing = #True
+		EndIf
+
+		ProcedureReturn bMissing
 	EndProcedure
 
 	; [ZC-LiveCheck] runs the compiler's syntax check - in its own thread
@@ -363,9 +414,57 @@ CompilerIf #ZC_LiveCheck
 		PostEvent(#ZC_Event_LiveDone, #WINDOW_Main, 0, 0, *Job)	; the main thread shows it (and frees the job)
 	EndProcedure
 
+	; [ZC-LiveLoud] added 22/12/2026 - the pulse of a new error's line tint: the eye sees a change far more than a thin line
+	Procedure ZC_Live_PulseStop()
+
+		If giZCLivePulse > 0
+			RemoveWindowTimer(#WINDOW_Main, #TIMER_ZCLivePulse)
+		EndIf
+
+		If giZCLivePulseEd And IsGadget(giZCLivePulseEd)		; back to the soft tint
+			ScintillaSendMessage(giZCLivePulseEd, #SCI_INDICSETALPHA, #INDICATOR_ZCLiveLine, #ZC_Live_TintSoft)
+		EndIf
+
+		giZCLivePulse	= 0
+		giZCLivePulseEd	= 0
+	EndProcedure
+
+	Procedure ZC_Live_PulseStart()
+		ZC_Live_PulseStop()
+
+		If *ActiveSource
+			giZCLivePulseEd	= *ActiveSource\EditorGadget
+			giZCLivePulse	= #ZC_Live_Pulses
+			ScintillaSendMessage(giZCLivePulseEd, #SCI_INDICSETALPHA, #INDICATOR_ZCLiveLine, #ZC_Live_TintStrong)
+			AddWindowTimer(#WINDOW_Main, #TIMER_ZCLivePulse, #ZC_Live_PulseMs)
+		EndIf
+
+	EndProcedure
+
+	; the timer (UserInterface.pb): strong and soft in turn, then it stays soft
+	Procedure ZC_Live_Pulse()
+		Protected lAlpha.l
+
+		If giZCLivePulse <= 1 Or giZCLivePulseEd = 0 Or IsGadget(giZCLivePulseEd) = 0
+			ZC_Live_PulseStop()
+			ProcedureReturn
+		EndIf
+
+		giZCLivePulse - 1
+
+		If giZCLivePulse % 2 = 0
+			lAlpha = #ZC_Live_TintStrong
+		Else
+			lAlpha = #ZC_Live_TintSoft
+		EndIf
+
+		ScintillaSendMessage(giZCLivePulseEd, #SCI_INDICSETALPHA, #INDICATOR_ZCLiveLine, lAlpha)
+	EndProcedure
+
 	; [ZC-LiveCheck] #ZC_Event_LiveDone: mark the error (or clear the old mark)
 	Procedure ZC_Live_Done()
 		Protected *Job.ZCLiveJob = EventData(), iRe.i, iLine.i, iStart.i, iEnd.i, sMsg.s, sFile.s, sOld.s
+		Protected iStop.i = -1, sStop.s, sNote.s, sNoteWas.s	; [ZC-LiveStop] where an include's check stopped, and why
 
 		If *Job = 0
 			ProcedureReturn
@@ -373,11 +472,18 @@ CompilerIf #ZC_LiveCheck
 
 		If *Job\iGen = giZCLiveGen And *Job\Source = *ActiveSource And *ActiveSource And *Job\iExit >= 0	; still the text in the editor
 			sOld = gsZCLiveMsg
+			SendEditorMessage(#SCI_SETINDICATORCURRENT,	#INDICATOR_ZCLiveLine)		; [ZC-LiveLoud] the line tint off too
+			SendEditorMessage(#SCI_INDICATORCLEARRANGE,	0, SendEditorMessage(#SCI_GETLENGTH))
+			ZC_Live_PulseStop()														; [ZC-LiveLoud]
 			SendEditorMessage(#SCI_SETINDICATORCURRENT,	#INDICATOR_ZCLiveError)
 			SendEditorMessage(#SCI_INDICATORCLEARRANGE,	0, SendEditorMessage(#SCI_GETLENGTH))
 			giZCLiveLine	= -1
 			gsZCLiveMsg		= ""
 			*gZCLiveSource	= 0
+			gbZCLiveNote	= #False		; [ZC-LiveStop]
+			gsZCLiveNote	= ""
+			sNoteWas		= gsZCLiveNoteLast	; [ZC-LiveStop] the note said last time (said again only when it changes)
+			gsZCLiveNoteLast	= ""
 
 			If *Job\iExit <> 0
 				iRe = CreateRegularExpression(#PB_Any, "Line (\d+)\s*-\s*(.+)")
@@ -396,6 +502,14 @@ CompilerIf #ZC_LiveCheck
 							iLine = -1
 						EndIf
 
+						; [ZC-LiveInclude] added 22/12/2026 - an include file checked on its own: what is missing is made elsewhere
+						If *Job\bInclude And bZC_Live_Missing(sMsg)
+							iStop	= iLine		; [ZC-LiveStop] kept for the grey note (-1 = in another included file)
+							sStop	= sMsg
+							sMsg	= ""
+							iLine	= -1
+						EndIf
+
 						If iLine >= 0 And iLine < SendEditorMessage(#SCI_GETLINECOUNT)	; the wavy line under the code of that line
 							iStart	= SendEditorMessage(#SCI_GETLINEINDENTPOSITION, iLine)
 							iEnd	= SendEditorMessage(#SCI_GETLINEENDPOSITION, iLine)
@@ -408,11 +522,58 @@ CompilerIf #ZC_LiveCheck
 							SendEditorMessage(#SCI_INDICATORFILLRANGE, iStart, iEnd - iStart)
 							giZCLiveLine	= iLine
 							*gZCLiveSource	= *Job\Source
+
+							; [ZC-LiveLoud] added 22/12/2026 - a red tint behind the whole line; a new error pulses a few times
+							iStart	= SendEditorMessage(#SCI_POSITIONFROMLINE, iLine)
+							iEnd	= SendEditorMessage(#SCI_GETLINEENDPOSITION, iLine)
+
+							If iEnd <= iStart
+								iEnd = iStart + 1
+							EndIf
+
+							If giZCLiveTint		; [ZC-LiveOpts] Preferences > Editor: "Red tint behind the error line"
+								SendEditorMessage(#SCI_SETINDICATORCURRENT,	#INDICATOR_ZCLiveLine)
+								SendEditorMessage(#SCI_INDICATORFILLRANGE,	iStart, iEnd - iStart)
+
+								If sMsg <> sOld And giZCLivePulseOn	; [ZC-LiveOpts] "Pulse the tint when a new error appears"
+									ZC_Live_PulseStart()
+								EndIf
+
+							EndIf
+
 						EndIf
 
 						gsZCLiveMsg = sMsg
 
-						If sMsg <> sOld	; the status bar only when it's news
+						; [ZC-LiveStop] added 22/12/2026 - an include's check stopped at something made in another file: a grey note
+						; (no red mark), and its line's tip says what wasn't found - so a quiet Live check doesn't look broken
+						If sStop <> ""
+
+							If iStop >= 0 And iStop < SendEditorMessage(#SCI_GETLINECOUNT)
+								sNote			= sZC_TrF("Live check: checked up to line %1 - the rest uses things made in another file", Str(iStop + 1))
+								giZCLiveLine	= iStop
+								*gZCLiveSource	= *Job\Source
+								gbZCLiveNote	= #True
+								gsZCLiveNote	= sStop
+							Else
+								sNote = sZC_Tr("Live check: stopped in an included file - it uses things made in another file")
+							EndIf
+
+							If sNote <> sNoteWas
+								giZCStatusColour = #ZC_Live_TextGrey
+								ChangeStatus(sNote, 6000)
+							EndIf
+
+						EndIf
+
+						gsZCLiveNoteLast = sNote
+
+						If sStop <> ""
+							; the note is said above
+						ElseIf sMsg = "" And sOld <> ""		; [ZC-LiveInclude] the old error is gone
+							giZCStatusColour = #ZC_Live_TextGreen
+							ChangeStatus(sZC_Tr("Live check: no errors"), 2000)
+						ElseIf sMsg <> sOld And sMsg <> ""	; the status bar only when it's news  [ZC-LiveInclude] And sMsg <> ""
 							If iLine >= 0
 								giZCStatusColour = #ZC_Live_TextRed		; [ZC-StatusColour] the message in red
 								ChangeStatus(sZC_TrF("Live check: line %1", Str(iLine + 1)) + " - " + sMsg, 6000)	; [ZC-Lang5] in the IDE's language
@@ -442,7 +603,7 @@ CompilerIf #ZC_LiveCheck
 	Procedure ZC_Live_Start()
 		Protected *Job.ZCLiveJob, *Text, iLen.i, iFile.i, sDir.s, sCompiler.s
 
-		If iZCLiveCheck = 0 Or *ActiveSource = 0 Or *ActiveSource\IsCode = 0
+		If giZCLiveCheck = 0 Or *ActiveSource = 0 Or *ActiveSource\IsCode = 0
 			ProcedureReturn
 		EndIf
 
@@ -465,6 +626,7 @@ CompilerIf #ZC_LiveCheck
 
 		*Job\iGen		= giZCLiveGen
 		*Job\Source		= *ActiveSource
+		*Job\bInclude	= bZC_Live_IsInclude(*ActiveSource)	; [ZC-LiveInclude]
 		*Job\sCompiler	= sCompiler
 		*Job\sTemp		= GetTemporaryDirectory() + "ZC_LiveCheck_" + Str(*ActiveSource\ID) + ".pb"
 		sDir			= GetPathPart(*ActiveSource\FileName$)
@@ -539,7 +701,11 @@ CompilerIf #ZC_LiveCheck
 			ProcedureReturn #False
 		EndIf
 
-		SendEditorMessage(#SCI_CALLTIPSHOW, iPosition, ToUTF8("Error: " + gsZCLiveMsg))
+		If gbZCLiveNote		; [ZC-LiveStop] not an error: where the check stopped
+			SendEditorMessage(#SCI_CALLTIPSHOW, iPosition, ToUTF8(sZC_Tr("Live check stopped here (made in another file):") + " " + gsZCLiveNote))
+		Else
+			SendEditorMessage(#SCI_CALLTIPSHOW, iPosition, ToUTF8("Error: " + gsZCLiveMsg))
+		EndIf
 		ProcedureReturn #True
 	EndProcedure
 
@@ -547,6 +713,12 @@ CompilerIf #ZC_LiveCheck
 	Procedure ZC_Live_Setup()
 		SendEditorMessage(#SCI_INDICSETSTYLE,	#INDICATOR_ZCLiveError, #INDIC_SQUIGGLE)
 		SendEditorMessage(#SCI_INDICSETFORE,	#INDICATOR_ZCLiveError, #ZC_Live_Colour)
+		SendEditorMessage(2751,					#INDICATOR_ZCLiveError, DesktopScaledX(#ZC_Live_Stroke))	; [ZC-LiveLoud] SCI_INDICSETSTROKEWIDTH: thicker
+		SendEditorMessage(#SCI_INDICSETSTYLE,			#INDICATOR_ZCLiveLine, #INDIC_FULLBOX)			; [ZC-LiveLoud] the line tint
+		SendEditorMessage(#SCI_INDICSETFORE,			#INDICATOR_ZCLiveLine, #ZC_Live_Colour)
+		SendEditorMessage(#SCI_INDICSETALPHA,			#INDICATOR_ZCLiveLine, #ZC_Live_TintSoft)
+		SendEditorMessage(#SCI_INDICSETOUTLINEALPHA,	#INDICATOR_ZCLiveLine, 0)
+		SendEditorMessage(#SCI_INDICSETUNDER,			#INDICATOR_ZCLiveLine, #True)					; under the text: it stays easy to read
 	EndProcedure
 
 CompilerEndIf
@@ -630,7 +802,7 @@ CompilerIf #ZC_ParamHint
 		Protected Dim iZCOpen.i(64)		; where each open ( is (1 based)
 		Protected Dim iZCComma.i(64)	; commas counted inside it
 
-		If iZCParamHint = 0 Or *ActiveSource = 0 Or *ActiveSource\IsCode = 0
+		If giZCParamHint = 0 Or *ActiveSource = 0 Or *ActiveSource\IsCode = 0
 			ZC_ParamHint_Cancel()
 			FreeArray(iZCOpen())
 			FreeArray(iZCComma())

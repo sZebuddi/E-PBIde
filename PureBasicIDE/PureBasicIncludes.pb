@@ -159,7 +159,8 @@ CompilerIf #ZC_Rules	; [ZC-Features]
 	Declare ZC_Rules_Check()	; [ZC-Rules] added - called by SaveSourceFile(), it is in ZC_Rules.pb (included near the end)
 	Declare ZC_Rules_RunNow()	; [ZC-LintKey] added - Tools > Run Linter (MainMenuEvent)
 	Declare ZC_Rules_Changed()	; [ZC-LintPause] added 04/12/2026 - the text changed (ScintillaHighlighting.pb): the timer started
-	Declare ZC_Rules_PauseCheck()	; [ZC-LintPause] typing paused (the timer, UserInterface.pb): checked again
+	Declare ZC_Rules_ReadStep()	; [ZC-LintFolder] added 23/12/2026 - reads the next few files of a big folder (the timer, UserInterface.pb)
+	Declare ZC_Rules_PauseCheck(bForce.b = #False)	; [ZC-LintPause] typing paused (the timer, UserInterface.pb): checked again
 	Declare ZC_Rules_CaretMoved()	; [ZC-LintHold] the cursor moved (ScintillaHighlighting.pb)
 	Declare ZC_Rules_LeaveCheck()	; [ZC-LintHold] off the held line for a second (the timer, UserInterface.pb)
 	Declare ZC_Rules_Edited(iPos.i, iLinesAdded.i)	; [ZC-LintStale] added 09/12/2026 - the text changed (ScintillaHighlighting.pb): notes grey, the line's own go

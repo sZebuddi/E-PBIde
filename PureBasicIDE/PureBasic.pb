@@ -354,7 +354,7 @@ Define *LastLoadedSource
 ; Variable Viewer are not built for each tab in turn (each one was thrown away by the next): only once,
 ; for the tab that is shown at the end. Timings go to %TEMP%\ZC-Startup.txt with #IsDebugMode = #True.
 
-bZCStartup		= #True
+giZCStartup		= #True
 Define qZCStartLoad.q	= ElapsedMilliseconds()	; [ZC-Explicit] [ZC-Merge2] Define: upstream #579 turns EnableExplicit on here
 
 ZC_DebugLog("Startup", "---- IDE start: opening the last session ----")
@@ -432,7 +432,7 @@ ClearList(OpenFilesCommandLine())
 ; [ZC-SpeedStartup] all in: now the panels, once, for the tab that is shown - built straight away (they waited
 ; for the panel timer, which only ran after the 5 s wait for the compiler below)
 
-bZCStartup = #False
+giZCStartup = #False
 
 ZC_DebugTime("Startup", "all files opened (panels not built yet)", qZCStartLoad, 0)
 
@@ -838,6 +838,7 @@ Procedure ShutdownIDE()
 	Protected Window
 	
 	ZC_StartStopLog("closing")		; [ZC-StartStopLog] added 03/12/2026
+	gbZCShuttingDown = #True		; [ZC-CloseCrash] added 23/12/2026 - no more scope colouring from here (it ran after the files were freed, just before a crash)
 	ZC_FreezeStep(#ZC_St_Shutdown)	; [ZC-Freeze] added 05/12/2026
 	ZC_FreezeStop()					; [ZC-Freeze] the watchdog stops (closing can take a moment: not a freeze)
 	
@@ -875,34 +876,42 @@ Procedure ShutdownIDE()
 	
 	; make sure all window settings are saved by closing them if they are open
 	;
+	ZC_StartStopLog("    : closing FileViewer")	; [ZC-CloseCrash] added 23/12/2026 - which step a crash on closing was in
 	If IsWindow(#WINDOW_FileViewer)
 		FileViewerWindowEvents(#PB_Event_CloseWindow)
 	EndIf
 	
+	ZC_StartStopLog("    : closing Find")	; [ZC-CloseCrash] added 23/12/2026 - which step a crash on closing was in
 	If IsWindow(#WINDOW_Find)
 		FindWindowEvents(#PB_Event_CloseWindow)
 	EndIf
 	
+	ZC_StartStopLog("    : closing StructureViewer")	; [ZC-CloseCrash] added 23/12/2026 - which step a crash on closing was in
 	If IsWindow(#WINDOW_StructureViewer)
 		StructureViewerWindowEvents(#PB_Event_CloseWindow)
 	EndIf
 	
 	CompilerIf #ZC_FlowChart	; [ZC-Features]
+		ZC_StartStopLog("    : closing FlowChart")	; [ZC-CloseCrash] added 23/12/2026
 		ZC_FlowChartClose()		; [ZC-FlowChart] close the flow chart window (frees what it made)
 	CompilerEndIf
 	
+	ZC_StartStopLog("    : closing Grep")	; [ZC-CloseCrash] added 23/12/2026 - which step a crash on closing was in
 	If IsWindow(#WINDOW_Grep)
 		GrepWindowEvents(#PB_Event_CloseWindow)
 	EndIf
 	
+	ZC_StartStopLog("    : closing GrepOutput")	; [ZC-CloseCrash] added 23/12/2026 - which step a crash on closing was in
 	If IsWindow(#WINDOW_GrepOutput)
 		GrepOutputWindowEvents(#PB_Event_CloseWindow)
 	EndIf
 	
+	ZC_StartStopLog("    : closing EditTools")	; [ZC-CloseCrash] added 23/12/2026 - which step a crash on closing was in
 	If IsWindow(#WINDOW_EditTools)
 		AddTools_EditWindowEvents(#PB_Event_CloseWindow)  ; close this one before the AddTools Window!
 	EndIf
 	
+	ZC_StartStopLog("    : closing AddTools")	; [ZC-CloseCrash] added 23/12/2026 - which step a crash on closing was in
 	If IsWindow(#WINDOW_AddTools)
 		AddTools_WindowEvents(#PB_Event_CloseWindow)
 	EndIf
@@ -912,26 +921,32 @@ Procedure ShutdownIDE()
 	;     CPUMonitorWindowEvents(#PB_Event_CloseWindow)
 	;   EndIf
 	
+	ZC_StartStopLog("    : closing Template")	; [ZC-CloseCrash] added 23/12/2026 - which step a crash on closing was in
 	If IsWindow(#WINDOW_Template)
 		TemplateWindowEvents(#PB_Event_CloseWindow)
 	EndIf
 	
+	ZC_StartStopLog("    : closing MacroError")	; [ZC-CloseCrash] added 23/12/2026 - which step a crash on closing was in
 	If IsWindow(#WINDOW_MacroError)
 		MacroErrorWindowEvents(#PB_Event_CloseWindow)
 	EndIf
 	
+	ZC_StartStopLog("    : closing Warnings")	; [ZC-CloseCrash] added 23/12/2026 - which step a crash on closing was in
 	If IsWindow(#WINDOW_Warnings)
 		WarningWindowEvents(#PB_Event_CloseWindow)
 	EndIf
 	
+	ZC_StartStopLog("    : closing Diff")	; [ZC-CloseCrash] added 23/12/2026 - which step a crash on closing was in
 	If IsWindow(#WINDOW_Diff)
 		DiffWindowEvents(#PB_Event_CloseWindow)
 	EndIf
 	
+	ZC_StartStopLog("    : closing DiffDialog")	; [ZC-CloseCrash] added 23/12/2026 - which step a crash on closing was in
 	If IsWindow(#WINDOW_DiffDialog)
 		DiffDialogWindowEvents(#PB_Event_CloseWindow)
 	EndIf
 	
+	ZC_StartStopLog("    : closing FileMonitor")	; [ZC-CloseCrash] added 23/12/2026 - which step a crash on closing was in
 	If IsWindow(#WINDOW_FileMonitor)
 		FileMonitorWindowEvents(#PB_Event_CloseWindow)
 	EndIf

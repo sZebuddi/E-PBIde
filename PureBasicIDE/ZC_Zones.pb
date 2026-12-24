@@ -23,7 +23,7 @@
 ; log is hidden that way first, then swapped out of #GADGET_LogSplitter for a dummy of its own
 ; (iZCLogDummy), so it is a plain gadget of the main window that ResizeMainWindow() can place.
 ; Putting it back is the same swap the other way. ErrorLogVisible keeps meaning "the bottom log
-; is shown"; bZCSideLogShown says whether the log is shown on a side.
+; is shown"; giZCSideLogShown says whether the log is shown on a side.
 ;
 ; Dragging a bar only moves the bar; the panels are resized once when the mouse button is let go.
 ; --------------------------------------------------------------------------------------------
@@ -85,12 +85,12 @@ Procedure ZC_Zones_BarEvent()	; [ZC-LogZone] drag the log bar (width) or the sta
 
 			If iBar = iZCLogBar
 				iZCZoneDrag			= 1
-				iZCZoneDragStart	= iZCLogWidth
+				iZCZoneDragStart	= giZCLogWidth
 				iZCZoneDragMouse	= DesktopMouseX()
 				iZCZoneDragBarPos	= GadgetX(iBar)
 			Else
 				iZCZoneDrag			= 2
-				iZCZoneDragStart	= iZCLogHeight
+				iZCZoneDragStart	= giZCLogHeight
 				iZCZoneDragMouse	= DesktopMouseY()
 				iZCZoneDragBarPos	= GadgetY(iBar)
 			EndIf
@@ -102,7 +102,7 @@ Procedure ZC_Zones_BarEvent()	; [ZC-LogZone] drag the log bar (width) or the sta
 			If iZCZoneDrag = 1
 				iMove = DesktopUnscaledX(DesktopMouseX() - iZCZoneDragMouse)
 
-				If iZCLogZone = 2	; log on the right: dragging left widens it
+				If giZCLogZone = 2	; log on the right: dragging left widens it
 					iValue = iZCZoneDragStart - iMove
 				Else
 					iValue = iZCZoneDragStart + iMove
@@ -118,7 +118,7 @@ Procedure ZC_Zones_BarEvent()	; [ZC-LogZone] drag the log bar (width) or the sta
 
 				If iValue <> iZCZoneDragValue
 
-					If iZCLogZone = 2
+					If giZCLogZone = 2
 						ResizeGadget(iBar, iZCZoneDragBarPos - (iValue - iZCZoneDragStart), #PB_Ignore, #PB_Ignore, #PB_Ignore)
 					Else
 						ResizeGadget(iBar, iZCZoneDragBarPos + (iValue - iZCZoneDragStart), #PB_Ignore, #PB_Ignore, #PB_Ignore)
@@ -149,9 +149,9 @@ Procedure ZC_Zones_BarEvent()	; [ZC-LogZone] drag the log bar (width) or the sta
 		Case #PB_EventType_LeftButtonUp
 
 			If iZCZoneDrag = 1
-				iZCLogWidth = iZCZoneDragValue
+				giZCLogWidth = iZCZoneDragValue
 			ElseIf iZCZoneDrag = 2
-				iZCLogHeight = iZCZoneDragValue
+				giZCLogHeight = iZCZoneDragValue
 			EndIf
 
 			If iZCZoneDrag
@@ -181,8 +181,8 @@ Procedure ZC_Zones_Create()	; [ZC-LogZone] called once by CreateGUI() (main wind
 	BindGadgetEvent(iZCLogBar,		@ZC_Zones_BarEvent())
 	BindGadgetEvent(iZCStackBar,	@ZC_Zones_BarEvent())
 
-	If iZCLogZone	; the log is on a side from the start (Preferences): take it out now (no source yet, so no sync)
-		ZC_LogZone_Set(iZCLogZone, #False)
+	If giZCLogZone	; the log is on a side from the start (Preferences): take it out now (no source yet, so no sync)
+		ZC_LogZone_Set(giZCLogZone, #False)
 	EndIf
 
 EndProcedure
@@ -196,26 +196,26 @@ Procedure ZC_LogZone_Set(iZone.i, bSync.i = #True)
 		iZone = 0
 	EndIf
 
-	If iZone <> 0 And bZCLogSide = #False	; bottom -> side
-		ErrorLog_Hide()	; the usual bottom hide (bZCLogSide is still #False here)
+	If iZone <> 0 And giZCLogSide = #False	; bottom -> side
+		ErrorLog_Hide()	; the usual bottom hide (giZCLogSide is still #False here)
 		SetGadgetAttribute(#GADGET_LogSplitter, #PB_Splitter_SecondGadget, iZCLogDummy)
 		HideGadget(#ZC_LogUnit, #True)	; [ZC-LintView] #ZC_LogUnit (was #GADGET_ErrorLog)
-		bZCLogSide		= #True
-		bZCSideLogShown	= #False
-		iZCLogZone		= iZone
+		giZCLogSide		= #True
+		giZCSideLogShown	= #False
+		giZCLogZone		= iZone
 
 		If bSync
 			ErrorLog_SyncState(#True)	; shows it on the side if this source wants the log
 		EndIf
 
-	ElseIf iZone = 0 And bZCLogSide		; side -> bottom
+	ElseIf iZone = 0 And giZCLogSide		; side -> bottom
 		HideGadget(iZCLogBar,	#True)
 		HideGadget(iZCStackBar,	#True)
 		SetGadgetAttribute(#GADGET_LogSplitter, #PB_Splitter_SecondGadget, #ZC_LogUnit)	; [ZC-LintView] #ZC_LogUnit (was #GADGET_ErrorLog)
 		HideGadget(#ZC_LogUnit, #False)	; back in the (still hidden) splitter [ZC-LintView] #ZC_LogUnit (was #GADGET_ErrorLog)
-		bZCLogSide		= #False
-		bZCSideLogShown	= #False
-		iZCLogZone		= 0
+		giZCLogSide		= #False
+		giZCSideLogShown	= #False
+		giZCLogZone		= 0
 
 		If bSync
 			ErrorLog_SyncState(#True)	; shows it at the bottom if this source wants the log
@@ -224,7 +224,7 @@ Procedure ZC_LogZone_Set(iZone.i, bSync.i = #True)
 		EndIf
 
 	Else								; same place, or one side to the other
-		iZCLogZone = iZone
+		giZCLogZone = iZone
 		ResizeMainWindow()
 	EndIf
 
@@ -239,10 +239,10 @@ Procedure.i iZC_Zones_Layout(iLeft.i, iTop.i, iWidth.i, iHeight.i)
 	iZCZonesUsed	= 0
 	iBar			= DesktopScaledX(5)
 
-	If bZCLogSide And bZCSideLogShown
+	If giZCLogSide And giZCSideLogShown
 
 		If iWidth >= DesktopScaledX(360)
-			iLogSide = iZCLogZone						; 1 = left, 2 = right
+			iLogSide = giZCLogZone						; 1 = left, 2 = right
 		Else
 			ResizeGadget(#ZC_LogUnit, 0, 0, 0, 0)	; window far too small: out of the way [ZC-LintView] #ZC_LogUnit (was #GADGET_ErrorLog)
 		EndIf
@@ -250,10 +250,10 @@ Procedure.i iZC_Zones_Layout(iLeft.i, iTop.i, iWidth.i, iHeight.i)
 	EndIf
 
 	; ---- the log shares the Variable panel's column: panel on top, bar, log below
-	If iLogSide And iZCVarDebugWin And iLogSide = iZCVarDockSide + 1
+	If iLogSide And iZCVarDebugWin And iLogSide = giZCVarDockSide + 1
 		HideGadget(iZCLogBar, #True)
 		iZCZoneMaxH	= iHeight
-		iLogH		= iZCLogHeight
+		iLogH		= giZCLogHeight
 
 		If iLogH > iHeight - 150 - iBar
 			iLogH = iHeight - 150 - iBar
@@ -285,7 +285,7 @@ Procedure.i iZC_Zones_Layout(iLeft.i, iTop.i, iWidth.i, iHeight.i)
 
 	; ---- the log in its own column at the window edge, then the Variable panel (if shown) inside it
 	If iLogSide
-		iCol		= iZCLogWidth
+		iCol		= giZCLogWidth
 		iZCZoneMaxW	= iWidth - DesktopScaledX(200) - iBar	; leave the editor at least 200
 
 		If iCol > iZCZoneMaxW

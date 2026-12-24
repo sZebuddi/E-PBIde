@@ -4408,7 +4408,7 @@ CompilerIf #CompileWindows | #CompileLinux | #CompileMac
           EndIf
 			ZC_LoadTime("    UPDATEUI: Variable panel pick", qZCUi) : qZCUi = ElapsedMilliseconds()	; [ZC-LoadUpdateUI] added 19/12/2026
           
-          If *ActiveSource\IsCode And selStart = selEnd And SendEditorMessage(#SCI_GETREADONLY, 0, 0) = 0 And bZCBulkLoad = #False ; [ZC-LoadFast] 19/12/2026 no Quick Help while a project loads (~45 ms each); do not update quickhelp when in debugger mode
+          If *ActiveSource\IsCode And selStart = selEnd And SendEditorMessage(#SCI_GETREADONLY, 0, 0) = 0 And giZCBulkLoad = #False ; [ZC-LoadFast] 19/12/2026 no Quick Help while a project loads (~45 ms each); do not update quickhelp when in debugger mode
             giZCInQuickHelp = 1	; [ZC-ModernStatus6] added 10/12/2026 - its status text is noted (drawn centred in the modern look)
             QuickHelpFromLine(*ActiveSource\CurrentLine-1, *ActiveSource\CurrentColumnChars-1)
             giZCInQuickHelp = 0
@@ -6612,7 +6612,7 @@ CompilerIf #CompileWindows | #CompileLinux | #CompileMac
     SendEditorMessage(#SCI_MARKERADD, LineNumber-1, #MARKER_CurrentLine)  ; line background
     SendEditorMessage(#SCI_MARKERADD, LineNumber-1, #MARKER_CurrentLineSymbol)  ; marker symbol
 
-		If bZCTrace						; [ZC-Trace] the box around the line
+		If giZCTrace						; [ZC-Trace] the box around the line
 			ZC_TraceBox(LineNumber - 1)
 		EndIf
 
@@ -6623,7 +6623,7 @@ CompilerIf #CompileWindows | #CompileLinux | #CompileMac
     SendEditorMessage(#SCI_SETSEL, Position, Position)
     SendEditorMessage(#SCI_SCROLLCARET, 0, 0)
 		
-		If bZCTrace		; [ZC-TraceTop] while tracing the line is kept 5th from the top of the editor
+		If giZCTrace		; [ZC-TraceTop] while tracing the line is kept 5th from the top of the editor
 			iZCTop = SendEditorMessage(#SCI_VISIBLEFROMDOCLINE, LineNumber - 1, 0) - 4
 			If iZCTop < 0 : iZCTop = 0 : EndIf
 			SendEditorMessage(#SCI_SETFIRSTVISIBLELINE, iZCTop, 0)

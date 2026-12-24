@@ -25,7 +25,7 @@ Global NewList PreferenceCompilers.Compiler()
 ; installed, else Consolas. (LoadFont() never fails on a missing font - Windows quietly swaps in
 ; another - so look for the font file instead.)
 Procedure.s sZC_FlowFontName(sName.s = "-")
-	If sName = "-" : sName = sFlowFontName : EndIf
+	If sName = "-" : sName = gsFlowFontName : EndIf
 	If sName <> "" : ProcedureReturn sName : EndIf
 
 	CompilerIf #CompileWindows
@@ -44,14 +44,14 @@ EndProcedure
 
 ; [ZC-FlowFont] its size (10 if none was picked)
 Procedure.i iZC_FlowFontSize(iSize.i = -1)
-	If iSize = -1 : iSize = iFlowFontSize : EndIf
+	If iSize = -1 : iSize = giFlowFontSize : EndIf
 	If iSize < 6 : iSize = 10 : EndIf
 	ProcedureReturn iSize
 EndProcedure
 
 ; [ZC-FlowFont] the sample in Preferences: the font's name and size, written in that font
 Procedure ZC_ShowFlowFontSample()
-	Protected sName.s = sZC_FlowFontName(sPrefFlowFontName), iSize.i = iZC_FlowFontSize(iPrefFlowFontSize)
+	Protected sName.s = sZC_FlowFontName(gsPrefFlowFontName), iSize.i = iZC_FlowFontSize(giPrefFlowFontSize)
 
 	If LoadFont(#FONT_Preferences_CurrentFlowFont, sName, iSize)
 		SetGadgetFont(#GADGET_Preferences_CurrentFlowFont, FontID(#FONT_Preferences_CurrentFlowFont))
@@ -351,15 +351,15 @@ Procedure LoadPreferences()
   SaveProjectSettings         = ReadPreferenceLong  ("SaveSettingsMode"  , #SAVESETTINGS_EndOfFile)
   Editor_RunOnce              = ReadPreferenceLong  ("RunOnce"           , 1)
   ShowMainToolbar             = ReadPreferenceLong  ("ShowToolbar"       , 1)
-	iZCTbPos                    = ReadPreferenceLong  ("ZCToolbarPos"      , 0)	; [ZC-Toolbar] 0 = top, 1 = bottom, 2 = left, 3 = right
-	iZCTbSize                   = ReadPreferenceLong  ("ZCToolbarSize"     , 16)	; [ZC-Toolbar] icon size
-	iZCTbStyle					= ReadPreferenceLong  ("ZCToolbarStyle"    , 0)	; [ZC-TbModern] 0 = Classic, 1 = Modern
-	bZCTbText                   = ReadPreferenceLong  ("ZCToolbarText"     , 0)	; [ZC-Toolbar] text under the icons
+	giZCTbPos                   = ReadPreferenceLong  ("ZCToolbarPos"      , 0)	; [ZC-Toolbar] 0 = top, 1 = bottom, 2 = left, 3 = right
+	giZCTbSize                  = ReadPreferenceLong  ("ZCToolbarSize"     , 16)	; [ZC-Toolbar] icon size
+	giZCTbStyle					= ReadPreferenceLong  ("ZCToolbarStyle"    , 0)	; [ZC-TbModern] 0 = Classic, 1 = Modern
+	giZCTbText                  = ReadPreferenceLong  ("ZCToolbarText"     , 0)	; [ZC-Toolbar] text under the icons
 	
-	Select iZCTbSize	; [ZC-Toolbar] only these sizes
+	Select giZCTbSize	; [ZC-Toolbar] only these sizes
 		Case 16, 24, 32, 48
 		Default
-			iZCTbSize = 16
+			giZCTbSize = 16
 	EndSelect
 	
   TabLength                   = ReadPreferenceLong  ("TabLength"         , 2)
@@ -429,6 +429,10 @@ Procedure LoadPreferences()
   FilesPanelMultiline    = ReadPreferenceLong("FilesPanelMultiline", #False)
   FilesPanelCloseButtons = ReadPreferenceLong("FilesPanelCloseButtons", #True)
   FilesPanelNewButton    = ReadPreferenceLong("FilesPanelNewButton", #False)
+	giZCDualBarWide        = ReadPreferenceLong("ZCDualBarWide", 1)	; [ZC-DualBarWide]
+	giZCTabMaxRows         = ReadPreferenceLong("ZCTabMaxRows", 0)	; [ZC-TabRows]
+	giZCDualOwn            = ReadPreferenceLong("ZCDualOwn", 0)	; [ZC-DualOwn]
+	giZCDualShare          = ReadPreferenceLong("ZCDualShare", 0)	; [ZC-DualOwn2]
   
   CodeFileExtensions$ = ReadPreferenceString("CodeFileExtensions", "")
   
@@ -483,8 +487,8 @@ Procedure LoadPreferences()
   EditorFontName$   = ReadPreferenceString("EditorFontName", DefaultEditorFontName$)
   EditorFontSize    = ReadPreferenceLong  ("EditorFontSize", #DEFAULT_EditorFontSize)
   EditorFontStyle$  = ReadPreferenceString("EditorFontStyle","None")
-	sFlowFontName     = ReadPreferenceString("FlowChartFontName", "")	; [ZC-FlowFont] "" = DejaVu Sans Mono / Consolas
-	iFlowFontSize     = ReadPreferenceLong  ("FlowChartFontSize", 10)	; [ZC-FlowFont]
+	gsFlowFontName    = ReadPreferenceString("FlowChartFontName", "")	; [ZC-FlowFont] "" = DejaVu Sans Mono / Consolas
+	giFlowFontSize    = ReadPreferenceLong  ("FlowChartFontSize", 10)	; [ZC-FlowFont]
   
   CompilerIf #CompileMac
     ; While the font setting was ignored, this stored the GdkFont value because nobody ever changed it
@@ -934,16 +938,16 @@ Procedure LoadPreferences()
   FindTransparent            = ReadPreferenceLong("Transparent", 1)       ; [ZC-FindStay]
   FindProjectFiles           = ReadPreferenceLong("ProjectFiles", 0)      ; [ZC-FindProject]
 	; [ZC-FindIn] "Search in": from the old two checkboxes when it was never saved
-	iFindSearchIn = ReadPreferenceLong("SearchIn", -1)
+	giFindSearchIn = ReadPreferenceLong("SearchIn", -1)
 	
-	If iFindSearchIn < 0 Or iFindSearchIn > 3
+	If giFindSearchIn < 0 Or giFindSearchIn > 3
 		
 		If FindProjectFiles
-			iFindSearchIn = 2
+			giFindSearchIn = 2
 		ElseIf FindSelectionOnly
-			iFindSearchIn = 1
+			giFindSearchIn = 1
 		Else
-			iFindSearchIn = 0
+			giFindSearchIn = 0
 		EndIf
 		
 	EndIf
@@ -1041,15 +1045,15 @@ Procedure LoadPreferences()
     ToolsPanelWidth = 220 ; a too small stored width is not valid
   EndIf
   ToolsPanelSide             = ReadPreferenceLong("Side", 0) ; Side: 0 = Right, 1 = Left
-	iZCVarDockSide             = ReadPreferenceLong("ZCVarSide",  0)	; [ZC-VarSide] Variable panel: 0 = left, 1 = right
-	iZCVarDockWidth            = ReadPreferenceLong("ZCVarWidth", 600)	; [ZC-VarSide] its width
-	iZCVarDockOpen             = ReadPreferenceLong("ZCVarOpen",  1)	; [ZC-VarSide] open when the IDE starts
-	iZCVarDockStart            = ReadPreferenceLong("ZCVarStart", 0)	; [ZC-VarStart] 0 = as when the IDE was closed, 1 = always shown, 2 = always hidden
-	If iZCVarDockStart < 0 Or iZCVarDockStart > 2 : iZCVarDockStart = 0 : EndIf	; [ZC-VarStart] a bad value in the file
-	iZCVarCompact              = ReadPreferenceLong("ZCVarCompact", 1)	; [ZC-VarCompact] compact view (the panel's button)
-	iZCLogZone                 = ReadPreferenceLong("ZCLogZone",   0)	; [ZC-LogZone] error log: 0 = bottom, 1 = left, 2 = right
-	iZCLogWidth                = ReadPreferenceLong("ZCLogWidth",  400)	; [ZC-LogZone] its column width on a side
-	iZCLogHeight               = ReadPreferenceLong("ZCLogHeight", 200)	; [ZC-LogZone] its height under the Variable panel
+	giZCVarDockSide            = ReadPreferenceLong("ZCVarSide",  0)	; [ZC-VarSide] Variable panel: 0 = left, 1 = right
+	giZCVarDockWidth           = ReadPreferenceLong("ZCVarWidth", 600)	; [ZC-VarSide] its width
+	giZCVarDockOpen            = ReadPreferenceLong("ZCVarOpen",  1)	; [ZC-VarSide] open when the IDE starts
+	giZCVarDockStart           = ReadPreferenceLong("ZCVarStart", 0)	; [ZC-VarStart] 0 = as when the IDE was closed, 1 = always shown, 2 = always hidden
+	If giZCVarDockStart < 0 Or giZCVarDockStart > 2 : giZCVarDockStart = 0 : EndIf	; [ZC-VarStart] a bad value in the file
+	giZCVarCompact             = ReadPreferenceLong("ZCVarCompact", 1)	; [ZC-VarCompact] compact view (the panel's button)
+	giZCLogZone                = ReadPreferenceLong("ZCLogZone",   0)	; [ZC-LogZone] error log: 0 = bottom, 1 = left, 2 = right
+	giZCLogWidth               = ReadPreferenceLong("ZCLogWidth",  400)	; [ZC-LogZone] its column width on a side
+	giZCLogHeight              = ReadPreferenceLong("ZCLogHeight", 200)	; [ZC-LogZone] its height under the Variable panel
 	giZCLogTab                 = ReadPreferenceLong("ZCLogTab",       0)	; [ZC-LogTabs] changed 24/11/2026 - the tab shown last (ZCLintViewPct / ZCConsolePct went: no splits now)
 	giZCConsoleShell           = Bool(ReadPreferenceLong("ZCConsoleShell", 0) = 1)	; [ZC-Console] 0 = cmd, 1 = PowerShell
 	giZCLintFontUse            = ReadPreferenceLong  ("ZCLintFontUse",   0)	; [ZC-LintFont] the Linter notes' own font (0 = the editor's)
@@ -1435,11 +1439,11 @@ Procedure LoadPreferences()
   ;- - Debugger
   PreferenceGroup("Debugger")
   DebuggerMode               = ReadPreferenceLong("DebuggerMode", 1)
-	iZCTraceMs					= ReadPreferenceLong("ZCTraceSpeed", 500)	; [ZC-Trace] ms per line
-	bZCTraceOver				= ReadPreferenceLong("ZCTraceOver", 0)		; [ZC-Trace]
+	giZCTraceMs					= ReadPreferenceLong("ZCTraceSpeed", 500)	; [ZC-Trace] ms per line
+	giZCTraceOver				= ReadPreferenceLong("ZCTraceOver", 0)		; [ZC-Trace]
 
-	If iZCTraceMs < 50 Or iZCTraceMs > 5000		; [ZC-Trace]
-		iZCTraceMs = 500
+	If giZCTraceMs < 50 Or giZCTraceMs > 5000		; [ZC-Trace]
+		giZCTraceMs = 500
 	EndIf
 
   
@@ -1516,10 +1520,12 @@ Procedure LoadPreferences()
   iZCAutoOpenFlowChart       = ReadPreferenceLong("AutoOpenFlowChart", 0) ; [ZC-FlowAutoOpen]
   iZCLinks                   = ReadPreferenceLong("ZCLinks", 0) ; [ZC-LinksPref] off unless ticked
   iZCHoverInfo               = ReadPreferenceLong("ZCHoverInfo", 1) ; [ZC-HoverInfo] on unless unticked
-	iZCLiveCheck               = ReadPreferenceLong("ZCLiveCheck", 1)	; [ZC-LiveCheck]
-	iZCParamHint               = ReadPreferenceLong("ZCParamHint", 1)	; [ZC-ParamHint]
-	iZCChangeBars              = ReadPreferenceLong("ZCChangeBars", 1)	; [ZC-ChangeBars]
-	iZCChangeMarkBars          = ReadPreferenceLong("ZCChangeMarkBars", 1)	; [ZC-ChangeBars3]
+	giZCLiveCheck              = ReadPreferenceLong("ZCLiveCheck", 1)	; [ZC-LiveCheck]
+	giZCLiveTint               = ReadPreferenceLong("ZCLiveTint", 1)	; [ZC-LiveOpts]
+	giZCLivePulseOn            = ReadPreferenceLong("ZCLivePulse", 1)	; [ZC-LiveOpts]
+	giZCParamHint              = ReadPreferenceLong("ZCParamHint", 1)	; [ZC-ParamHint]
+	giZCChangeBars             = ReadPreferenceLong("ZCChangeBars", 1)	; [ZC-ChangeBars]
+	giZCChangeMarkBars         = ReadPreferenceLong("ZCChangeMarkBars", 1)	; [ZC-ChangeBars3]
 	iZCStructPeek		= ReadPreferenceLong("ZCStructPeek",	1)	; [ZC-Switches] added - all on unless unticked
 	iZCFuzzyComplete	= ReadPreferenceLong("ZCFuzzy",		1)	; [ZC-Switches]
 	iZCRules			= ReadPreferenceLong("ZCRules",		1)	; [ZC-Switches]
@@ -1589,10 +1595,10 @@ Procedure SavePreferences()
     WritePreferenceLong  ("SaveSettingsMode",     SaveProjectSettings)
     WritePreferenceLong  ("RunOnce",              Editor_RunOnce)
     WritePreferenceLong  ("ShowToolbar",          ShowMainToolbar)
-		WritePreferenceLong  ("ZCToolbarPos",         iZCTbPos)		; [ZC-Toolbar]
-		WritePreferenceLong  ("ZCToolbarSize",        iZCTbSize)		; [ZC-Toolbar]
-		WritePreferenceLong  ("ZCToolbarStyle",       iZCTbStyle)		; [ZC-TbModern]
-		WritePreferenceLong  ("ZCToolbarText",        bZCTbText)		; [ZC-Toolbar]
+		WritePreferenceLong  ("ZCToolbarPos",         giZCTbPos)		; [ZC-Toolbar]
+		WritePreferenceLong  ("ZCToolbarSize",        giZCTbSize)		; [ZC-Toolbar]
+		WritePreferenceLong  ("ZCToolbarStyle",       giZCTbStyle)		; [ZC-TbModern]
+		WritePreferenceLong  ("ZCToolbarText",        giZCTbText)		; [ZC-Toolbar]
     WritePreferenceLong  ("TabLength",            TabLength)
     WritePreferenceLong  ("RealTab",              RealTab)
     WritePreferenceLong  ("MemorizeCursor",       MemorizeCursor)
@@ -1633,6 +1639,10 @@ Procedure SavePreferences()
     WritePreferenceLong  ("FilesPanelMultiline",    FilesPanelMultiline)
     WritePreferenceLong  ("FilesPanelCloseButtons", FilesPanelCloseButtons)
     WritePreferenceLong  ("FilesPanelNewButton",    FilesPanelNewButton)
+		WritePreferenceLong  ("ZCDualBarWide",          giZCDualBarWide)	; [ZC-DualBarWide]
+		WritePreferenceLong  ("ZCTabMaxRows",           giZCTabMaxRows)	; [ZC-TabRows]
+		WritePreferenceLong  ("ZCDualOwn",              giZCDualOwn)	; [ZC-DualOwn]
+		WritePreferenceLong  ("ZCDualShare",            giZCDualShare)	; [ZC-DualOwn2]
     
     WritePreferenceString("CodeFileExtensions", CodeFileExtensions$)
     
@@ -1663,8 +1673,8 @@ Procedure SavePreferences()
     WritePreferenceString("EditorFontName",       EditorFontName$)
     WritePreferenceLong  ("EditorFontSize",       EditorFontSize)
     WritePreferenceString("EditorFontStyle",      EditorFontStyle$)
-		WritePreferenceString("FlowChartFontName",	sFlowFontName)	; [ZC-FlowFont]
-		WritePreferenceLong  ("FlowChartFontSize",	iFlowFontSize)	; [ZC-FlowFont]
+		WritePreferenceString("FlowChartFontName",	gsFlowFontName)	; [ZC-FlowFont]
+		WritePreferenceLong  ("FlowChartFontSize",	giFlowFontSize)	; [ZC-FlowFont]
     
     ;- - Projects
     PreferenceGroup("Projects")
@@ -1881,7 +1891,7 @@ Procedure SavePreferences()
     WritePreferenceLong  ("RegexExtended",     FindRegexExtended)   ; [ZC-Regex]
     WritePreferenceLong  ("Transparent",       FindTransparent)     ; [ZC-FindStay]
     WritePreferenceLong  ("ProjectFiles",      FindProjectFiles)    ; [ZC-FindProject]
-		WritePreferenceLong	("SearchIn",			iFindSearchIn)		; [ZC-FindIn]
+		WritePreferenceLong	("SearchIn",			giFindSearchIn)		; [ZC-FindIn]
     
     For i = 1 To FindHistorySize
       If FindSearchHistory(i) <> ""
@@ -1993,14 +2003,14 @@ Procedure SavePreferences()
     
     WritePreferenceLong  ("Width",            ToolsPanelWidth)
     WritePreferenceLong  ("Side",             ToolsPanelSide)
-		WritePreferenceLong  ("ZCVarSide",        iZCVarDockSide)		; [ZC-VarSide]
-		WritePreferenceLong  ("ZCVarWidth",       iZCVarDockWidth)	; [ZC-VarSide]
-		WritePreferenceLong  ("ZCVarOpen",        iZCVarDockOpen)		; [ZC-VarSide]
-		WritePreferenceLong  ("ZCVarStart",       iZCVarDockStart)	; [ZC-VarStart]
-		WritePreferenceLong  ("ZCVarCompact",     iZCVarCompact)		; [ZC-VarCompact]
-		WritePreferenceLong  ("ZCLogZone",        iZCLogZone)		; [ZC-LogZone]
-		WritePreferenceLong  ("ZCLogWidth",       iZCLogWidth)		; [ZC-LogZone]
-		WritePreferenceLong  ("ZCLogHeight",      iZCLogHeight)		; [ZC-LogZone]
+		WritePreferenceLong  ("ZCVarSide",        giZCVarDockSide)		; [ZC-VarSide]
+		WritePreferenceLong  ("ZCVarWidth",       giZCVarDockWidth)	; [ZC-VarSide]
+		WritePreferenceLong  ("ZCVarOpen",        giZCVarDockOpen)		; [ZC-VarSide]
+		WritePreferenceLong  ("ZCVarStart",       giZCVarDockStart)	; [ZC-VarStart]
+		WritePreferenceLong  ("ZCVarCompact",     giZCVarCompact)		; [ZC-VarCompact]
+		WritePreferenceLong  ("ZCLogZone",        giZCLogZone)		; [ZC-LogZone]
+		WritePreferenceLong  ("ZCLogWidth",       giZCLogWidth)		; [ZC-LogZone]
+		WritePreferenceLong  ("ZCLogHeight",      giZCLogHeight)		; [ZC-LogZone]
 		WritePreferenceLong  ("ZCLogTab",         giZCLogTab)		; [ZC-LogTabs] changed (was ZCLintViewPct, ZCConsolePct)
 		WritePreferenceLong  ("ZCConsoleShell",   giZCConsoleShell)	; [ZC-Console] added
 		WritePreferenceLong  ("ZCLintFontUse",    giZCLintFontUse)		; [ZC-LintFont]
@@ -2230,8 +2240,8 @@ Procedure SavePreferences()
     PreferenceComment("")
     PreferenceGroup("Debugger")
     WritePreferenceLong("DebuggerMode",     DebuggerMode)
-		WritePreferenceLong("ZCTraceSpeed",		iZCTraceMs)		; [ZC-Trace]
-		WritePreferenceLong("ZCTraceOver",		bZCTraceOver)	; [ZC-Trace]
+		WritePreferenceLong("ZCTraceSpeed",		giZCTraceMs)		; [ZC-Trace]
+		WritePreferenceLong("ZCTraceOver",		giZCTraceOver)	; [ZC-Trace]
     WritePreferenceLong("KeepErrorMarks",   DebuggerKeepErrorMarks)
     WritePreferenceLong("MemorizeWindows",  DebuggerMemorizeWindows)
     WritePreferenceLong("IsDebuggerMaximized", IsDebuggerMaximized)
@@ -2311,10 +2321,12 @@ Procedure SavePreferences()
     WritePreferenceLong("AutoOpenFlowChart",      iZCAutoOpenFlowChart) ; [ZC-FlowAutoOpen]
     WritePreferenceLong("ZCLinks",                iZCLinks) ; [ZC-LinksPref]
     WritePreferenceLong("ZCHoverInfo",            iZCHoverInfo) ; [ZC-HoverInfo]
-		WritePreferenceLong("ZCLiveCheck",            iZCLiveCheck)	; [ZC-LiveCheck]
-		WritePreferenceLong("ZCParamHint",            iZCParamHint)	; [ZC-ParamHint]
-		WritePreferenceLong("ZCChangeBars",           iZCChangeBars)	; [ZC-ChangeBars]
-		WritePreferenceLong("ZCChangeMarkBars",       iZCChangeMarkBars)	; [ZC-ChangeBars3]
+		WritePreferenceLong("ZCLiveCheck",            giZCLiveCheck)	; [ZC-LiveCheck]
+		WritePreferenceLong("ZCLiveTint",             giZCLiveTint)	; [ZC-LiveOpts]
+		WritePreferenceLong("ZCLivePulse",            giZCLivePulseOn)	; [ZC-LiveOpts]
+		WritePreferenceLong("ZCParamHint",            giZCParamHint)	; [ZC-ParamHint]
+		WritePreferenceLong("ZCChangeBars",           giZCChangeBars)	; [ZC-ChangeBars]
+		WritePreferenceLong("ZCChangeMarkBars",       giZCChangeMarkBars)	; [ZC-ChangeBars3]
 		WritePreferenceLong("ZCStructPeek",		iZCStructPeek)		; [ZC-Switches] added
 		WritePreferenceLong("ZCFuzzy",			iZCFuzzyComplete)	; [ZC-Switches]
 		WritePreferenceLong("ZCRules",			iZCRules)			; [ZC-Switches]
@@ -2352,6 +2364,21 @@ Procedure SavePreferences()
 EndProcedure
 
 
+; [ZC-TabRows] added 22/12/2026 - the row limit chosen in the combobox (No limit / 2 / 3 / 4 / 6) as a number of rows (0 = no limit)
+Procedure.i iZC_TabRowsChosen()
+	Protected iRows.i
+
+	Select GetGadgetState(#GADGET_Preferences_ZCTabMaxRows)
+		Case 1 : iRows = 2
+		Case 2 : iRows = 3
+		Case 3 : iRows = 4
+		Case 4 : iRows = 6
+		Default : iRows = 0
+	EndSelect
+
+	ProcedureReturn iRows
+EndProcedure
+
 Procedure IsPreferenceChanged()
   Protected i, TempFormSkin, TempFormSkinVersion, TempFormNotRecognized, TempPurgeMode, item
   Protected PanelTool.ToolsPanelInterface, IsOpen, match
@@ -2359,8 +2386,8 @@ Procedure IsPreferenceChanged()
   If EditorFontName$ <> PreferenceFontName$: ProcedureReturn 1: EndIf
   If EditorFontSize  <> PreferenceFontSize : ProcedureReturn 1: EndIf
   If EditorFontStyle <> PreferenceFontStyle: ProcedureReturn 1: EndIf
-	If sFlowFontName <> sPrefFlowFontName	: ProcedureReturn 1 : EndIf	; [ZC-FlowFont]
-	If iFlowFontSize <> iPrefFlowFontSize	: ProcedureReturn 1 : EndIf
+	If gsFlowFontName <> gsPrefFlowFontName	: ProcedureReturn 1 : EndIf	; [ZC-FlowFont]
+	If giFlowFontSize <> giPrefFlowFontSize	: ProcedureReturn 1 : EndIf
   
   For i = 0 To #COLOR_Last
     If Colors(i)\PrefsValue <> Colors(i)\UserValue
@@ -2429,18 +2456,18 @@ Procedure IsPreferenceChanged()
   If AutoSaveAll           <> GetGadgetState(#GADGET_Preferences_AutoSaveAll): ProcedureReturn 1: EndIf
   If Editor_RunOnce        <> GetGadgetState(#GADGET_Preferences_RunOnce): ProcedureReturn 1: EndIf
   If ShowMainToolbar       <> GetGadgetState(#GADGET_Preferences_ShowMainToolbar): ProcedureReturn 1: EndIf
-	If iZCTbPos              <> GetGadgetState(#GADGET_Preferences_ZCToolbarPos): ProcedureReturn 1: EndIf						; [ZC-Toolbar]
-	If iZCTbSize             <> Val(StringField("16,24,32,48", GetGadgetState(#GADGET_Preferences_ZCToolbarSize) + 1, ",")): ProcedureReturn 1: EndIf	; [ZC-Toolbar]
-	If iZCTbStyle			<> GetGadgetState(#GADGET_Preferences_ZCToolbarStyle): ProcedureReturn 1: EndIf	; [ZC-TbModern]
-	If bZCTbText             <> GetGadgetState(#GADGET_Preferences_ZCToolbarText): ProcedureReturn 1: EndIf						; [ZC-Toolbar]
+	If giZCTbPos             <> GetGadgetState(#GADGET_Preferences_ZCToolbarPos): ProcedureReturn 1: EndIf						; [ZC-Toolbar]
+	If giZCTbSize            <> Val(StringField("16,24,32,48", GetGadgetState(#GADGET_Preferences_ZCToolbarSize) + 1, ",")): ProcedureReturn 1: EndIf	; [ZC-Toolbar]
+	If giZCTbStyle			<> GetGadgetState(#GADGET_Preferences_ZCToolbarStyle): ProcedureReturn 1: EndIf	; [ZC-TbModern]
+	If giZCTbText            <> GetGadgetState(#GADGET_Preferences_ZCToolbarText): ProcedureReturn 1: EndIf						; [ZC-Toolbar]
   If TabLength             <> Val(GetGadgetText(#GADGET_Preferences_TabLength)): ProcedureReturn 1: EndIf
   If MemorizeCursor        <> GetGadgetState(#GADGET_Preferences_MemorizeCursor): ProcedureReturn 1: EndIf
   If iNewFileHeader        <> GetGadgetState(#GADGET_Preferences_NewFileHeader) : ProcedureReturn 1: EndIf ; [ZC-FileHeader] added
   If iFileHistory          <> GetGadgetState(#GADGET_Preferences_FileHistory)   : ProcedureReturn 1: EndIf ; [ZC-FileHistory] added
   If ToolsPanelSide        <> GetGadgetState(#GADGET_Preferences_ToolsPanelSide): ProcedureReturn 1: EndIf
-	If iZCVarDockSide        <> GetGadgetState(#GADGET_Preferences_ZCVarSide): ProcedureReturn 1: EndIf	; [ZC-VarSide]
-	If iZCVarDockStart       <> GetGadgetState(#GADGET_Preferences_ZCVarStart): ProcedureReturn 1: EndIf	; [ZC-VarStart]
-	If iZCLogZone            <> GetGadgetState(#GADGET_Preferences_ZCLogZone): ProcedureReturn 1: EndIf	; [ZC-LogZone]
+	If giZCVarDockSide       <> GetGadgetState(#GADGET_Preferences_ZCVarSide): ProcedureReturn 1: EndIf	; [ZC-VarSide]
+	If giZCVarDockStart      <> GetGadgetState(#GADGET_Preferences_ZCVarStart): ProcedureReturn 1: EndIf	; [ZC-VarStart]
+	If giZCLogZone           <> GetGadgetState(#GADGET_Preferences_ZCLogZone): ProcedureReturn 1: EndIf	; [ZC-LogZone]
   If FindHistorySize       <> Val(GetGadgetText(#GADGET_Preferences_FindHistorySize)): ProcedureReturn 1: EndIf
   If AlwaysHideLog         <> GetGadgetState(#GADGET_Preferences_AlwaysHideLog): ProcedureReturn 1: EndIf
   If OptionDebugger        <> GetGadgetState(#GADGET_Preferences_Debugger): ProcedureReturn 1: EndIf
@@ -2503,10 +2530,12 @@ Procedure IsPreferenceChanged()
   If iZCAutoOpenFlowChart      <> GetGadgetState(#GADGET_Preferences_FlowChartOpen): ProcedureReturn 1: EndIf ; [ZC-FlowAutoOpen]
   If iZCLinks                  <> GetGadgetState(#GADGET_Preferences_ZCLinks): ProcedureReturn 1: EndIf ; [ZC-LinksPref]
   If iZCHoverInfo              <> GetGadgetState(#GADGET_Preferences_ZCHoverInfo): ProcedureReturn 1: EndIf ; [ZC-HoverInfo]
-	If iZCLiveCheck              <> GetGadgetState(#GADGET_Preferences_ZCLiveCheck): ProcedureReturn 1: EndIf	; [ZC-LiveCheck]
-	If iZCParamHint              <> GetGadgetState(#GADGET_Preferences_ZCParamHint): ProcedureReturn 1: EndIf	; [ZC-ParamHint]
-	If iZCChangeBars             <> GetGadgetState(#GADGET_Preferences_ZCChangeBars): ProcedureReturn 1: EndIf	; [ZC-ChangeBars]
-	If iZCChangeMarkBars         <> GetGadgetState(#GADGET_Preferences_ZCChangeMarkBars): ProcedureReturn 1: EndIf	; [ZC-ChangeBars3]
+	If giZCLiveCheck             <> GetGadgetState(#GADGET_Preferences_ZCLiveCheck): ProcedureReturn 1: EndIf	; [ZC-LiveCheck]
+	If giZCLiveTint              <> GetGadgetState(#GADGET_Preferences_ZCLiveTint): ProcedureReturn 1: EndIf	; [ZC-LiveOpts]
+	If giZCLivePulseOn           <> GetGadgetState(#GADGET_Preferences_ZCLivePulse): ProcedureReturn 1: EndIf	; [ZC-LiveOpts]
+	If giZCParamHint             <> GetGadgetState(#GADGET_Preferences_ZCParamHint): ProcedureReturn 1: EndIf	; [ZC-ParamHint]
+	If giZCChangeBars            <> GetGadgetState(#GADGET_Preferences_ZCChangeBars): ProcedureReturn 1: EndIf	; [ZC-ChangeBars]
+	If giZCChangeMarkBars        <> GetGadgetState(#GADGET_Preferences_ZCChangeMarkBars): ProcedureReturn 1: EndIf	; [ZC-ChangeBars3]
 	If iZCStructPeek		<> GetGadgetState(#GADGET_Preferences_ZCStructPeek)	: ProcedureReturn 1 : EndIf	; [ZC-Switches] added
 	If iZCFuzzyComplete	<> GetGadgetState(#GADGET_Preferences_ZCFuzzy)		: ProcedureReturn 1 : EndIf	; [ZC-Switches]
 	If iZCRules			<> GetGadgetState(#GADGET_Preferences_ZCRules)		: ProcedureReturn 1 : EndIf	; [ZC-Switches]
@@ -2545,6 +2574,10 @@ Procedure IsPreferenceChanged()
   If FilesPanelMultiline       <> GetGadgetState(#GADGET_Preferences_FilesPanelMultiline): ProcedureReturn 1: EndIf
   If FilesPanelCloseButtons    <> GetGadgetState(#GADGET_Preferences_FilesPanelCloseButtons): ProcedureReturn 1: EndIf
   If FilesPanelNewButton       <> GetGadgetState(#GADGET_Preferences_FilesPanelNewButton): ProcedureReturn 1: EndIf
+	If giZCDualBarWide           <> GetGadgetState(#GADGET_Preferences_ZCDualBarWide): ProcedureReturn 1: EndIf	; [ZC-DualBarWide]
+	If giZCTabMaxRows            <> iZC_TabRowsChosen(): ProcedureReturn 1: EndIf	; [ZC-TabRows]
+	If giZCDualOwn               <> GetGadgetState(#GADGET_Preferences_ZCDualOwn): ProcedureReturn 1: EndIf	; [ZC-DualOwn]
+	If giZCDualShare             <> GetGadgetState(#GADGET_Preferences_ZCDualShare): ProcedureReturn 1: EndIf	; [ZC-DualOwn2]
   If UpdateCheckInterval       <> GetGadgetState(#GADGET_Preferences_UpdateCheckInterval): ProcedureReturn 1: EndIf
   If UpdateCheckVersions       <> GetGadgetState(#GADGET_Preferences_UpdateCheckVersions): ProcedureReturn 1: EndIf
   If CodeFileExtensions$       <> GetGadgetText(#GADGET_Preferences_CodeFileExtensions): ProcedureReturn 1: EndIf
@@ -3006,8 +3039,8 @@ Procedure ApplyPreferences()
   EditorFontName$ = PreferenceFontName$
   EditorFontSize  = PreferenceFontSize
   EditorFontStyle = PreferenceFontStyle
-	sFlowFontName	= sPrefFlowFontName	; [ZC-FlowFont] used the next time the flow chart opens
-	iFlowFontSize	= iPrefFlowFontSize
+	gsFlowFontName	= gsPrefFlowFontName	; [ZC-FlowFont] used the next time the flow chart opens
+	giFlowFontSize	= giPrefFlowFontSize
   
   For i = 0 To #COLOR_Last
     Colors(i)\UserValue = Colors(i)\PrefsValue
@@ -3067,25 +3100,25 @@ Procedure ApplyPreferences()
   AutoSaveAll           = GetGadgetState(#GADGET_Preferences_AutoSaveAll)
   Editor_RunOnce        = GetGadgetState(#GADGET_Preferences_RunOnce)
   ShowMainToolbar       = GetGadgetState(#GADGET_Preferences_ShowMainToolbar)
-	iZCTbPos              = GetGadgetState(#GADGET_Preferences_ZCToolbarPos)								; [ZC-Toolbar] (the toolbar is built again further down)
-	iZCTbSize             = Val(StringField("16,24,32,48", GetGadgetState(#GADGET_Preferences_ZCToolbarSize) + 1, ","))	; [ZC-Toolbar]
-	iZCTbStyle			= GetGadgetState(#GADGET_Preferences_ZCToolbarStyle)	; [ZC-TbModern]
-	bZCTbText             = GetGadgetState(#GADGET_Preferences_ZCToolbarText)								; [ZC-Toolbar]
+	giZCTbPos             = GetGadgetState(#GADGET_Preferences_ZCToolbarPos)								; [ZC-Toolbar] (the toolbar is built again further down)
+	giZCTbSize            = Val(StringField("16,24,32,48", GetGadgetState(#GADGET_Preferences_ZCToolbarSize) + 1, ","))	; [ZC-Toolbar]
+	giZCTbStyle			= GetGadgetState(#GADGET_Preferences_ZCToolbarStyle)	; [ZC-TbModern]
+	giZCTbText            = GetGadgetState(#GADGET_Preferences_ZCToolbarText)								; [ZC-Toolbar]
   TabLength             = Val(GetGadgetText(#GADGET_Preferences_TabLength))
   MemorizeCursor        = GetGadgetState(#GADGET_Preferences_MemorizeCursor)
   iNewFileHeader        = GetGadgetState(#GADGET_Preferences_NewFileHeader) ; [ZC-FileHeader] added
   iFileHistory          = GetGadgetState(#GADGET_Preferences_FileHistory)   ; [ZC-FileHistory] added
   ToolsPanelSide        = GetGadgetState(#GADGET_Preferences_ToolsPanelSide)
 	
-	If iZCVarDockSide <> GetGadgetState(#GADGET_Preferences_ZCVarSide)	; [ZC-VarSide] moved to the other side:
-		iZCVarDockSide = GetGadgetState(#GADGET_Preferences_ZCVarSide)	; [ZC-VarSide]
+	If giZCVarDockSide <> GetGadgetState(#GADGET_Preferences_ZCVarSide)	; [ZC-VarSide] moved to the other side:
+		giZCVarDockSide = GetGadgetState(#GADGET_Preferences_ZCVarSide)	; [ZC-VarSide]
 		; [ZC-PanelSwap] no ResizeMainWindow() here any more: ToolsPanelSide is already the new side but the panel isn't
 		; swapped yet (ToolsPanel_Update() does that), so a layout now set the panel's width on the wrong side - it got the
 		; editor's width. UpdateMainWindow() at the end of ApplyPreferences() lays the window out once everything is in.
 	EndIf																; [ZC-VarSide]
 	
-	iZCVarDockStart = GetGadgetState(#GADGET_Preferences_ZCVarStart)	; [ZC-VarStart] used at the next start
-	If iZCVarDockStart < 0 : iZCVarDockStart = 0 : EndIf				; [ZC-VarStart] nothing chosen
+	giZCVarDockStart = GetGadgetState(#GADGET_Preferences_ZCVarStart)	; [ZC-VarStart] used at the next start
+	If giZCVarDockStart < 0 : giZCVarDockStart = 0 : EndIf				; [ZC-VarStart] nothing chosen
 	
 	iZCLogZoneWanted = GetGadgetState(#GADGET_Preferences_ZCLogZone)	; [ZC-LogZone] moved at the end (after a Tools panel side change is in)
 	
@@ -3179,10 +3212,32 @@ Procedure ApplyPreferences()
   iZCAutoOpenFlowChart      = GetGadgetState(#GADGET_Preferences_FlowChartOpen) ; [ZC-FlowAutoOpen]
   iZCLinks                  = GetGadgetState(#GADGET_Preferences_ZCLinks) ; [ZC-LinksPref]
   iZCHoverInfo              = GetGadgetState(#GADGET_Preferences_ZCHoverInfo) ; [ZC-HoverInfo]
-	iZCLiveCheck              = GetGadgetState(#GADGET_Preferences_ZCLiveCheck)	; [ZC-LiveCheck]
-	iZCParamHint              = GetGadgetState(#GADGET_Preferences_ZCParamHint)	; [ZC-ParamHint]
-	iZCChangeBars             = GetGadgetState(#GADGET_Preferences_ZCChangeBars)	; [ZC-ChangeBars] (files opened from now on)
-	iZCChangeMarkBars         = GetGadgetState(#GADGET_Preferences_ZCChangeMarkBars)	; [ZC-ChangeBars3] (files opened from now on)
+	giZCLiveCheck             = GetGadgetState(#GADGET_Preferences_ZCLiveCheck)	; [ZC-LiveCheck]
+	giZCLiveTint              = GetGadgetState(#GADGET_Preferences_ZCLiveTint)	; [ZC-LiveOpts]
+	giZCLivePulseOn           = GetGadgetState(#GADGET_Preferences_ZCLivePulse)	; [ZC-LiveOpts]
+
+	CompilerIf #ZC_LiveCheck	; [ZC-LiveOpts] the tint switched off (or Live check): it goes from every open file now
+
+		If giZCLiveTint = 0 Or giZCLiveCheck = 0
+			PushListPosition(FileList())
+
+			ForEach FileList()
+
+				If FileList()\IsCode And FileList()\EditorGadget
+					ScintillaSendMessage(FileList()\EditorGadget, #SCI_SETINDICATORCURRENT, #INDICATOR_ZCLiveLine)
+					ScintillaSendMessage(FileList()\EditorGadget, #SCI_INDICATORCLEARRANGE, 0, ScintillaSendMessage(FileList()\EditorGadget, #SCI_GETLENGTH))
+				EndIf
+
+			Next
+
+			PopListPosition(FileList())
+		EndIf
+
+	CompilerEndIf
+
+	giZCParamHint             = GetGadgetState(#GADGET_Preferences_ZCParamHint)	; [ZC-ParamHint]
+	giZCChangeBars            = GetGadgetState(#GADGET_Preferences_ZCChangeBars)	; [ZC-ChangeBars] (files opened from now on)
+	giZCChangeMarkBars        = GetGadgetState(#GADGET_Preferences_ZCChangeMarkBars)	; [ZC-ChangeBars3] (files opened from now on)
 	iZCStructPeek		= GetGadgetState(#GADGET_Preferences_ZCStructPeek)	; [ZC-Switches] added
 	iZCFuzzyComplete	= GetGadgetState(#GADGET_Preferences_ZCFuzzy)		; [ZC-Switches]
 	iZCRules			= GetGadgetState(#GADGET_Preferences_ZCRules)		; [ZC-Switches]
@@ -3250,6 +3305,19 @@ Procedure ApplyPreferences()
   FilesPanelMultiline       = GetGadgetState(#GADGET_Preferences_FilesPanelMultiline)
   FilesPanelCloseButtons    = GetGadgetState(#GADGET_Preferences_FilesPanelCloseButtons)
   FilesPanelNewButton       = GetGadgetState(#GADGET_Preferences_FilesPanelNewButton)
+
+	giZCTabMaxRows = iZC_TabRowsChosen()	; [ZC-TabRows] (the tab bar gets it in the files panel update after Apply)
+	giZCDualShare = GetGadgetState(#GADGET_Preferences_ZCDualShare)	; [ZC-DualOwn2] used the next time split view starts
+	If giZCDualOwn <> GetGadgetState(#GADGET_Preferences_ZCDualOwn)	; [ZC-DualOwn] changed: split view laid out again (its tab bars made again)
+		giZCDualOwn = GetGadgetState(#GADGET_Preferences_ZCDualOwn)
+		UpdateSourceContainer()
+	EndIf
+
+	If giZCDualBarWide <> GetGadgetState(#GADGET_Preferences_ZCDualBarWide)	; [ZC-DualBarWide] changed: the split view laid out again
+		giZCDualBarWide = GetGadgetState(#GADGET_Preferences_ZCDualBarWide)
+		UpdateSourceContainer()
+	EndIf
+
   UpdateCheckInterval       = GetGadgetState(#GADGET_Preferences_UpdateCheckInterval)
   UpdateCheckVersions       = GetGadgetState(#GADGET_Preferences_UpdateCheckVersions)
   CodeFileExtensions$       = GetGadgetText(#GADGET_Preferences_CodeFileExtensions)
@@ -3855,7 +3923,7 @@ Procedure ApplyPreferences()
   
 	
 	; [ZC-LogZone] the error log to its new zone, now that everything else (Tools panel side...) is applied
-	If iZCLogZoneWanted <> -1 And iZCLogZoneWanted <> iZCLogZone
+	If iZCLogZoneWanted <> -1 And iZCLogZoneWanted <> giZCLogZone
 		ZC_LogZone_Set(iZCLogZoneWanted)
 	EndIf
 	
@@ -4072,10 +4140,10 @@ Procedure OpenPreferencesWindow()
   
   SetGadgetState(#GADGET_Preferences_EnableMenuIcons, EnableMenuIcons)
   SetGadgetState(#GADGET_Preferences_ShowMainToolbar, ShowMainToolbar)
-	SetGadgetState(#GADGET_Preferences_ZCToolbarPos,  iZCTbPos)										; [ZC-Toolbar]
-	SetGadgetState(#GADGET_Preferences_ZCToolbarSize, FindString("16243248", Str(iZCTbSize)) / 2)	; [ZC-Toolbar] 16=0, 24=1, 32=2, 48=3
-	SetGadgetState(#GADGET_Preferences_ZCToolbarStyle, iZCTbStyle)	; [ZC-TbModern]
-	SetGadgetState(#GADGET_Preferences_ZCToolbarText, bZCTbText)										; [ZC-Toolbar]
+	SetGadgetState(#GADGET_Preferences_ZCToolbarPos,  giZCTbPos)										; [ZC-Toolbar]
+	SetGadgetState(#GADGET_Preferences_ZCToolbarSize, FindString("16243248", Str(giZCTbSize)) / 2)	; [ZC-Toolbar] 16=0, 24=1, 32=2, 48=3
+	SetGadgetState(#GADGET_Preferences_ZCToolbarStyle, giZCTbStyle)	; [ZC-TbModern]
+	SetGadgetState(#GADGET_Preferences_ZCToolbarText, giZCTbText)										; [ZC-Toolbar]
   
   If EnableAccessibility
     DisableGadget(#GADGET_Preferences_EnableMenuIcons, #True) ; forced off in accessibility mode
@@ -4122,6 +4190,24 @@ Procedure OpenPreferencesWindow()
   SetGadgetState(#GADGET_Preferences_FilesPanelMultiline, FilesPanelMultiline)
   SetGadgetState(#GADGET_Preferences_FilesPanelCloseButtons, FilesPanelCloseButtons)
   SetGadgetState(#GADGET_Preferences_FilesPanelNewButton, FilesPanelNewButton)
+	SetGadgetState(#GADGET_Preferences_ZCDualBarWide, giZCDualBarWide)	; [ZC-DualBarWide]
+	SetGadgetState(#GADGET_Preferences_ZCDualOwn, giZCDualOwn)	; [ZC-DualOwn]
+	SetGadgetState(#GADGET_Preferences_ZCDualShare, giZCDualShare)	; [ZC-DualOwn2]
+	DisableGadget(#GADGET_Preferences_ZCDualShare, Bool(giZCDualOwn = 0))	; [ZC-DualOwn2] only with each view its own files
+	ClearGadgetItems(#GADGET_Preferences_ZCTabMaxRows)	; [ZC-TabRows] No limit / 2 / 3 / 4 / 6
+	AddGadgetItem(#GADGET_Preferences_ZCTabMaxRows, -1, Language("Preferences", "ZCTabRowsNone"))
+	AddGadgetItem(#GADGET_Preferences_ZCTabMaxRows, -1, "2")
+	AddGadgetItem(#GADGET_Preferences_ZCTabMaxRows, -1, "3")
+	AddGadgetItem(#GADGET_Preferences_ZCTabMaxRows, -1, "4")
+	AddGadgetItem(#GADGET_Preferences_ZCTabMaxRows, -1, "6")
+	Select giZCTabMaxRows
+		Case 2 : SetGadgetState(#GADGET_Preferences_ZCTabMaxRows, 1)
+		Case 3 : SetGadgetState(#GADGET_Preferences_ZCTabMaxRows, 2)
+		Case 4 : SetGadgetState(#GADGET_Preferences_ZCTabMaxRows, 3)
+		Case 6 : SetGadgetState(#GADGET_Preferences_ZCTabMaxRows, 4)
+		Default : SetGadgetState(#GADGET_Preferences_ZCTabMaxRows, 0)
+	EndSelect
+	DisableGadget(#GADGET_Preferences_ZCTabMaxRows, Bool(FilesPanelMultiline = 0))	; only with several rows
   
   SetGadgetText(#GADGET_Preferences_CodeFileExtensions, CodeFileExtensions$)
   
@@ -4139,8 +4225,8 @@ Procedure OpenPreferencesWindow()
     SetGadgetFont(#GADGET_Preferences_CurrentFont, FontID(#FONT_Preferences_CurrentFont))
   EndIf
 	ZC_ShowEditorFontText()				; [ZC-FontSample]
-	sPrefFlowFontName	= sFlowFontName	; [ZC-FlowFont]
-	iPrefFlowFontSize	= iFlowFontSize
+	gsPrefFlowFontName	= gsFlowFontName	; [ZC-FlowFont]
+	giPrefFlowFontSize	= giFlowFontSize
 	ZC_ShowFlowFontSample()
   
   ; the mac does not allow font changes yet
@@ -4544,10 +4630,14 @@ Procedure OpenPreferencesWindow()
   SetGadgetState(#GADGET_Preferences_FlowChartOpen, iZCAutoOpenFlowChart) ; [ZC-FlowAutoOpen]
   SetGadgetState(#GADGET_Preferences_ZCLinks, iZCLinks) ; [ZC-LinksPref]
   SetGadgetState(#GADGET_Preferences_ZCHoverInfo, iZCHoverInfo) ; [ZC-HoverInfo]
-	SetGadgetState(#GADGET_Preferences_ZCLiveCheck,	iZCLiveCheck)	; [ZC-LiveCheck]
-	SetGadgetState(#GADGET_Preferences_ZCParamHint,	iZCParamHint)	; [ZC-ParamHint]
-	SetGadgetState(#GADGET_Preferences_ZCChangeBars,	iZCChangeBars)	; [ZC-ChangeBars]
-	SetGadgetState(#GADGET_Preferences_ZCChangeMarkBars,	iZCChangeMarkBars)	; [ZC-ChangeBars3]
+	SetGadgetState(#GADGET_Preferences_ZCLiveCheck,	giZCLiveCheck)	; [ZC-LiveCheck]
+	SetGadgetState(#GADGET_Preferences_ZCLiveTint,	giZCLiveTint)		; [ZC-LiveOpts]
+	SetGadgetState(#GADGET_Preferences_ZCLivePulse,	giZCLivePulseOn)	; [ZC-LiveOpts]
+	DisableGadget(#GADGET_Preferences_ZCLiveTint,	Bool(giZCLiveCheck = 0))						; [ZC-LiveOpts] greyed out with Live check off
+	DisableGadget(#GADGET_Preferences_ZCLivePulse,	Bool(giZCLiveCheck = 0 Or giZCLiveTint = 0))	; [ZC-LiveOpts] ... or the tint off
+	SetGadgetState(#GADGET_Preferences_ZCParamHint,	giZCParamHint)	; [ZC-ParamHint]
+	SetGadgetState(#GADGET_Preferences_ZCChangeBars,	giZCChangeBars)	; [ZC-ChangeBars]
+	SetGadgetState(#GADGET_Preferences_ZCChangeMarkBars,	giZCChangeMarkBars)	; [ZC-ChangeBars3]
 	SetGadgetState(#GADGET_Preferences_ZCStructPeek,	iZCStructPeek)		; [ZC-Switches] added
 	SetGadgetState(#GADGET_Preferences_ZCFuzzy,			iZCFuzzyComplete)	; [ZC-Switches]
 	SetGadgetState(#GADGET_Preferences_ZCRules,			iZCRules)			; [ZC-Switches]
@@ -4718,9 +4808,9 @@ Procedure OpenPreferencesWindow()
   EndIf
   
   SetGadgetState(#GADGET_Preferences_ToolsPanelSide, ToolsPanelSide)
-	SetGadgetState(#GADGET_Preferences_ZCVarSide, iZCVarDockSide)	; [ZC-VarSide]
-	SetGadgetState(#GADGET_Preferences_ZCVarStart, iZCVarDockStart)	; [ZC-VarStart]
-	SetGadgetState(#GADGET_Preferences_ZCLogZone, iZCLogZone)		; [ZC-LogZone]
+	SetGadgetState(#GADGET_Preferences_ZCVarSide, giZCVarDockSide)	; [ZC-VarSide]
+	SetGadgetState(#GADGET_Preferences_ZCVarStart, giZCVarDockStart)	; [ZC-VarStart]
+	SetGadgetState(#GADGET_Preferences_ZCLogZone, giZCLogZone)		; [ZC-LogZone]
   SetGadgetText(#GADGET_Preferences_ToolsPanelDelay, Str(ToolsPanelHideDelay))
   
   CompilerIf #CompileWindows = 0
@@ -5962,9 +6052,9 @@ Procedure PreferencesWindowEvents(EventID)
         
 			Case #GADGET_Preferences_SelectFlowFont												; [ZC-FlowFont] added
 
-				If iZC_FontPick(sZC_FlowFontName(sPrefFlowFontName), iZC_FlowFontSize(iPrefFlowFontSize), 0, 0, 0, #ZC_FP_Code) And sZC_FontPickName() <> ""	; [ZC-FontPick] our font window (was FontRequester())
-					sPrefFlowFontName	= sZC_FontPickName()	; [ZC-FontPick] (was SelectedFont...())
-					iPrefFlowFontSize	= iZC_FontPickSize()	; [ZC-FontPick] (was SelectedFont...())
+				If iZC_FontPick(sZC_FlowFontName(gsPrefFlowFontName), iZC_FlowFontSize(giPrefFlowFontSize), 0, 0, 0, #ZC_FP_Code) And sZC_FontPickName() <> ""	; [ZC-FontPick] our font window (was FontRequester())
+					gsPrefFlowFontName	= sZC_FontPickName()	; [ZC-FontPick] (was SelectedFont...())
+					giPrefFlowFontSize	= iZC_FontPickSize()	; [ZC-FontPick] (was SelectedFont...())
 					ZC_ShowFlowFontSample()
 				EndIf
 
@@ -6271,6 +6361,16 @@ Procedure PreferencesWindowEvents(EventID)
 
 				ZC_ShowFontSamples()	; [ZC-FontSample]
 
+			Case #GADGET_Preferences_ZCDualOwn	; [ZC-DualOwn2] added 22/12/2026 - sharing the files only means something with each view its own files
+				DisableGadget(#GADGET_Preferences_ZCDualShare, Bool(GetGadgetState(#GADGET_Preferences_ZCDualOwn) = 0))
+
+			Case #GADGET_Preferences_FilesPanelMultiline	; [ZC-TabRows] added 22/12/2026 - the row limit only means something with several rows
+				DisableGadget(#GADGET_Preferences_ZCTabMaxRows, Bool(GetGadgetState(#GADGET_Preferences_FilesPanelMultiline) = 0))
+
+			Case #GADGET_Preferences_ZCLiveCheck, #GADGET_Preferences_ZCLiveTint	; [ZC-LiveOpts] added 22/12/2026 - the tint and pulse greyed out when they can't apply
+				DisableGadget(#GADGET_Preferences_ZCLiveTint,	Bool(GetGadgetState(#GADGET_Preferences_ZCLiveCheck) = 0))
+				DisableGadget(#GADGET_Preferences_ZCLivePulse,	Bool(GetGadgetState(#GADGET_Preferences_ZCLiveCheck) = 0 Or GetGadgetState(#GADGET_Preferences_ZCLiveTint) = 0))
+
 			Case #GADGET_Preferences_ZCLintFontUse		; [ZC-LintFont]
 				DisableGadget(#GADGET_Preferences_ZCLintFontSelect, Bool(GetGadgetState(#GADGET_Preferences_ZCLintFontUse) = 0))
 				ZC_ShowFontSamples()	; [ZC-FontSample]
@@ -6366,8 +6466,8 @@ Procedure PreferencesWindowEvents(EventID)
 							ZC_ShowEditorFontText()
 						EndIf
 
-						sPrefFlowFontName	= sZCAllName
-						iPrefFlowFontSize	= iZCAllSize
+						gsPrefFlowFontName	= sZCAllName
+						giPrefFlowFontSize	= iZCAllSize
 						ZC_ShowFlowFontSample()
 					EndIf
 

@@ -4029,3 +4029,167 @@ grows with it. ZCTbFont* prefs, ZC_TB_FontChanged() / ZC_TB_Measure() in ZC_Tool
 [ZC-FontsAll] (02/12/2026) "Global font - every row (ticked: Code too)": the first row of the list; its Select Font gives one font
 and size to every row (and ticks them), the Code rows only when ticked. Nothing changes until OK / Apply.
 
+
+E-PBIde 1.2.7 Beta (in progress)
+--------------------------------
+
+[ZC-ProjClose] (22/12/2026) Close in the project menu (Project Files list on the project tab, and the Project panel):
+closes every selected file that is open (the list allows many: Ctrl / Shift+click; in the panel a folder closes its
+open files). Unsaved files are asked about first, like Close All - Cancel closes none. The active tab closes last and
+the others close with bZCBulkClose, so the panels refresh once. Common.pb (#MENU_ProjectPanel_Close), UserInterface.pb,
+Language.pb ("PanelClose"), ProjectPanel.pb.
+
+[ZC-RenameScope] (22/12/2026) Rename Symbol (Ctrl+Alt+R) has one window in place of the input box and the
+"Rename in N places, M files?" box (asked for on the forum: it only said how many files, not which). It shows the new
+name, "All files of the program" / "This file only", and every file it will change - places in each, open or not,
+its folder - with a tick box each, so a file can be left out. The note under it says what is left alone (strings,
+comments) and the $ note of [ZC-DollarToS] as the name is typed. The rename itself is as before, only in the ticked
+files. ZC_Navigate.pb (sZC_Nav_RenameNote, ZC_NavRename), ZC_Navigate.xml ("rename" window), ZC_Version.pbi (Navigate 17).
+
+[ZC-RenameRescan] (22/12/2026) After Rename Symbol every changed file is read again at once (FullSourceScan +
+UpdateFolding, then the Procedures list and Variable panel), as Replace All does. The IDE only re-reads a file as
+it is typed in, so renaming back (or Find References) right after found the new name in the current file only.
+ZC_Navigate.pb.
+
+[ZC-LiveInclude] (22/12/2026) Live check in include files (the 1.2.6 known issue): the file is checked on its own,
+so the constants, structures and procedures made in the main file or other includes were reported as "not found".
+A source counts as an include when its main file option is set, it is a .pbi, or it is in the project and no target
+compiles it (bZC_Live_IsInclude); then messages with "not found" or "is not a function, array, list, map or macro"
+are not marked (bZC_Live_Missing). Real syntax errors still are. The compiler stops at its first error, so a syntax
+error after such a line is only seen once that line is gone. ZC_LiveAssist.pb, ZC_Version.pbi (LiveCheck 4).
+
+[ZC-LiveLoud] (22/12/2026) The Live check error was a 1 px wavy line - easy to miss on the dark editor. Now the
+wavy line is 2.5 px (SCI_INDICSETSTROKEWIDTH, scaled for the screen) and brighter red, the whole line gets a soft
+red tint behind the text (#INDICATOR_ZCLiveLine = 20, INDIC_FULLBOX, under the text), and when a new error appears
+the tint pulses strong / soft 3 times (#TIMER_ZCLivePulse, 170 ms each half) then stays soft. Both go when the error
+is fixed. Common.pb, UserInterface.pb (the timer), ZC_LiveAssist.pb (ZC_Live_PulseStart / Stop / Pulse, Setup, Done),
+ZC_Version.pbi (LiveCheck 5).
+
+[ZC-LiveOpts] (22/12/2026) Preferences > Editor, under "Live error check": "Red tint behind the error line" and
+"Pulse the tint when a new error appears" (both on; ZCLiveTint / ZCLivePulse in the prefs, iZCLiveTint /
+iZCLivePulseOn). Greyed out with Live check off, the pulse also with the tint off. Apply with the tint off clears it
+from every open file. The thicker wavy line always stays. Common.pb, Language.pb, dialogs/Preferences.xml,
+Preferences.pb (read, write, compare, apply, show, the greying), ZC_LiveAssist.pb, ZC_Version.pbi (LiveCheck 6).
+
+[ZC-PrefGroups] (22/12/2026) Preferences > Editor: our options had all piled into the one Editor box. Now in boxes of
+their own - While typing (Live check + tint + pulse, parameter hints, AutoComplete close matches, multi-cursor, change
+marks), Mouse and links (hover info + structure fields, web links, colour values), Linter (+ bulb size, check when
+typing pauses), Minimap and panels (minimap + its options, procedure in the status bar, Procedures preview, hide the
+log). Sub-options indented. "... and list the fields of a structured variable" moved under the hover option (it sat
+under Change marks). The same gadgets, only moved. dialogs/Preferences.xml, Language.pb (4 box titles).
+
+[ZC-LiveStop] (22/12/2026) An include file checked on its own stops at the first thing made in another file
+([ZC-LiveInclude] ignores that error, and the compiler goes no further) - so Live check said nothing and looked broken.
+Now the status bar says, in grey, "Live check: checked up to line N - the rest uses things made in another file"
+(only when it changes), and resting the mouse on line N shows what wasn't found. No red mark, no tint, no pulse.
+ZC_LiveAssist.pb (ZC_Live_Done, bZC_Live_Hover, #ZC_Live_TextGrey), ZC_Version.pbi (LiveCheck 7).
+
+[ZC-DualBarWide] (22/12/2026) In split view the file tab bar covered only the left view, so with many files it needed
+twice the rows (10 rows for 76 files on a 4K screen). Now it goes across both views (giZCDualBarWide, on; Preferences >
+Editor > File selection "In split view, the file tabs go across both views"): the divider starts under it, and the
+right view's tab (one row high: the bar's height / its rows) sits under it on the right, the right editor below. Off =
+as before. ZC_DualView.pb (DualView_TabBarWidth, DualView_Layout, the divider drag), Common.pb, Language.pb,
+dialogs/Preferences.xml, Preferences.pb, ZC_Version.pbi (DualView 3).
+
+[ZC-TabRows] (22/12/2026) Multi-row file tabs can be held to at most 2, 3, 4 or 6 rows (giZCTabMaxRows, 0 = no limit,
+the default; Preferences > Editor > File selection, under "Display multiple rows"). TabBarGadget.pbi: after the rows
+are worked out, only a window of \ZCMaxRows rows is shown - the items are renumbered from the window's first row and
+the others made not Visible, so drawing, hit tests and the gadget's height see only those rows; a newly selected tab
+is brought into the window; the mouse wheel over the tabs moves the window (and then does not also change the tab).
+With a limit the list button (#TabBarGadget_PopupButton, the IDE's list of all files) is on in multi-row mode too.
+Common.pb, Language.pb, dialogs/Preferences.xml, Preferences.pb (iZC_TabRowsChosen), UserInterface.pb
+(ZC_TabRows_Apply, the list button), TabBarGadget.pbi.
+
+[ZC-DualOwn] (22/12/2026, round 1) Split view where each view keeps its own files (giZCDualOwn, off; Preferences >
+Editor > File selection). SourceFile\ZCSide (1 = the right view's group). The main tab bar keeps every file - a tab's
+number is still its file's number everywhere - and the right group's tabs are hidden in it (TabBarGadget.pbi: item
+\ZCHidden, no width, not drawn, not clickable; ZC_SetTabBarGadgetItemHidden()). The right view has its own tab bar
+(#GADGET_DualTabs, in place of the header), rebuilt from the group when its names / colours / the file shown change
+(DualView_OwnRefresh). A file chosen from the right group goes into the right view (DualView_BeforeActivate); a
+left tab dragged onto the right view joins that group (as before, DualView_MoveToRight), a right tab dragged onto
+the left view goes back (DualView_OwnToLeft); closing a view's file shows another of its group
+(DualView_SourceClosed); single view puts every file back. Not yet: new files' side, sharing the files when split
+view starts, Ctrl+Tab skipping hidden tabs. ZC_DualView.pb, TabBarGadget.pbi, UserInterface.pb, Common.pb,
+Language.pb, dialogs/Preferences.xml, Preferences.pb, ZC_Version.pbi (DualView 4).
+
+[ZC-LintFred] (22/12/2026) Fred asked on the forum why the Linter warns about FreeMap() and co. He's right: lists,
+maps and arrays are freed by PureBasic (at the end, or a Protected one when its procedure returns), so they are never
+leaks - sZC_Rules_Freer() gives "" for NewList / NewMap / Dim. Also no [Leak] for objects made with a constant number
+(LoadFont(#FONT_Code, ...): making it again frees the old one) or for #PB_Any objects made in the main code (made
+once, they live as long as the program). [Leak] stays for memory blocks and #PB_Any objects made inside procedures and
+not freed there. The Garbage Cleaner follows (it takes the [Leak] notes). ZC_Rules.pb, ZC_Version.pbi (Rules 47).
+
+[ZC-GlobalG] (22/12/2026) The Linter noted 34 of our own globals in Common.pb without the g prefix. Renamed in every file
+that uses them (382 places in 20 files): gi / gs + the rest (a b... flag declared .i becomes gi..., as the Linter
+suggests). Preference keys ("ZCLiveCheck" ...) are strings and were not touched, so saved settings still load.
+The declarations in Common.pb carry [ZC-GlobalG].
+
+[ZC-TabRowFollow] (22/12/2026) With the tab row limit, the active file could sit in a row scrolled out of view (the
+window only followed a newly selected tab). TabBarGadget.pbi now also brings it back when its row moves (files opened
+or closed before it) and after the rows drop to the limit or below and grow past it again. The wheel still scrolls freely.
+
+[ZC-ProjOpenCol] (22/12/2026) Project info page, Project Files list: a new "Open" column (column 1, the others moved
+up one) shows a dot while the file is open in a tab. UpdateProjectInfo() fills it; LinkSourceToProject() /
+UnlinkSourceFromProject() set or clear it on its row (ZC_ProjectInfo_MarkOpen()), so it follows files opening and closing.
+Language: Project / FileOpenShort = "Open".
+
+[ZC-ProjSort] (22/12/2026) Project info page. Project Files: a click on a column title sorts on it (WM_NOTIFY /
+LVN_COLUMNCLICK in the main window callback posts #ZC_EventType_ProjSort; UpdateProjectInfo() sorts its copy of the
+file list on a key built in PanelState$). Again = the other way; the sorted title shows a triangle. Size / Last
+Modified start downwards, Open / Load / Warn / Scan / Panel put ticked files first. "Sort on Filename" clears it.
+Column widths: ZC_ProjectInfo_AutoWidth() measures each title and entry (DesktopUnscaledX) every time the lists are
+filled or resized; the last column fills the rest. Was LVSCW_AUTOSIZE_USEHEADER (Windows only), which measured the
+titles with another font than the dark header draws, so some showed cut ("Lo...", "Deb...").
+
+[ZC-DualOwn2] (22/12/2026) Split view, each view its own files, round 2. (1) While the right view is worked in, the
+main tab bar shows the left view's file as selected (DualView_OwnRefresh); clicking it goes back to the left view
+(DualView_TabBarEvent - the tab bar sends no change for an already selected tab). (2) NewSource() gives a new or opened
+file the group of the view being worked in (iDualView_NewSide()). (3) Preferences > File selection "Starting split view
+shares the open files between the two views" (off, greyed without the own-files option): when split view starts the
+right group gets the second half of the code files (DualView_OwnShare()). The project page / forms never join the right
+group. ZC_DualView.pb, SourceManagement.pb, Preferences.pb, dialogs/Preferences.xml, Language.pb, Common.pb.
+
+[ZC-DualOwn3] (22/12/2026) Split view, each view its own files, round 3. The right view's tab bar copies each tab's
+picture from the main bar (iDualView_TabImageID()) - the file-type icon / dot was missing. ChangeCurrentFile() (Ctrl+Tab,
+Ctrl+Shift+Tab) skips to the next file of the same group (iDualView_InRight()) and stays put when the group has only
+one. The main bar's popup list (row limit) leaves out the right group's files. ZC_DualView.pb, UserInterface.pb.
+
+[ZC-DualRows] (23/12/2026) The right view's own tab bar (#GADGET_DualTabs) is made after ZC_TabRows_Apply() first runs, so it
+had no row limit and grew to 7+ rows. DualView_OwnRefresh() now copies the main bar's ZCMaxRows to it. ZC_DualView.pb.
+
+[ZC-CloseCrash] (23/12/2026) "Memory page error" on closing, a few times. ZC_StartStop.log ended at "file cache freed"
+then a scope colouring pass (3 items) - never "other windows closed". ShutdownIDE() now sets gbZCShuttingDown first;
+ZC_Scope_Mark() returns at once while it is set (the main suspect: it ran on the last editor after the 64 project
+files were freed). Each window close in that stretch logs "    : closing <window>" first, so a crash there shows its
+step. Build Setup v38: Debug build adds /LINENUMBERING (OnError line support): the crash box and E-PBIde-Crash.txt
+then give the file and line. PureBasic.pb, ZC_Navigate.pb, Common.pb, ZC_BuildSetup.pb.
+
+[ZC-LeakOwn] (23/12/2026) Linter rule 3 checked against what PureBasic frees (measured on 6.50): lists, maps, arrays and
+strings of a procedure are freed when it returns; #PB_Any objects, AllocateMemory and AllocateStructure only at the end
+of the program. Still noted wrongly, now not: made with a plain or constant number (the result is not what is freed), a
+field / list element, a Global, Shared or Static, something handed on (gadget, thread, event, field, global, a procedure
+that frees or keeps it, another file's procedure) or freed another way (a second name, ReAllocateMemory(), #PB_All), and
+a returned name without Protected. New: ZC_Rules_OwnRead() reads where the file's names live, bZC_Rules_OwnElse() follows
+one name through its procedure, sZC_Rules_OwnFreer() looks at the maker's number. The Garbage Cleaner gets the same list.
+ZC_Rules.pb (Rules 48). Test file ZC_LintTests\14_NotLeaks.pb; 02_Leaks.pb put right for v47.
+
+[ZC-LintListLoop] (23/12/2026) Rule 18, a [Risk]: NewList inside a loop with no ClearList() / FreeList() of it there. Made
+again, the list loses its old items (59 MB in 5000 rounds of 200 items, ASM and C); NewMap and Dim free theirs. ZC_Rules.pb.
+The "newlist" starter snippet no longer adds FreeList(). ZC_Snippets.pb (Snippets 9).
+
+[ZC-LintParamLines] (23/12/2026) Rule 17 read only the first line of a procedure: a parameter with a default value on the next
+lines ("other.s = ...") was noted as not declared. The lines are joined first now (sZC_Rules_OwnLine()). ZC_Rules.pb.
+
+[ZC-SrcGitOnly] (23/12/2026) The source zip of the release package took the whole folder, with PureBasic's own compilers,
+libraries and SDK in it. Now only the files git holds; it stops if one of those is among them. MakeReleasePackage.ps1.
+
+[ZC-LangZip] (23/12/2026) The install zip had no language files, so E-PBIde's own texts stayed English for users. The five
+Editor.catalog files (German, French, Italian, Russian, Spanish) are in it now, and in its README. MakeInstallZip.cmd.
+
+[ZC-LintFolder] (23/12/2026) The IDE stood still 5 to 10 s at each save or compile of a file on its own (no project) in a
+folder with hundreds of sources: the Linter asked each of 400 files for its date (6 ms each on a shared drive), twice, to
+see which of them use or include the file. The dates come from one listing of the folder now (8 ms), and files not read
+yet are read a few at a time by a timer while nothing is typed (#TIMER_ZCLintRead); until then no note that needs them is
+given, then the file is checked again. Z:\programming, 831 sources: 5 s -> 0.1 s, the first check 10 s -> 0.04 s; the same
+answers. ProcedureBrowser.pb (ZC_DirFile_List(), sZC_FileRead()), ZC_Rules.pb (bZC_Rules_FolderReady(),
+ZC_Rules_ReadStep()) v49, UserInterface.pb, Common.pb, ZC_LintTest.pb v3 (reads everything at once).

@@ -5727,7 +5727,7 @@ Procedure ZC_CodeStyleNote(*Source.SourceFile)
 		ProcedureReturn
 	EndIf
 
-	If bZCBulkLoad Or bZCStartup		; not while a project / the last session opens its files
+	If giZCBulkLoad Or giZCStartup		; not while a project / the last session opens its files
 		ProcedureReturn
 	EndIf
 

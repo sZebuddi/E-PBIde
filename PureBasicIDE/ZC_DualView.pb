@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ; [ZC-DualView] New file - not part of the official PureBasic source. Added by Zeb & Claude.
-; Last updated:	2026-11-13 UK  ([ZC-RetType] DualView_Blend() -> lDualView_Blend())  (before: 2026-10-19)
+; Last updated:	2026-12-23 UK  ([ZC-DualRows] the right bar keeps the tab row limit; [ZC-DualOwn3] round 3: the right bar's tabs get their icons; Ctrl+Tab stays in the view's own files; the main bar's tab list leaves out the right view's files; [ZC-DualOwn2] round 2: the left view's tab stays lit while the right view is worked in, new files join the view worked in, option to share the files when split view starts; [ZC-DualOwn] each view can keep its own files, with its own tab bar; [ZC-DualBarWide] in split view the file tab bar can go across both views - fewer rows)  (before: 2026-11-13 UK  ([ZC-RetType] DualView_Blend() -> lDualView_Blend())  (before: 2026-10-19))
 ; [ZC-DualDrag2] dragging the bar between the views only moves a grey line (the IDE window is locked,
 ;                nothing repaints); the views are resized once when the mouse button is let go.
 ; [ZC-DualFix]   the clone is closed while compiling (it froze the IDE) and opened again afterwards.
@@ -51,7 +51,13 @@ Global iCloneOrig.i, iCloneExtra.i									; [ZC-DualClone] the file's own edito
 Global iCloneMask.i													; [ZC-DualClone] the file's own SCI_SETMODEVENTMASK (the other editor gets 0)
 Global iDualCloseX.i												; [ZC-DualView2] x where the header's close button starts (-1 = none)
 
+Global gsZCDualOwnSig.s												; [ZC-DualOwn] what the right view's tab bar shows (rebuilt only when it changes)
+Global gbZCDualHidden.b												; [ZC-DualOwn] tabs are hidden in the main tab bar right now
+Global *gZCDualTabDown.SourceFile									; [ZC-DualOwn] the file whose tab in the right view's bar the button went down on
+
 Declare DualView_EndClone()									; [ZC-DualClone] used before it is defined
+Declare DualView_Single()									; [ZC-DualOwn] used before it is defined
+Declare DualView_Sync()									; [ZC-DualOwn] used before it is defined
 
 CompilerIf #CompileWindows											; [ZC-DualDrag2] the drag line, in UserInterface.pb ([ZC-SplitDrag3])
 	Declare ZC_DragLineStart()
@@ -92,6 +98,43 @@ Procedure DualView_IsOn()
 	ProcedureReturn #False
 EndProcedure
 
+; [ZC-DualOwn] added 22/12/2026 - split view with each view keeping its own files (Preferences option, not with a clone)
+Procedure.b bDualView_Own()
+	Protected bOwn.b = Bool(giZCDualOwn And *DualClone = 0 And DualView_IsOn())
+
+	ProcedureReturn bOwn
+EndProcedure
+
+; [ZC-DualOwn] another code file in the same group as *Exclude (1 = the right view's group), 0 = none
+Procedure DualView_OwnNext(*Exclude.SourceFile, iSide.i)
+	Protected *Found.SourceFile = 0
+
+	PushListPosition(FileList())
+
+	ForEach FileList()
+
+		If @FileList() <> *Exclude And FileList()\ZCSide = iSide And DualView_IsCode(@FileList())
+			*Found = @FileList()
+			Break
+		EndIf
+
+	Next
+
+	PopListPosition(FileList())
+	ProcedureReturn *Found
+EndProcedure
+
+; [ZC-DualOwn] every file back in the one group (single view)
+Procedure DualView_OwnReset()
+	PushListPosition(FileList())
+
+	ForEach FileList()
+		FileList()\ZCSide = 0
+	Next
+
+	PopListPosition(FileList())
+EndProcedure
+
 ; [ZC-DualClone] the editors of the two views (with a clone: the file's two editors)
 Procedure DualView_LeftGadget()
 
@@ -121,6 +164,84 @@ Procedure DualView_RightActive()
 	ProcedureReturn Bool(*ActiveSource = *DualRight)
 EndProcedure
 
+; [ZC-DualOwn3] added 22/12/2026 - #True: *Source is in the right view's group right now (each view its own files)
+Procedure.i iDualView_InRight(*Source.SourceFile)
+	Protected bRight.i
+
+	If *Source
+		bRight = Bool(bDualView_Own() And *Source\ZCSide = 1 And DualView_IsCode(*Source))
+	EndIf
+
+	ProcedureReturn bRight
+EndProcedure
+
+; [ZC-DualOwn3] added 22/12/2026 - the picture of main tab bar item iIndex (the file-type icon / dot), 0 = none
+Procedure.i iDualView_TabImageID(iIndex.i)
+	Protected *Main.TabBarGadget = GetGadgetData(#GADGET_FilesPanel)
+	Protected iID.i
+
+	If *Main And iIndex >= 0 And iIndex < ListSize(*Main\Item())
+		PushListPosition(*Main\Item())
+		SelectElement(*Main\Item(), iIndex)
+
+		If *Main\Item()\Image And IsImage(*Main\Item()\Image)
+			iID = ImageID(*Main\Item()\Image)
+		EndIf
+
+		PopListPosition(*Main\Item())
+	EndIf
+
+	ProcedureReturn iID
+EndProcedure
+
+; [ZC-DualOwn2] added 22/12/2026 - the group a new / opened file joins: the right view's (1) while it is the view being
+; worked in with each view its own files, else the left one (0)
+Procedure.i iDualView_NewSide()
+	Protected iSide.i = Bool(bDualView_Own() And DualView_RightActive())
+
+	ProcedureReturn iSide
+EndProcedure
+
+; [ZC-DualOwn2] added 22/12/2026 - split view just started with each view its own files and "share" on: the right view's
+; group gets the second half of the code files (in tab order); the two files shown stay on their own sides
+Procedure DualView_OwnShare()
+	Protected iCount.i, iHalf.i, iNum.i
+
+	PushListPosition(FileList())
+
+	ForEach FileList()
+
+		If DualView_IsCode(@FileList())
+			iCount + 1
+		EndIf
+
+	Next
+
+	iHalf = (iCount + 1) / 2
+
+	ForEach FileList()
+
+		If DualView_IsCode(@FileList())
+			FileList()\ZCSide = Bool(iNum >= iHalf)
+			iNum + 1
+		Else
+			FileList()\ZCSide = 0
+		EndIf
+
+	Next
+
+	PopListPosition(FileList())
+
+	If *DualLeft
+		*DualLeft\ZCSide = 0
+	EndIf
+
+	If *DualRight
+		*DualRight\ZCSide = 1
+	EndIf
+
+EndProcedure
+
 ; this editor gadget is one of the two views and must stay visible
 Procedure DualView_KeepShown(iGadget.i)
 
@@ -138,6 +259,10 @@ EndProcedure
 ; called by ChangeActiveSourcecode() just before *ActiveSource changes
 Procedure DualView_BeforeActivate(*OldSource.SourceFile, *NewSource.SourceFile)
 
+	If *NewSource And *NewSource\ZCSide = 1 And DualView_IsCode(*NewSource) = 0	; [ZC-DualOwn2] added 22/12/2026 - the project page / a form never joins the right group
+		*NewSource\ZCSide = 0
+	EndIf
+
 	If DualView_IsCode(*OldSource) And *OldSource <> *NewSource
 		*DualPrevious = *OldSource
 	EndIf
@@ -152,7 +277,13 @@ Procedure DualView_BeforeActivate(*OldSource.SourceFile, *NewSource.SourceFile)
 	; any other file chosen goes into the left view, the right view keeps its file
 
 	If *DualRight And DualView_IsCode(*NewSource) And *NewSource <> *DualRight
-		*DualLeft = *NewSource
+
+		If giZCDualOwn And *DualClone = 0 And *NewSource\ZCSide = 1		; [ZC-DualOwn] a file of the right view's group goes there
+			*DualRight = *NewSource
+		Else
+			*DualLeft = *NewSource
+		EndIf
+
 	EndIf
 
 EndProcedure
@@ -215,11 +346,158 @@ EndProcedure
 ; [ZC-DualView2] the file tab bar only covers the left view in split view (the right one has its header)
 Procedure DualView_TabBarWidth(iEditWidth.i)
 
-	If DualView_IsOn()
+	If DualView_IsOn() And (giZCDualBarWide = 0 Or bDualView_Own())		; [ZC-DualBarWide] unless it goes across both views (the default)  [ZC-DualOwn] each view its own bar
 		ProcedureReturn DualView_LeftWidth(iEditWidth)
 	EndIf
 
 	ProcedureReturn iEditWidth
+EndProcedure
+
+; [ZC-DualOwn] added 22/12/2026 - each view with its own files: the main tab bar keeps every file (so a tab's number is
+; still its file's number everywhere), the right view's group is only hidden in it; the right view's own bar is rebuilt
+; from that group when something in it changed (names, colours, the file shown). Not in that mode: everything shown.
+Procedure DualView_OwnRefresh()
+	Protected *Main.TabBarGadget, *Right.TabBarGadget
+	Protected iIndex.i, iPos.i, iSel.i = -1, sSig.s, bOwn.b
+	Protected iLeftIndex.i = -1, bRight.b		; [ZC-DualOwn2]
+
+	If IsGadget(#GADGET_DualTabs) = 0 Or IsGadget(#GADGET_FilesPanel) = 0
+		ProcedureReturn
+	EndIf
+
+	bOwn = bDualView_Own()
+
+	If bOwn
+		*DualLeft\ZCSide	= 0
+		*DualRight\ZCSide	= 1
+	EndIf
+
+	; the main bar: the right group's tabs hidden (or all shown again)
+	If bOwn Or gbZCDualHidden
+		iIndex = 0
+		PushListPosition(FileList())
+
+		ForEach FileList()
+			bRight = Bool(bOwn And FileList()\ZCSide = 1 And DualView_IsCode(@FileList()))		; [ZC-DualOwn2] code files only (was ZCSide alone)
+			ZC_SetTabBarGadgetItemHidden(#GADGET_FilesPanel, iIndex, bRight)
+
+			If @FileList() = *DualLeft			; [ZC-DualOwn2]
+				iLeftIndex = iIndex
+			EndIf
+
+			If bRight
+				sSig + Str(@FileList()) + Chr(1) + GetTabBarGadgetItemText(#GADGET_FilesPanel, iIndex) + Chr(1) + Str(GetTabBarGadgetItemColor(#GADGET_FilesPanel, iIndex, #PB_Gadget_BackColor)) + Chr(1) + Str(GetTabBarGadgetItemColor(#GADGET_FilesPanel, iIndex, #PB_Gadget_FrontColor)) + Chr(2)
+			EndIf
+
+			iIndex + 1
+		Next
+
+		PopListPosition(FileList())
+
+		; [ZC-DualOwn2] added 22/12/2026 - the right view is the one being worked in: its file is hidden in the main bar,
+		; so the main bar shows the left view's file as its selected tab (a click on it goes back to the left view)
+		If bOwn And *ActiveSource = *DualRight And iLeftIndex >= 0
+			SetTabBarGadgetState(#GADGET_FilesPanel, iLeftIndex)
+		EndIf
+
+		UpdateTabBarGadget(#GADGET_FilesPanel)
+		gbZCDualHidden = bOwn
+	EndIf
+
+	If bOwn = #False
+		gsZCDualOwnSig = ""
+		HideGadget(#GADGET_DualTabs, 1)
+		ProcedureReturn
+	EndIf
+
+	; the right view's bar: the same font as the main one
+	*Main	= GetGadgetData(#GADGET_FilesPanel)
+	*Right	= GetGadgetData(#GADGET_DualTabs)
+
+	If *Main And *Right And *Right\FontID <> *Main\FontID
+		SetTabBarGadgetFont(#GADGET_DualTabs, *Main\FontID)
+		gsZCDualOwnSig = ""
+	EndIf
+
+	If *Main And *Right And *Right\ZCMaxRows <> *Main\ZCMaxRows	; [ZC-DualRows] added 23/12/2026 - ... and the same row limit (the right bar is made after
+		*Right\ZCMaxRows = *Main\ZCMaxRows							; the limit is first set, so it had none: 7 rows pushed the right editor down)
+		*Right\ZCLastSel = #Null									; its selected tab brought into view
+		gsZCDualOwnSig    = ""
+	EndIf
+
+	sSig + "@" + Str(*DualRight)
+
+	If sSig <> gsZCDualOwnSig
+		gsZCDualOwnSig = sSig
+		ClearTabBarGadgetItems(#GADGET_DualTabs)
+		iIndex	= 0
+		iPos	= 0
+		PushListPosition(FileList())
+
+		ForEach FileList()
+
+			If FileList()\ZCSide = 1 And DualView_IsCode(@FileList())		; [ZC-DualOwn2] code files only
+				AddTabBarGadgetItem(#GADGET_DualTabs, CountTabBarGadgetItems(#GADGET_DualTabs), GetTabBarGadgetItemText(#GADGET_FilesPanel, iIndex), iDualView_TabImageID(iIndex), @FileList())	; [ZC-DualOwn3] 22/12/2026 + its icon / dot (was #Null)
+				SetTabBarGadgetItemColor(#GADGET_DualTabs, iPos, #PB_Gadget_BackColor,	GetTabBarGadgetItemColor(#GADGET_FilesPanel, iIndex, #PB_Gadget_BackColor))
+				SetTabBarGadgetItemColor(#GADGET_DualTabs, iPos, #PB_Gadget_FrontColor,	GetTabBarGadgetItemColor(#GADGET_FilesPanel, iIndex, #PB_Gadget_FrontColor))
+
+				If @FileList() = *DualRight
+					iSel = iPos
+				EndIf
+
+				iPos + 1
+			EndIf
+
+			iIndex + 1
+		Next
+
+		PopListPosition(FileList())
+
+		If iSel >= 0
+			SetTabBarGadgetState(#GADGET_DualTabs, iSel)
+		EndIf
+
+		UpdateTabBarGadget(#GADGET_DualTabs)
+	EndIf
+
+	HideGadget(#GADGET_DualHeader, 1)
+	HideGadget(#GADGET_DualTabs, 0)
+EndProcedure
+
+; [ZC-DualOwn] a file of the right view's group goes back to the left view's group (its tab was dragged there)
+Procedure DualView_OwnToLeft(*Source.SourceFile)
+	Protected *Next.SourceFile
+
+	If *Source = 0
+		ProcedureReturn
+	EndIf
+
+	*Source\ZCSide = 0
+
+	If *Source = *DualRight
+		*Next = DualView_OwnNext(*Source, 1)
+
+		If *Next = 0								; the right view's group is empty now: single view
+			DualView_Single()
+			ChangeCurrentElement(FileList(), *Source)
+			ChangeActiveSourcecode()
+			ProcedureReturn
+		EndIf
+
+		*DualRight = *Next
+	EndIf
+
+	*DualLeft = *Source
+	ChangeCurrentElement(FileList(), *Source)
+	ChangeActiveSourcecode()
+	DualView_Sync()
+	UpdateSourceContainer()
+
+	If DualView_IsCode(*ActiveSource)
+		SetActiveGadget(*ActiveSource\EditorGadget)
+		AddStringShortcuts()
+	EndIf
+
 EndProcedure
 
 ; [ZC-DualView2] a colour part way to another (iPercent of lTo)
@@ -241,6 +519,11 @@ Procedure DualView_DrawHeader()
 	iDualCloseX = -1
 
 	If IsGadget(#GADGET_DualHeader) = 0 Or DualView_IsOn() = 0
+		ProcedureReturn
+	EndIf
+
+	If bDualView_Own()			; [ZC-DualOwn] the right view has its own tab bar instead of this header
+		DualView_OwnRefresh()
 		ProcedureReturn
 	EndIf
 
@@ -376,6 +659,7 @@ Procedure DualView_Layout(iEditWidth.i, iEditHeight.i, iTop.i)
 	Protected iAvail.i
 	Protected iLeft.i
 	Protected iDivider.i = DesktopScaledX(#DualView_DividerWidth)
+	Protected *TabBar.TabBarGadget, iHead.i		; [ZC-DualBarWide]
 
 	If DualView_IsOn() = 0
 		ProcedureReturn #False
@@ -387,6 +671,39 @@ Procedure DualView_Layout(iEditWidth.i, iEditHeight.i, iTop.i)
 
 	iAvail	= iEditWidth - iDivider
 	iLeft	= DualView_LeftWidth(iEditWidth)
+
+	; [ZC-DualOwn] added 22/12/2026 - each view with its own files: the left view under the main tab bar (as wide as it),
+	; the right view under its own tab bar; the divider the whole height between them
+	If bDualView_Own()
+		ResizeEditorGadget(DualView_LeftGadget(),	0,					iTop,	iLeft,			iEditHeight - iTop)
+		ResizeGadget(#GADGET_DualDivider,			iLeft,				0,		iDivider,		iEditHeight)
+		ResizeGadget(#GADGET_DualTabs,				iLeft + iDivider,	0,		iAvail - iLeft,	#PB_Ignore)
+		DualView_OwnRefresh()
+		UpdateTabBarGadget(#GADGET_DualTabs)
+		iHead = GadgetHeight(#GADGET_DualTabs)
+		ResizeEditorGadget(DualView_RightGadget(),	iLeft + iDivider,	iHead,	iAvail - iLeft,	iEditHeight - iHead)
+		DualView_DrawDivider()
+		ProcedureReturn #True
+	EndIf
+
+	; [ZC-DualBarWide] added 22/12/2026 - the file tab bar goes across both views (iTop is its height): the divider starts
+	; under it, and the right view's tab (one row high) sits under it on the right, its editor below that
+	If giZCDualBarWide
+		*TabBar	= GetGadgetData(#GADGET_FilesPanel)
+		iHead	= iTop
+
+		If *TabBar And *TabBar\Rows > 1
+			iHead = iTop / *TabBar\Rows
+		EndIf
+
+		ResizeEditorGadget(DualView_LeftGadget(),	0,					iTop,			iLeft,			iEditHeight - iTop)
+		ResizeGadget(#GADGET_DualDivider,			iLeft,				iTop,			iDivider,		iEditHeight - iTop)
+		ResizeGadget(#GADGET_DualHeader,			iLeft + iDivider,	iTop,			iAvail - iLeft,	iHead)
+		ResizeEditorGadget(DualView_RightGadget(),	iLeft + iDivider,	iTop + iHead,	iAvail - iLeft,	iEditHeight - iTop - iHead)
+		DualView_DrawDivider()
+		DualView_DrawHeader()
+		ProcedureReturn #True
+	EndIf
 
 	ResizeEditorGadget(DualView_LeftGadget(),	0,					iTop,	iLeft,					iEditHeight - iTop)		; [ZC-DualClone]
 	ResizeGadget(#GADGET_DualDivider,			iLeft,				0,		iDivider,				iEditHeight)
@@ -440,6 +757,7 @@ Procedure DualView_Sync()
 
 	iDualShownLeft	= iNewLeft
 	iDualShownRight	= iNewRight
+	DualView_OwnRefresh()					; [ZC-DualOwn] the right view's own bar, or all tabs shown again
 EndProcedure
 
 ; [ZC-DualClone] ---------------------------------------------------------------------------------
@@ -621,6 +939,7 @@ EndProcedure
 
 ; called by RemoveSource() before a source is closed: a closed view ends the split view
 Procedure DualView_SourceClosed(*Source.SourceFile)
+	Protected *Next.SourceFile		; [ZC-DualOwn]
 
 	If *Source = *DualClone			; [ZC-DualClone] the extra editor goes first (the IDE then frees the file's own one)
 		DualView_EndClone()
@@ -631,6 +950,25 @@ Procedure DualView_SourceClosed(*Source.SourceFile)
 	EndIf
 
 	If *Source = *DualLeft Or *Source = *DualRight
+
+		; [ZC-DualOwn] each view with its own files: the view gets another file of its group (if it has one)
+		If giZCDualOwn And *DualClone = 0
+			*Next = DualView_OwnNext(*Source, *Source\ZCSide)
+
+			If *Next
+
+				If *Source = *DualRight
+					*DualRight = *Next
+				Else
+					*DualLeft = *Next
+				EndIf
+
+				ProcedureReturn
+			EndIf
+
+			DualView_OwnReset()
+		EndIf
+
 		*DualLeft	= 0
 		*DualRight	= 0
 	EndIf
@@ -660,12 +998,14 @@ EndProcedure
 Procedure DualView_ShowInOther()
 	Protected *Source.SourceFile = *ActiveSource
 	Protected *Other.SourceFile
+	Protected bWasOff.b		; [ZC-DualOwn2]
 
 	If DualView_IsCode(*Source) = 0
 		ProcedureReturn
 	EndIf
 
 	DualView_EndClone()			; [ZC-DualClone] back to one editor per file first
+	bWasOff = Bool(DualView_IsOn() = 0)		; [ZC-DualOwn2]
 
 	If DualView_IsOn() And (*Source = *DualLeft Or *Source = *DualRight)
 
@@ -692,6 +1032,10 @@ Procedure DualView_ShowInOther()
 
 	EndIf
 
+	If bWasOff And giZCDualOwn And giZCDualShare		; [ZC-DualOwn2] added 22/12/2026 - split view starts: share the open files
+		DualView_OwnShare()
+	EndIf
+
 	DualView_Sync()
 	ResizeMainWindow()
 	SetActiveGadget(*ActiveSource\EditorGadget)
@@ -703,6 +1047,7 @@ Procedure DualView_Single()
 	DualView_EndClone()			; [ZC-DualClone]
 	*DualLeft	= 0
 	*DualRight	= 0
+	DualView_OwnReset()			; [ZC-DualOwn] every file back in the one group
 
 	DualView_Sync()
 	ResizeMainWindow()
@@ -806,7 +1151,7 @@ CompilerIf #CompileWindows
 						If iDualSplit < 100 : iDualSplit = 100 : EndIf
 						If iDualSplit > 900 : iDualSplit = 900 : EndIf
 
-						ResizeGadget(#GADGET_FilesPanel, 0, 0, DualView_LeftWidth(GadgetWidth(#GADGET_SourceContainer)), #PB_Ignore)	; [ZC-DualView2] the tab bar follows
+						ResizeGadget(#GADGET_FilesPanel, 0, 0, DualView_TabBarWidth(GadgetWidth(#GADGET_SourceContainer)), #PB_Ignore)	; [ZC-DualView2] the tab bar follows  [ZC-DualBarWide] TabBarWidth (was LeftWidth)
 						UpdateTabBarGadget(#GADGET_FilesPanel)
 						DualView_Layout(GadgetWidth(#GADGET_SourceContainer), GadgetHeight(#GADGET_SourceContainer), GadgetHeight(#GADGET_FilesPanel))
 					EndIf
@@ -893,7 +1238,7 @@ Procedure DualView_DividerEvent()
 					If iDualSplit < 100 : iDualSplit = 100 : EndIf
 					If iDualSplit > 900 : iDualSplit = 900 : EndIf
 
-					ResizeGadget(#GADGET_FilesPanel, 0, 0, DualView_LeftWidth(GadgetWidth(#GADGET_SourceContainer)), #PB_Ignore)	; [ZC-DualView2] the tab bar follows
+					ResizeGadget(#GADGET_FilesPanel, 0, 0, DualView_TabBarWidth(GadgetWidth(#GADGET_SourceContainer)), #PB_Ignore)	; [ZC-DualView2] the tab bar follows  [ZC-DualBarWide] TabBarWidth (was LeftWidth)
 					UpdateTabBarGadget(#GADGET_FilesPanel)																			; [ZC-DualView2]
 					DualView_Layout(GadgetWidth(#GADGET_SourceContainer), GadgetHeight(#GADGET_SourceContainer), GadgetHeight(#GADGET_FilesPanel))
 				EndIf
@@ -981,12 +1326,14 @@ EndProcedure
 ; put this file into the right view (it was dragged there)
 Procedure DualView_MoveToRight(*Source.SourceFile)
 	Protected *Other.SourceFile
+	Protected bWasOff.b		; [ZC-DualOwn2]
 
 	If DualView_IsCode(*Source) = 0
 		ProcedureReturn
 	EndIf
 
 	DualView_EndClone()			; [ZC-DualClone]
+	bWasOff = Bool(DualView_IsOn() = 0)		; [ZC-DualOwn2]
 
 	If DualView_IsOn()
 
@@ -1027,6 +1374,10 @@ Procedure DualView_MoveToRight(*Source.SourceFile)
 	*DualLeft	= *Other
 	*DualRight	= *Source
 
+	If bWasOff And giZCDualOwn And giZCDualShare		; [ZC-DualOwn2] added 22/12/2026 - split view starts: share the open files
+		DualView_OwnShare()
+	EndIf
+
 	If *ActiveSource <> *Source
 		ChangeCurrentElement(FileList(), *Source)		; the dragged file is the one to work on
 		ChangeActiveSourcecode()						; (also shows both views)
@@ -1063,6 +1414,62 @@ EndProcedure
 
 ; main window events of the file tab bar (the tab bar handles them itself too): a tab pressed,
 ; dragged out of the bar and let go over the right view goes into that view
+; [ZC-DualOwn] added 22/12/2026 - the right view's own tab bar: click = that file in the right view, x = close it,
+; a tab dragged onto the left view = that file goes back to the left view's group
+Procedure DualView_TabsEvent()
+	Protected *TabBar.TabBarGadget = GetGadgetData(#GADGET_DualTabs)
+	Protected *Source.SourceFile
+
+	Select EventType()
+		Case #TabBarGadget_EventType_Change
+			*Source = GetTabBarGadgetItemData(#GADGET_DualTabs, #TabBarGadgetItem_Event)
+
+			If *Source And *Source <> *ActiveSource
+				ChangeCurrentElement(FileList(), *Source)
+				ChangeActiveSourcecode()
+			EndIf
+
+			If DualView_IsCode(*ActiveSource)
+				SetActiveGadget(*ActiveSource\EditorGadget)
+				AddStringShortcuts()
+			EndIf
+
+		Case #TabBarGadget_EventType_CloseItem
+			*Source = GetTabBarGadgetItemData(#GADGET_DualTabs, #TabBarGadgetItem_Event)
+
+			If *Source And CheckSourceSaved(*Source) = 1	; -1 = Cancel, 0 = error
+				RemoveSource(*Source)
+			EndIf
+
+		Case #TabBarGadget_EventType_Resize
+			UpdateSourceContainer()							; its rows changed: the right view moves
+
+		Case #PB_EventType_LeftButtonDown
+			*gZCDualTabDown = 0
+
+			If *TabBar And *TabBar\HoverItem And *TabBar\HoverItem <> @*TabBar\NewTabItem
+				*gZCDualTabDown	= *TabBar\HoverItem\DataValue
+				giDualDownX		= DesktopMouseX()
+				giDualDownY		= DesktopMouseY()
+			EndIf
+
+		Case #PB_EventType_LeftButtonUp
+
+			If *gZCDualTabDown And (Abs(DesktopMouseX() - giDualDownX) > DesktopScaledX(16) Or Abs(DesktopMouseY() - giDualDownY) > DesktopScaledY(16))
+
+				If DualView_CursorOver(DualView_LeftGadget()) Or DualView_CursorOver(#GADGET_FilesPanel)
+					*Source			= *gZCDualTabDown
+					*gZCDualTabDown	= 0
+					DualView_OwnToLeft(*Source)
+				EndIf
+
+			EndIf
+
+			*gZCDualTabDown = 0
+	EndSelect
+
+EndProcedure
+
 Procedure DualView_TabBarEvent()
 	Protected *TabBar.TabBarGadget = GetGadgetData(#GADGET_FilesPanel)
 	Protected iIndex.i = -1
@@ -1092,6 +1499,20 @@ Procedure DualView_TabBarEvent()
 					*DualDragSource = @FileList()
 					PopListPosition(FileList())
 					bDualTabDown = DualView_IsCode(*DualDragSource)
+
+					; [ZC-DualOwn2] added 22/12/2026 - the left view's tab (shown selected while the right view is worked in):
+					; the tab bar sends no "changed" for it, so go back to the left view here
+					If bDualView_Own() And *DualDragSource = *DualLeft And *ActiveSource <> *DualLeft
+						ChangeCurrentElement(FileList(), *DualLeft)
+						ChangeActiveSourcecode()
+
+						If DualView_IsCode(*ActiveSource)
+							SetActiveGadget(*ActiveSource\EditorGadget)
+							AddStringShortcuts()
+						EndIf
+
+					EndIf
+
 				EndIf
 
 			EndIf

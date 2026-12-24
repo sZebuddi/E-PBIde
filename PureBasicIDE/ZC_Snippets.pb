@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Snippets] New file - added by Zeb & Claude, 2026-11-25
-;  Last updated : 25/11/2026 11:35 UK   (version 8 [ZC-Lang3] its messages in the IDE's language);  25/11/2026 09:14 UK   ([ZC-DlgLang] version 7 the window's texts in the IDE's language);  25/11/2026 07:44 UK   (version 6 [ZC-SnipLeave] the boxes go as soon as the cursor leaves the snippet
+;  Last updated : 23/12/2026 UK   (version 9 [ZC-LintFred] the starter set's list snippet without FreeList(): PureBasic frees it);  25/11/2026 11:35 UK   (version 8 [ZC-Lang3] its messages in the IDE's language);  25/11/2026 09:14 UK   ([ZC-DlgLang] version 7 the window's texts in the IDE's language);  25/11/2026 07:44 UK   (version 6 [ZC-SnipLeave] the boxes go as soon as the cursor leaves the snippet
 ;                 (or another file is shown) - they stayed until the next Tab outside it);  25/11/2026 07:42 UK   (version 5 [ZC-SnipFix] Windows: the menu opened with TrackPopupMenu at the cursor
 ;                 (it still came up in one place); a copy of a part (${1}) starts with the part's text - newlist gave
 ;                 FreeList(()));  25/11/2026 04:00 UK   (version 4 [ZC-SnipPos] the snippets menu opens at the cursor (Windows: it opened
@@ -95,7 +95,7 @@ Procedure.s sZC_Snip_Starter()
 	sOut + "[procr] a procedure that returns a value" + sN + "Procedure.${1:i} ${2:iName}(${3})" + sN + sT + "Protected ${4:iResult}.${1}" + sN + sN + sT + "$0" + sN + sN + sT + "ProcedureReturn ${4}" + sN + "EndProcedure" + sN + sN
 	sOut + "[[Data]]" + sN + sN
 	sOut + "[struct] a structure" + sN + "Structure ${1:Name}" + sN + sT + "${2:iField}.${3:i}" + sN + sT + "$0" + sN + "EndStructure" + sN + sN
-	sOut + "[newlist] a list, and freeing it" + sN + "NewList ${1:liItems}.${2:s}()" + sN + "$0" + sN + "FreeList(${1}())" + sN + sN
+	sOut + "[newlist] a list" + sN + "NewList ${1:liItems}.${2:s}()" + sN + "$0" + sN + sN	; [ZC-LintFred] 23/12/2026 no FreeList(): PureBasic frees it
 	sOut + "[[Files]]" + sN + sN
 	sOut + "[readfile] read a text file line by line" + sN + "Define iFile.i = ReadFile(#PB_Any, ${1:sFile})" + sN + sN + "If iFile" + sN + sN + sT + "While Eof(iFile) = 0" + sN + sT + sT + "${2:sLine} = ReadString(iFile)" + sN + sT + sT + "$0" + sN + sT + "Wend" + sN + sN + sT + "CloseFile(iFile)" + sN + "EndIf" + sN + sN
 	sOut + "[[Windows]]" + sN + sN

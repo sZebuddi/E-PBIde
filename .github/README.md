@@ -6,7 +6,7 @@ An **unofficial**, enhanced version of the open-source PureBasic IDE, with a mod
 - Based on the open-source PureBasic IDE: [fantaisie-software/purebasic](https://github.com/fantaisie-software/purebasic)
 - **Not made or supported by Fantaisie Software.** Please report problems here, not to Fantaisie Software.
 - Windows 10 / 11, PureBasic 6.50 (x64)
-- Current version: **1.2.6 Beta**
+- Current version: **1.2.7 Beta**
 
 ## Download
 

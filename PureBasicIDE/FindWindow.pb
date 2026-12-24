@@ -698,8 +698,8 @@ Global iZCCountMs.i							; [ZC-FindTime] the same, handed over by the count thr
 Global iZCCountGen.i						; [ZC-FindThread] number of the newest count; an older thread stops when it changes [ZC-Explicit] moved up from below: it was used before it was declared
 
 ; [ZC-FindIn] what "Search in" is set to; "Project files" without an open project is the current file
-Procedure.i iFindSearchIn()
-	Protected iIn.i = iFindSearchIn
+Procedure.i giFindSearchIn()
+	Protected iIn.i = giFindSearchIn
 
 	If IsWindow(#WINDOW_Find)
 		iIn = GetGadgetState(#GADGET_Find_SearchIn)
@@ -919,8 +919,8 @@ Procedure.i CountFindMatches()
 
 	; [ZC-FindProject] "Search all project files" ticked: count in every file of the project
 
-	bFindProjectCount	= Bool(iFindSearchIn() = #ZC_FindIn_Project Or iFindSearchIn() = #ZC_FindIn_Folder)	; [ZC-FindProject] [ZC-FindIn] changed: from "Search in"
-	bFindFolderCount	= Bool(iFindSearchIn() = #ZC_FindIn_Folder)											; [ZC-FindIn]
+	bFindProjectCount	= Bool(giFindSearchIn() = #ZC_FindIn_Project Or giFindSearchIn() = #ZC_FindIn_Folder)	; [ZC-FindProject] [ZC-FindIn] changed: from "Search in"
+	bFindFolderCount	= Bool(giFindSearchIn() = #ZC_FindIn_Folder)											; [ZC-FindIn]
 
 	If bFindProjectCount						; [ZC-FindProject]
 		ZC_FindCountStart()						; [ZC-FindThread] was iSearchProject(#False) + ShowFindCount(): counted in a thread,
@@ -1724,7 +1724,7 @@ Procedure.i iSearchProject(bRows.i)
 	iFindSkipped			= 0
 	iFindProjectFiles		= 0
 	iFindProjectFilesHit	= 0
-	bFindFolderCount		= Bool(iFindSearchIn() = #ZC_FindIn_Folder)	; [ZC-FindIn]
+	bFindFolderCount		= Bool(giFindSearchIn() = #ZC_FindIn_Folder)	; [ZC-FindIn]
 	sFindBaseFolder			= sFindFolderPath()							; [ZC-FindIn]
 
 	If bRows
@@ -2306,13 +2306,13 @@ Procedure FindAllMatches()
 
 	; [ZC-FindProject] "Search all project files" ticked: every file of the project instead
 
-	If iFindSearchIn() = #ZC_FindIn_Folder And FileSize(sFindFolderPath()) <> -2	; [ZC-FindIn] no folder (or not there)
+	If giFindSearchIn() = #ZC_FindIn_Folder And FileSize(sFindFolderPath()) <> -2	; [ZC-FindIn] no folder (or not there)
 		MessageRequester(Language("Find","Info"), Language("Find","NeedPath") + ".", #FLAG_WARNING)
 		SetActiveGadget(#GADGET_Find_Folder)
 		ProcedureReturn
 	EndIf
 
-	If iFindSearchIn() = #ZC_FindIn_Project Or iFindSearchIn() = #ZC_FindIn_Folder	; [ZC-FindProject] [ZC-FindIn] changed: from "Search in"
+	If giFindSearchIn() = #ZC_FindIn_Project Or giFindSearchIn() = #ZC_FindIn_Folder	; [ZC-FindProject] [ZC-FindIn] changed: from "Search in"
 		FindAllProject()										; [ZC-FindProject]
 		ProcedureReturn											; [ZC-FindProject]
 	EndIf														; [ZC-FindProject]
@@ -2538,7 +2538,7 @@ Procedure OpenFindWindow(Replace = #False)	; [ZC-FindIn] Replace = 2: Find in fi
 				AddGadgetItem(#GADGET_Find_SearchIn, -1, Language("Find","InSelection"))
 				AddGadgetItem(#GADGET_Find_SearchIn, -1, Language("Find","InProject"))
 				AddGadgetItem(#GADGET_Find_SearchIn, -1, Language("Find","InFolder"))
-				SetGadgetState(#GADGET_Find_SearchIn, iFindSearchIn)
+				SetGadgetState(#GADGET_Find_SearchIn, giFindSearchIn)
 				GadgetToolTip(#GADGET_Find_SearchIn, Language("Find","SearchInTip"))
 
 				For iItem = 1 To FindHistorySize
@@ -2742,7 +2742,7 @@ Procedure FindWindowEvents(EventID)
 					CountFindMatches()				; [ZC-FindAll] changed: count again (was: clear the old count)
 
 				Case #GADGET_Find_SearchIn			; [ZC-FindIn] remembered in the preferences
-					iFindSearchIn = GetGadgetState(#GADGET_Find_SearchIn)
+					giFindSearchIn = GetGadgetState(#GADGET_Find_SearchIn)
 					UpdateFindInState()
 					CountFindMatches()
 
@@ -2880,8 +2880,8 @@ Procedure FindWindowEvents(EventID)
     iZCCountGen + 1		; [ZC-FindThread] a count still running stops (nothing to show it in)
 
 		; [ZC-FindIn] "Search in", and the folder search in Find in Files' settings / histories
-		iFindSearchIn		= GetGadgetState(#GADGET_Find_SearchIn)
-		FindProjectFiles	= Bool(iFindSearchIn = #ZC_FindIn_Project)
+		giFindSearchIn		= GetGadgetState(#GADGET_Find_SearchIn)
+		FindProjectFiles	= Bool(giFindSearchIn = #ZC_FindIn_Project)
 		GrepRecurse			= GetGadgetState(#GADGET_Find_SubFolders)
 
 		For iItem = 1 To FindHistorySize

@@ -218,9 +218,9 @@ Procedure ZC_TraceMenuState()
 		bCanStep = Bool(*Debugger\ProgramState <> -1 And *Debugger\ProgramState <> 5 And *Debugger\ProgramState <> 6)
 	EndIf
 
-	DisableMenuAndToolbarItem(#MENU_ZCTrace, Bool(bCanStep = #False And bZCTrace = #False))
-	SetMenuItemState(#MENU, #MENU_ZCTrace, bZCTrace)
-	SetMenuItemState(#MENU, #MENU_ZCTraceOver, bZCTraceOver)
+	DisableMenuAndToolbarItem(#MENU_ZCTrace, Bool(bCanStep = #False And giZCTrace = #False))
+	SetMenuItemState(#MENU, #MENU_ZCTrace, giZCTrace)
+	SetMenuItemState(#MENU, #MENU_ZCTraceOver, giZCTraceOver)
 EndProcedure
 
 Procedure SetDebuggerMenuStates()
@@ -1585,16 +1585,16 @@ Procedure Debugger_StepOut(*Debugger.DebuggerData = 0)
 EndProcedure
 
 ; [ZC-Trace] ---------------------------------------------------------------------------------
-; Trace (like QBasic's Trace On): the debugger steps by itself, one line every iZCTraceMs, and the line
+; Trace (like QBasic's Trace On): the debugger steps by itself, one line every giZCTraceMs, and the line
 ; it is on gets a box (MarkCurrentLine -> ZC_TraceBox). A main window timer sends the next Step once the
 ; program has stopped at the previous line. It ends when Trace is chosen again, when the program
 ; ends or is killed, or when it is set running (Run / Continue).
 
 Procedure ZC_TraceStop()
 
-	If bZCTrace
-		bZCTrace			= #False
-		bZCTraceStarting	= #False
+	If giZCTrace
+		giZCTrace			= #False
+		giZCTraceStarting	= #False
 		*ZCTraceDebugger	= 0
 		RemoveWindowTimer(#WINDOW_Main, #TIMER_ZCTrace)
 		ChangeStatus(Language("Debugger","ZCTraceOff"), -1)
@@ -1637,14 +1637,14 @@ Procedure ZC_TraceTick()
 			ZC_TraceStop()
 		Case 0											; running freely (Run / Continue): the trace is over
 
-			If bZCTraceStarting = #False				; (else: still waiting for the Stop sent when the trace started)
+			If giZCTraceStarting = #False				; (else: still waiting for the Stop sent when the trace started)
 				ZC_TraceStop()
 			EndIf
 
 		Case -2											; the last step hasn't stopped yet: wait
 		Default											; stopped at a line: the next one
-			bZCTraceStarting = #False
-			If bZCTraceOver
+			giZCTraceStarting = #False
+			If giZCTraceOver
 				Debugger_StepOver(*Debugger)
 			Else
 				Debugger_Step(*Debugger)
@@ -1657,7 +1657,7 @@ EndProcedure
 Procedure ZC_TraceToggle()
 	Protected *Debugger.DebuggerData
 
-	If bZCTrace
+	If giZCTrace
 		ZC_TraceStop()
 		ProcedureReturn
 	EndIf
@@ -1668,34 +1668,34 @@ Procedure ZC_TraceToggle()
 		ProcedureReturn									; nothing to trace
 	EndIf
 
-	bZCTraceStarting = Bool(*Debugger\ProgramState = 0)
+	giZCTraceStarting = Bool(*Debugger\ProgramState = 0)
 
-	If bZCTraceStarting								; running: stop it first, the trace steps on from there
+	If giZCTraceStarting								; running: stop it first, the trace steps on from there
 		Debugger_Stop(*Debugger)
 	EndIf
 
-	bZCTrace			= #True
+	giZCTrace			= #True
 	*ZCTraceDebugger	= *Debugger
-	AddWindowTimer(#WINDOW_Main, #TIMER_ZCTrace, iZCTraceMs)
-	ChangeStatus(LanguagePattern("Debugger","ZCTraceOn", "%x%", Str(iZCTraceMs)), -1)
+	AddWindowTimer(#WINDOW_Main, #TIMER_ZCTrace, giZCTraceMs)
+	ChangeStatus(LanguagePattern("Debugger","ZCTraceOn", "%x%", Str(giZCTraceMs)), -1)
 	SetDebuggerMenuStates()
 	ZC_TraceTick()										; the first step straight away
 EndProcedure
 
 ; Debugger > Trace Speed...
 Procedure ZC_TraceSpeed()
-	Protected sValue.s = InputRequester(#ProductName$ + " Debugger", Language("Debugger","ZCTraceAsk"), Str(iZCTraceMs))
+	Protected sValue.s = InputRequester(#ProductName$ + " Debugger", Language("Debugger","ZCTraceAsk"), Str(giZCTraceMs))
 
 	If sValue <> ""
-		iZCTraceMs = Val(sValue)
+		giZCTraceMs = Val(sValue)
 
-		If iZCTraceMs < 50		: iZCTraceMs = 50	: EndIf
-		If iZCTraceMs > 5000	: iZCTraceMs = 5000	: EndIf
+		If giZCTraceMs < 50		: giZCTraceMs = 50	: EndIf
+		If giZCTraceMs > 5000	: giZCTraceMs = 5000	: EndIf
 
-		If bZCTrace										; the new speed straight away
+		If giZCTrace										; the new speed straight away
 			RemoveWindowTimer(#WINDOW_Main, #TIMER_ZCTrace)
-			AddWindowTimer(#WINDOW_Main, #TIMER_ZCTrace, iZCTraceMs)
-			ChangeStatus(LanguagePattern("Debugger","ZCTraceOn", "%x%", Str(iZCTraceMs)), -1)
+			AddWindowTimer(#WINDOW_Main, #TIMER_ZCTrace, giZCTraceMs)
+			ChangeStatus(LanguagePattern("Debugger","ZCTraceOn", "%x%", Str(giZCTraceMs)), -1)
 		EndIf
 
 	EndIf

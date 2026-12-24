@@ -8,7 +8,7 @@
 <!-- =========================================================================================== -->
 <!-- [ZC-Navigate] New file - Edit > Go to Symbol window (Zeb & Claude)                              -->
 <!-- Copyright (c) 2026 Zeb (github.com/sZebuddi). Written by Zeb & Claude. GNU GPL v3.             -->
-<!-- Last updated: 2026-11-24 23:32 UK (version 1)                                                  -->
+<!-- Last updated: 2026-12-22 UK (version 2 [ZC-RenameScope] + the Rename window)                       -->
 <!-- Loaded by ZC_Navigate.pb with IncludeBinary + CatchXML() (PB Dialog library). Gadget names only, -->
 <!-- so everything is #PB_Any and can't clash with the IDE. Hidden until its list is filled.        -->
 <dialogs>
@@ -18,6 +18,23 @@
 			<string name="StrFind" text=""/>
 			<listicon name="LstSym" flags="#PB_ListIcon_FullRowSelect | #PB_ListIcon_AlwaysShowSelection"/>
 			<text name="TxtInfo" text=""/>
+		</vbox>
+	</window>
+	<!-- [ZC-RenameScope] added 22/12/2026 - Rename Symbol (Ctrl+Alt+R): the new name, the scope and the files it changes -->
+	<window name="rename" text="Rename Symbol" minwidth="520" minheight="300"
+	        flags="#PB_Window_SystemMenu | #PB_Window_SizeGadget | #PB_Window_Invisible">
+		<vbox expand="item:5" spacing="6">
+			<text name="TxtAsk" text=""/>
+			<string name="StrName" text=""/>
+			<option name="OptAll" text="All files of the program"/>
+			<option name="OptThis" text="This file only"/>
+			<listicon name="LstFiles" text="File" flags="#PB_ListIcon_CheckBoxes | #PB_ListIcon_FullRowSelect | #PB_ListIcon_AlwaysShowSelection"/>
+			<text name="TxtNote" text="" height="34"/>
+			<hbox expand="item:1" spacing="6">
+				<empty/>
+				<button name="BtnOK" text="Rename" width="100"/>
+				<button name="BtnCancel" text="Cancel" width="100"/>
+			</hbox>
 		</vbox>
 	</window>
 </dialogs>

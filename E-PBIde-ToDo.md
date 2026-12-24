@@ -60,3 +60,12 @@ Repo: `Z:\programming\rust\Merged\E-PBIde-dev` (the only E-PBIde folder - branch
 - [ ] Starting takes 20-30 s to the window ("window shown" in ZC_StartStop.log) - measure where it goes
 - [ ] Watch for the closing "Memory page error" again - [ZC-VarShutdown] is the likely fix, not yet proven
 - [ ] Switch the start/stop log off when done: delete `E-PBIde-dev\PureBasic\ZC_StartStop.log`
+
+## 8. Linter: asked for on the forum (23/12/2026, viewtopic.php?t=90146) - after 1.2.7
+
+- [ ] E-PBIde: a colour for each kind of note in Preferences (AZJIO: the green [Style] notes look like his green comments).
+      The colours are hard-coded in iZC_Rules_TagColour() (ZC_Rules.pb); ZC_Minimap.pb has its own copy; check the Linter list and status bar too
+- [ ] Standalone Linter, only if there is enough interest:
+  - [ ] Started from the normal IDE's Tools menu, the file on the command line (pf shadoko); %TEMPFILE for code not saved yet
+  - [ ] All messages in a separate text file, to translate; notes can be selected and copied (AZJIO)
+  - [ ] Settings file: 0 / 1 for each kind of note, and a colour for each (AZJIO)

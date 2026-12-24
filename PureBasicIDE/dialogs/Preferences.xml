@@ -255,8 +255,12 @@
             <frame lang="Preferences:FilesPanel" margin="5">
               <vbox>
                 <checkbox id="#GADGET_Preferences_FilesPanelMultiline"    lang="Preferences:FilesPanelMultiline" />
+				<hbox expand="no" spacing="8"><empty width="24"/><text lang="Preferences:ZCTabMaxRows" /><combobox id="#GADGET_Preferences_ZCTabMaxRows" width="110" /></hbox>	<!-- [ZC-TabRows] added 22/12/2026 -->
                 <checkbox id="#GADGET_Preferences_FilesPanelCloseButtons" lang="Preferences:FilesPanelCloseButtons" />
                 <checkbox id="#GADGET_Preferences_FilesPanelNewButton"    lang="Preferences:FilesPanelNewButton" />
+				<checkbox id="#GADGET_Preferences_ZCDualBarWide"	lang="Preferences:ZCDualBarWide" />	<!-- [ZC-DualBarWide] added 22/12/2026 -->
+				<checkbox id="#GADGET_Preferences_ZCDualOwn"	lang="Preferences:ZCDualOwn" />	<!-- [ZC-DualOwn] added 22/12/2026 -->
+				<hbox expand="no" spacing="0"><empty width="24"/><checkbox id="#GADGET_Preferences_ZCDualShare"	lang="Preferences:ZCDualShare" /></hbox>	<!-- [ZC-DualOwn2] added 22/12/2026 -->
               </vbox>
             </frame>
             
@@ -283,45 +287,6 @@
                   </hbox>
                   <!-- [ZC-FileHistory] added -->
                   <checkbox id="#GADGET_Preferences_FileHistory"     lang="Preferences:FileHistory" />
-                  <!-- [ZC-LinksPref] added - web links in the editor (off by default: some don't want clickable links) -->
-                  <checkbox id="#GADGET_Preferences_ZCLinks"         lang="Preferences:ZCLinks" />
-                  <!-- [ZC-HoverInfo] added - a tip saying what the word under the mouse is -->
-                  <checkbox id="#GADGET_Preferences_ZCHoverInfo"     lang="Preferences:ZCHoverInfo" />
-					<!-- [ZC-LiveAssist] added 22/11/2026 - helpers while typing (ZC_LiveAssist.pb) -->
-					<checkbox id="#GADGET_Preferences_ZCLiveCheck"		lang="Preferences:ZCLiveCheck" />
-					<checkbox id="#GADGET_Preferences_ZCParamHint"		lang="Preferences:ZCParamHint" />
-					<checkbox id="#GADGET_Preferences_ZCChangeBars"	lang="Preferences:ZCChangeBars" />
-					<checkbox id="#GADGET_Preferences_ZCChangeMarkBars"	lang="Preferences:ZCChangeMarkBars" />	<!-- [ZC-ChangeBars3] added -->
-					<!-- [ZC-Switches] added - on / off for the extras added 15-16/11/2026 (all on to start with) -->
-					<checkbox id="#GADGET_Preferences_ZCStructPeek"	lang="Preferences:ZCStructPeek" />
-					<checkbox id="#GADGET_Preferences_ZCFuzzy"		lang="Preferences:ZCFuzzy" />
-					<checkbox id="#GADGET_Preferences_ZCRules"		lang="Preferences:ZCRules" />
-					<!-- [ZC-BulbSize] added 28/11/2026 - the size of the Linter's light bulbs in the margin -->
-					<hbox expand="no" spacing="8">
-						<text lang="Preferences:ZCBulbSize" />
-						<combobox id="#GADGET_Preferences_ZCBulbSize" width="120" />
-					</hbox>
-					<!-- [ZC-LintPause] added 04/12/2026 - the Linter also checks when typing pauses -->
-					<hbox expand="no" spacing="8">
-						<text lang="Preferences:ZCLintPause" />
-						<combobox id="#GADGET_Preferences_ZCLintPause" width="260" />
-					</hbox>
-					<checkbox id="#GADGET_Preferences_ZCSwatches"		lang="Preferences:ZCSwatches" />
-					<checkbox id="#GADGET_Preferences_ZCMultiCursor"	lang="Preferences:ZCMultiCursor" />
-					<checkbox id="#GADGET_Preferences_ZCSticky"		lang="Preferences:ZCSticky" />
-					<!-- [ZC-Minimap] added - the code minimap on the right of the editor -->
-					<checkbox id="#GADGET_Preferences_ZCMinimap"		lang="Preferences:ZCMinimap" />
-					<!-- [ZC-Minimap2] added - a narrower minimap, and its hover preview -->
-					<checkbox id="#GADGET_Preferences_ZCMapNarrow"		lang="Preferences:ZCMapNarrow" />
-					<checkbox id="#GADGET_Preferences_ZCMapPreview"		lang="Preferences:ZCMapPreview" />
-					<!-- [ZC-Minimap3] added - procedure names on the minimap  [ZC-MapNameSize] + their size beside it (same row: the page is no taller) -->
-					<hbox expand="no" spacing="8">
-						<checkbox id="#GADGET_Preferences_ZCMapNames"		lang="Preferences:ZCMapNames" />
-						<combobox id="#GADGET_Preferences_ZCMapNameSize"	width="70" />
-					</hbox>
-					<!-- [ZC-Minimap12] added - the Procedures panel preview: the whole procedure or 14 lines -->
-					<checkbox id="#GADGET_Preferences_ZCMapPeekWhole"	lang="Preferences:ZCMapPeekWhole" />
-                  <checkbox id="#GADGET_Preferences_AlwaysHideLog"   lang="Preferences:AlwaysHideLog" />
                 </vbox>
 
                 <gridbox colspacing="10" colexpand="item:2">
@@ -350,6 +315,71 @@
                 </gridbox>
               </vbox>
             </frame>
+
+			<!-- [ZC-PrefGroups] added 22/12/2026 - our options in boxes of their own (they had all piled into the Editor box); the
+			     gadgets are the same, only moved; a sub-option is indented (an <empty> 24 wide before it) -->
+			<frame lang="Preferences:ZCGrpTyping" margin="5">
+				<vbox>
+					<!-- [ZC-LiveAssist] added 22/11/2026 - helpers while typing (ZC_LiveAssist.pb) -->
+					<checkbox id="#GADGET_Preferences_ZCLiveCheck"		lang="Preferences:ZCLiveCheck" />
+					<!-- [ZC-LiveOpts] added 22/12/2026 - the error mark: tint behind the line, and its pulse (greyed out with Live check off) -->
+					<hbox expand="item:2"><empty width="24"/><checkbox id="#GADGET_Preferences_ZCLiveTint"		lang="Preferences:ZCLiveTint" /></hbox>
+					<hbox expand="item:2"><empty width="24"/><checkbox id="#GADGET_Preferences_ZCLivePulse"		lang="Preferences:ZCLivePulse" /></hbox>
+					<checkbox id="#GADGET_Preferences_ZCParamHint"		lang="Preferences:ZCParamHint" />
+					<!-- [ZC-Switches] added - on / off for the extras added 15-16/11/2026 (all on to start with) -->
+					<checkbox id="#GADGET_Preferences_ZCFuzzy"		lang="Preferences:ZCFuzzy" />
+					<checkbox id="#GADGET_Preferences_ZCMultiCursor"	lang="Preferences:ZCMultiCursor" />
+					<checkbox id="#GADGET_Preferences_ZCChangeBars"	lang="Preferences:ZCChangeBars" />
+					<hbox expand="item:2"><empty width="24"/><checkbox id="#GADGET_Preferences_ZCChangeMarkBars"	lang="Preferences:ZCChangeMarkBars" /></hbox>	<!-- [ZC-ChangeBars3] added -->
+				</vbox>
+			</frame>
+
+			<frame lang="Preferences:ZCGrpMouse" margin="5">
+				<vbox>
+					<!-- [ZC-HoverInfo] added - a tip saying what the word under the mouse is -->
+					<checkbox id="#GADGET_Preferences_ZCHoverInfo"     lang="Preferences:ZCHoverInfo" />
+					<hbox expand="item:2"><empty width="24"/><checkbox id="#GADGET_Preferences_ZCStructPeek"	lang="Preferences:ZCStructPeek" /></hbox>
+					<!-- [ZC-LinksPref] added - web links in the editor (off by default: some don't want clickable links) -->
+					<checkbox id="#GADGET_Preferences_ZCLinks"         lang="Preferences:ZCLinks" />
+					<checkbox id="#GADGET_Preferences_ZCSwatches"		lang="Preferences:ZCSwatches" />
+				</vbox>
+			</frame>
+
+			<frame lang="Preferences:ZCGrpLinter" margin="5">
+				<vbox>
+					<checkbox id="#GADGET_Preferences_ZCRules"		lang="Preferences:ZCRules" />
+					<!-- [ZC-BulbSize] added 28/11/2026 - the size of the Linter's light bulbs in the margin -->
+					<hbox expand="no" spacing="8">
+						<text lang="Preferences:ZCBulbSize" />
+						<combobox id="#GADGET_Preferences_ZCBulbSize" width="120" />
+					</hbox>
+					<!-- [ZC-LintPause] added 04/12/2026 - the Linter also checks when typing pauses -->
+					<hbox expand="no" spacing="8">
+						<text lang="Preferences:ZCLintPause" />
+						<combobox id="#GADGET_Preferences_ZCLintPause" width="260" />
+					</hbox>
+				</vbox>
+			</frame>
+
+			<frame lang="Preferences:ZCGrpMinimap" margin="5">
+				<vbox>
+					<!-- [ZC-Minimap] added - the code minimap on the right of the editor -->
+					<checkbox id="#GADGET_Preferences_ZCMinimap"		lang="Preferences:ZCMinimap" />
+					<!-- [ZC-Minimap2] added - a narrower minimap, and its hover preview -->
+					<hbox expand="item:2"><empty width="24"/><checkbox id="#GADGET_Preferences_ZCMapNarrow"		lang="Preferences:ZCMapNarrow" /></hbox>
+					<hbox expand="item:2"><empty width="24"/><checkbox id="#GADGET_Preferences_ZCMapPreview"		lang="Preferences:ZCMapPreview" /></hbox>
+					<!-- [ZC-Minimap3] added - procedure names on the minimap  [ZC-MapNameSize] + their size beside it -->
+					<hbox expand="no" spacing="8">
+						<empty width="24"/>
+						<checkbox id="#GADGET_Preferences_ZCMapNames"		lang="Preferences:ZCMapNames" />
+						<combobox id="#GADGET_Preferences_ZCMapNameSize"	width="70" />
+					</hbox>
+					<checkbox id="#GADGET_Preferences_ZCSticky"		lang="Preferences:ZCSticky" />
+					<!-- [ZC-Minimap12] added - the Procedures panel preview: the whole procedure or 14 lines -->
+					<checkbox id="#GADGET_Preferences_ZCMapPeekWhole"	lang="Preferences:ZCMapPeekWhole" />
+					<checkbox id="#GADGET_Preferences_AlwaysHideLog"   lang="Preferences:AlwaysHideLog" />
+				</vbox>
+			</frame>
 
             <frame lang="Preferences:OnSave" margin="5">
               <vbox>

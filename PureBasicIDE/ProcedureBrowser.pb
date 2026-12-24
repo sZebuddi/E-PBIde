@@ -4,7 +4,7 @@
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Licence] MODIFIED FILE - changed by Zeb & Claude (unofficial dark-mode IDE fork, not by Fantaisie Software).
-;  Based on fantaisie-software/purebasic, branch devel, commit edb9c0e of 2026-10-08. Last modified 2026-12-09 ([ZC-ModernFlat] icon bar, filter box and Regex flat in the modern look); 2026-11-25 08:35 UK ([ZC-SBuild] Copy to clipboard builds the list with the StringBuilder); 2026-11-25 02:20 UK ([ZC-IncTrail] the include trail followed upwards too, with no project: files that
+;  Based on fantaisie-software/purebasic, branch devel, commit edb9c0e of 2026-10-08. Last modified 2026-12-23 ([ZC-LintFolder] a file's date and size from its folder's listing, read once); 2026-12-09 ([ZC-ModernFlat] icon bar, filter box and Regex flat in the modern look); 2026-11-25 08:35 UK ([ZC-SBuild] Copy to clipboard builds the list with the StringBuilder); 2026-11-25 02:20 UK ([ZC-IncTrail] the include trail followed upwards too, with no project: files that
 ;  include the active one are searched as well); 2026-11-24 17:37 UK ([ZC-ProcFilter] the filter:
 ;  plain text, * ? wildcards or a regex - a Regex tick box beside it); 2026-10-26.
 ;  Every change is marked [ZC-...]; see CHANGES-DarkMode.txt. Changes released under the GPL v3.
@@ -519,7 +519,7 @@ Procedure ProcedureBrowser_HighlightTimer()
   ; Here, the corresponding procedure is selected in the procedure browser and colored depending on the position
   ; of the cursor in the editor.
 
-	If bZCBulkLoad		; [ZC-LoadHidden] added 19/12/2026 - not while a project loads: it coloured the shown list by the hidden file's cursor line (the panel flickered)
+	If giZCBulkLoad		; [ZC-LoadHidden] added 19/12/2026 - not while a project loads: it coloured the shown list by the hidden file's cursor line (the panel flickered)
 		ProcedureReturn
 	EndIf
 
@@ -1254,59 +1254,183 @@ Global NewMap gstZCIncTrail.ZC_IncTrail()	; [ZC-IncTrail] key = sZC_FileKey()
 
 #ZC_IncTrailMax	= 400	; [ZC-IncTrail] at most this many files looked at in each folder
 
-; [ZC-IncTrail] the files one file includes (its IncludeFile / XIncludeFile lines; read again only when it changes)
-Procedure.s sZC_IncTrail_Kids(sFile.s, sRootDir.s)
-	Protected sKey.s = sZC_FileKey(sFile), qSize.q = FileSize(sFile), qDate.q, iFile.i, iFormat.i
-	Protected sLine.s, sWord.s, sPath.s, sFound.s, sIncludePath.s, sDir.s = GetPathPart(sFile), sKids.s
+; [ZC-LintFolder] added 23/12/2026 - a file's date and size from one listing of its folder: asking Windows for each file by
+; itself took 6 ms a file on a shared drive (2.5 s for 400), the whole listing 8 ms. A listing is good for a few seconds.
+Structure ZC_DirFile
+	qDate.q
+	qSize.q
+	qWhen.q			; ElapsedMilliseconds() when it was listed
+EndStructure
 
-	If sKey = "" Or qSize < 0
-		ProcedureReturn ""
-	EndIf
+Global NewMap gstZCDirFile.ZC_DirFile()		; key = LCase(path)
+Global *gZCRead, giZCReadLen.i, gsZCReadFile.s, gqZCReadDate.q, gqZCReadSize.q	; the file read last (its bytes): the Linter wants it twice
 
-	qDate = GetFileDate(sFile, #PB_Date_Modified)
+#ZC_DirFileKeep	= 3000		; ms a listing is trusted
 
-	If FindMapElement(gstZCIncTrail(), sKey) And gstZCIncTrail()\qDate = qDate And gstZCIncTrail()\qSize = qSize
-		ProcedureReturn gstZCIncTrail()\sKids
-	EndIf
+; notes the date and size of the PureBasic files in sFolder (with its \ at the end)
+Procedure ZC_DirFile_List(sFolder.s)
+	Protected iDir.i = ExamineDirectory(#PB_Any, sFolder, "*.pb*"), qNow.q = ElapsedMilliseconds(), sKey.s
 
-	iFile = ReadFile(#PB_Any, sFile)
+	If iDir
 
-	If iFile
-		iFormat = ReadStringFormat(iFile)
+		While NextDirectoryEntry(iDir)
 
-		While Eof(iFile) = 0
-			sLine = Trim(ReplaceString(ReadString(iFile, iFormat), #TAB$, " "))
-			sWord = LCase(StringField(sLine, 1, " "))
-
-			Select sWord
-				Case "includepath"
-					sPath = sZC_IncludeExpr(Mid(sLine, Len(sWord) + 1), sFile)
-
-					If sPath <> ""
-						sIncludePath = ResolveRelativePath(sDir, sPath)
-					EndIf
-
-				Case "includefile", "xincludefile"
-					sPath = sZC_IncludeExpr(Mid(sLine, Len(sWord) + 1), sFile)
-
-					If sPath <> ""
-						sFound = sZC_FindInclude(sPath, sIncludePath, sDir, sRootDir)
-
-						If sFound <> ""
-							sKids + sFound + #LF$
-						EndIf
-
-					EndIf
-
-			EndSelect
+			If DirectoryEntryType(iDir) = #PB_DirectoryEntry_File
+				sKey = LCase(sFolder + DirectoryEntryName(iDir))
+				gstZCDirFile(sKey)\qDate	= DirectoryEntryDate(iDir, #PB_Date_Modified)
+				gstZCDirFile()\qSize		= DirectoryEntrySize(iDir)
+				gstZCDirFile()\qWhen		= qNow
+			EndIf
 
 		Wend
 
-		CloseFile(iFile)
+		FinishDirectory(iDir)		; cleanup
 	EndIf
 
-	gstZCIncTrail(sKey)\qDate	= qDate
-	gstZCIncTrail()\qSize		= qSize
+EndProcedure
+
+; a file's date and size: from the listing if it is new enough, else asked for. #False = no such file
+Procedure.b bZC_DirFile_Get(sFile.s, *Stamp.ZC_DirFile)
+	Protected sKey.s = LCase(sFile)
+
+	If FindMapElement(gstZCDirFile(), sKey) And ElapsedMilliseconds() - gstZCDirFile()\qWhen < #ZC_DirFileKeep
+		*Stamp\qDate	= gstZCDirFile()\qDate
+		*Stamp\qSize	= gstZCDirFile()\qSize
+		ProcedureReturn #True
+	EndIf
+
+	*Stamp\qSize = FileSize(sFile)
+
+	If *Stamp\qSize < 0
+		ProcedureReturn #False
+	EndIf
+
+	*Stamp\qDate = GetFileDate(sFile, #PB_Date_Modified)
+	ProcedureReturn #True
+EndProcedure
+
+Procedure ZC_FileRead_Free()
+
+	If *gZCRead
+		FreeMemory(*gZCRead)
+		*gZCRead = 0
+	EndIf
+
+	gsZCReadFile = ""
+EndProcedure
+
+; a whole file as text ("" = it couldn't be read). iPlain: the format when it has no BOM. Its bytes are kept until
+; another file is read, so the include lines and the Linter's text come from one read
+Procedure.s sZC_FileRead(sFile.s, *Stamp.ZC_DirFile, iPlain.i)
+	Protected iFile.i, iLen.i
+
+	If *gZCRead = 0 Or gsZCReadFile <> sFile Or gqZCReadDate <> *Stamp\qDate Or gqZCReadSize <> *Stamp\qSize
+		ZC_FileRead_Free()
+		iFile = ReadFile(#PB_Any, sFile, #PB_File_SharedRead | #PB_File_SharedWrite)
+
+		If iFile = 0
+			ProcedureReturn ""
+		EndIf
+
+		iLen		= Lof(iFile)
+		*gZCRead	= AllocateMemory(iLen + 4)
+
+		If *gZCRead
+			giZCReadLen		= ReadData(iFile, *gZCRead, iLen)
+			gsZCReadFile	= sFile
+			gqZCReadDate	= *Stamp\qDate
+			gqZCReadSize	= *Stamp\qSize
+		EndIf
+
+		CloseFile(iFile)		; cleanup
+
+		If *gZCRead = 0
+			ProcedureReturn ""
+		EndIf
+
+	EndIf
+
+	If giZCReadLen >= 3 And PeekA(*gZCRead) = $EF And PeekA(*gZCRead + 1) = $BB And PeekA(*gZCRead + 2) = $BF
+		ProcedureReturn PeekS(*gZCRead + 3, giZCReadLen - 3, #PB_UTF8 | #PB_ByteLength)
+	EndIf
+
+	If giZCReadLen >= 2 And PeekA(*gZCRead) = $FF And PeekA(*gZCRead + 1) = $FE
+		ProcedureReturn PeekS(*gZCRead + 2, (giZCReadLen - 2) / 2, #PB_Unicode)
+	EndIf
+
+	If giZCReadLen <= 0
+		ProcedureReturn ""
+	EndIf
+
+	ProcedureReturn PeekS(*gZCRead, giZCReadLen, iPlain | #PB_ByteLength)
+EndProcedure
+
+; [ZC-IncTrail] the files one file includes (its IncludeFile / XIncludeFile lines; read again only when it changes)
+; [ZC-LintFolder] changed 23/12/2026 - date and size from the folder's listing, the file read in one go
+Procedure.s sZC_IncTrail_Kids(sFile.s, sRootDir.s)
+	Protected sKey.s = sZC_FileKey(sFile), Stamp.ZC_DirFile, sText.s, *c.Character, *Line.Character
+	Protected sLine.s, sWord.s, sPath.s, sFound.s, sIncludePath.s, sDir.s = GetPathPart(sFile), sKids.s
+
+	If sKey = "" Or bZC_DirFile_Get(sFile, @Stamp) = #False
+		ProcedureReturn ""
+	EndIf
+
+	If FindMapElement(gstZCIncTrail(), sKey) And gstZCIncTrail()\qDate = Stamp\qDate And gstZCIncTrail()\qSize = Stamp\qSize
+		ProcedureReturn gstZCIncTrail()\sKids
+	EndIf
+
+	sText	= sZC_FileRead(sFile, @Stamp, #PB_Ascii)
+	*c		= @sText
+
+	While *c And *c\c
+
+		While *c\c = ' ' Or *c\c = #TAB
+			*c + SizeOf(Character)
+		Wend
+
+		*Line = *c
+
+		While *c\c And *c\c <> #LF And *c\c <> #CR
+			*c + SizeOf(Character)
+		Wend
+
+		Select *Line\c
+			Case 'i', 'I', 'x', 'X'		; only these can be Include lines
+				sLine = Trim(ReplaceString(PeekS(*Line, (*c - *Line) / SizeOf(Character)), #TAB$, " "))
+				sWord = LCase(StringField(sLine, 1, " "))
+
+				Select sWord
+					Case "includepath"
+						sPath = sZC_IncludeExpr(Mid(sLine, Len(sWord) + 1), sFile)
+
+						If sPath <> ""
+							sIncludePath = ResolveRelativePath(sDir, sPath)
+						EndIf
+
+					Case "includefile", "xincludefile"
+						sPath = sZC_IncludeExpr(Mid(sLine, Len(sWord) + 1), sFile)
+
+						If sPath <> ""
+							sFound = sZC_FindInclude(sPath, sIncludePath, sDir, sRootDir)
+
+							If sFound <> ""
+								sKids + sFound + #LF$
+							EndIf
+
+						EndIf
+
+				EndSelect
+
+		EndSelect
+
+		While *c\c = #LF Or *c\c = #CR
+			*c + SizeOf(Character)
+		Wend
+
+	Wend
+
+	gstZCIncTrail(sKey)\qDate	= Stamp\qDate
+	gstZCIncTrail()\qSize		= Stamp\qSize
 	gstZCIncTrail()\sKids		= sKids
 	ProcedureReturn sKids
 EndProcedure
@@ -1372,6 +1496,7 @@ Procedure ZC_IncTrail_Up(sFile.s, sRootDir.s, List sRoots.s(), Map Covered.i())
 			Continue
 		EndIf
 
+		ZC_DirFile_List(sFolder)		; [ZC-LintFolder] the files' dates in one go
 		iDir	= ExamineDirectory(#PB_Any, sFolder, "*.*")
 		iSeen	= 0
 
@@ -1413,6 +1538,8 @@ EndProcedure
 ; [ZC-IncTrail] at shutdown
 Procedure ZC_IncTrail_Free()
 	FreeMap(gstZCIncTrail())
+	FreeMap(gstZCDirFile())	; [ZC-LintFolder] added 23/12/2026 - cleanup
+	ZC_FileRead_Free()
 	FreeMap(gmp_ZCIncCache())	; [ZC-IncFast] added 21/12/2026 - cleanup
 EndProcedure
 

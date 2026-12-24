@@ -322,7 +322,7 @@ Procedure CreateIDEMenu()
 			ShortcutMenuItem(#MENU_ZCTrace, Language("MenuItem", "ZCTrace"))				; [ZC-Trace] Shift+F8
 			MenuItem(#MENU_ZCTraceSpeed, Language("MenuItem", "ZCTraceSpeed"), ToolbarMenuImage(#MENU_ZCTraceSpeed))			; [ZC-Trace] [ZC-TbMenuIcons2] + its icon
 			MenuItem(#MENU_ZCTraceOver, Language("MenuItem", "ZCTraceOver"))				; [ZC-Trace]
-			SetMenuItemState(#MENU, #MENU_ZCTraceOver, bZCTraceOver)						; [ZC-Trace]
+			SetMenuItemState(#MENU, #MENU_ZCTraceOver, giZCTraceOver)						; [ZC-Trace]
       MenuBar()
       ShortcutMenuItem(#MENU_BreakPoint, Language("MenuItem", "BreakPoint"))
       ShortcutMenuItem(#MENU_BreakClear, Language("MenuItem", "BreakClear"))
@@ -581,6 +581,7 @@ Procedure CreateIDEPopupMenu()
       MenuItem(#MENU_ProjectPanel_Open,       Language("Project","PanelOpen"), OptionalImageID(#IMAGE_ProjectPanel_Open))
       MenuItem(#MENU_ProjectPanel_OpenViewer, Language("Project","PanelOpenViewer"), ToolbarMenuImage(#MENU_FileViewer))
       MenuItem(#MENU_ProjectPanel_OpenExplorer, LanguagePattern("Project","PanelOpenIn", "%name%", GetExplorerName()), ToolbarMenuImage(#MENU_OpenProjectFolder))
+      MenuItem(#MENU_ProjectPanel_Close,      Language("Project","PanelClose"), ToolbarMenuImage(#MENU_Close))	; [ZC-ProjClose]
       MenuBar()
       MenuItem(#MENU_ProjectPanel_Add,        Language("Project","PanelAdd"), OptionalImageID(#IMAGE_ProjectPanel_AddFile))
       MenuItem(#MENU_ProjectPanel_Remove,     Language("Project","PanelRemove"), OptionalImageID(#IMAGE_ProjectPanel_RemoveFile))
@@ -1139,6 +1140,31 @@ CompilerIf #CompileWindows
 	EndProcedure
 CompilerEndIf
 
+; [ZC-TabRows] added 22/12/2026 - the file tab bar gets the row limit (multi-row mode: at most giZCTabMaxRows rows, 0 = all)
+Procedure ZC_TabRows_Apply()
+	Protected *TabBar.TabBarGadget
+
+	If IsGadget(#GADGET_FilesPanel)
+		*TabBar = GetGadgetData(#GADGET_FilesPanel)
+
+		If *TabBar
+			*TabBar\ZCMaxRows = giZCTabMaxRows
+			UpdateTabBarGadget(#GADGET_FilesPanel)	; laid out again with the new limit
+		EndIf
+
+	EndIf
+
+	If IsGadget(#GADGET_DualTabs)	; [ZC-DualOwn] the right view's own bar too
+		*TabBar = GetGadgetData(#GADGET_DualTabs)
+
+		If *TabBar
+			*TabBar\ZCMaxRows = giZCTabMaxRows
+		EndIf
+
+	EndIf
+
+EndProcedure
+
 Procedure CreateGUI()
   Protected Success, PanelFlags
   
@@ -1188,6 +1214,9 @@ Procedure CreateGUI()
       
       If FilesPanelMultiline
         PanelFlags = #TabBarGadget_MultiLine
+        If giZCTabMaxRows > 0	; [ZC-TabRows] a row limit: the list button too (the rows not shown can be picked from it)
+          PanelFlags | #TabBarGadget_PopupButton
+        EndIf
       Else
         PanelFlags = #TabBarGadget_PopupButton ; include this only in non-multiline mode as it is weird otherwise (always disabled)
       EndIf
@@ -1211,6 +1240,8 @@ Procedure CreateGUI()
         
       CompilerEndIf
       
+      ZC_TabRows_Apply()	; [ZC-TabRows]
+      
       If FilesPanelNewButton
         AddTabBarGadgetItem(#GADGET_FilesPanel, #TabBarGadgetItem_NewTab, "", ImageID(#IMAGE_FilePanel_New))
       EndIf
@@ -1222,6 +1253,8 @@ Procedure CreateGUI()
 			HideGadget(#GADGET_DualDivider, 1)													; [ZC-DualView]
 			CanvasGadget(#GADGET_DualHeader, 0, 0, 0, 0)										; [ZC-DualView2] tab header of the right view
 			HideGadget(#GADGET_DualHeader, 1)													; [ZC-DualView2]
+			TabBarGadget(#GADGET_DualTabs, 0, 0, 0, GadgetHeight(#GADGET_FilesPanel), #TabBarGadget_MultiLine | #TabBarGadget_NoTabMoving | #TabBarGadget_CloseButton, #WINDOW_Main)	; [ZC-DualOwn] added 22/12/2026 - the right view's own tab bar
+			HideGadget(#GADGET_DualTabs, 1)													; [ZC-DualOwn] shown only in split view with each view keeping its own files
 
       CloseGadgetList() ; close source container
       
@@ -1595,12 +1628,15 @@ EndProcedure
 
 Procedure ChangeCurrentFile(Previous)
   Protected NbFiles, Index
+  Protected iZCSide.i, iZCTries.i	; [ZC-DualOwn3] added 22/12/2026
   
   NbFiles = ListSize(FileList())-1
   
   If NbFiles > 0 ; At least 2 files else there is nothing to do
     Index = ListIndex(FileList())
+    iZCSide = iDualView_InRight(@FileList())	; [ZC-DualOwn3] split view, each view its own files: only the files of this view's group
     
+    Repeat	; [ZC-DualOwn3] (was done once: the next / previous tab whatever its group)
     If Previous  ; Need to display the previous file
       If Index
         Index - 1  ; Previous one
@@ -1613,6 +1649,17 @@ Procedure ChangeCurrentFile(Previous)
       Else
         Index = 0  ; Go back to first
       EndIf
+    EndIf
+      iZCTries + 1
+      PushListPosition(FileList())
+      SelectElement(FileList(), Index)
+      If iDualView_InRight(@FileList()) = iZCSide
+        iZCTries = -1	; found one in the same group
+      EndIf
+      PopListPosition(FileList())
+    Until iZCTries < 0 Or iZCTries > NbFiles
+    If iZCTries > NbFiles	; [ZC-DualOwn3] no other file in this group: stay
+      ProcedureReturn
     EndIf
     
     Debug "selecting... " + Str(Index)
@@ -1722,7 +1769,7 @@ Procedure MainMenuEvent(MenuItemID)
           NbFiles - 1
         EndIf
         
-				bZCBulkClose = #True		; [ZC-SpeedClose] no panel / log / scan work for each file in between
+				giZCBulkClose = #True		; [ZC-SpeedClose] no panel / log / scan work for each file in between
 				
         For i = 1 To NbFiles
           ; the ProjectInfo cannot be removed, so make sure its not the current display
@@ -1732,13 +1779,13 @@ Procedure MainMenuEvent(MenuItemID)
           EndIf
 					
 					If i = NbFiles			; [ZC-SpeedClose] the last one: the tab that stays open gets everything again
-						bZCBulkClose = #False
+						giZCBulkClose = #False
 					EndIf
 					
           RemoveSource()
         Next i
 				
-				bZCBulkClose = #False		; [ZC-SpeedClose]
+				giZCBulkClose = #False		; [ZC-SpeedClose]
       EndIf
       
     Case #MENU_DiffCurrent
@@ -2336,8 +2383,8 @@ Procedure MainMenuEvent(MenuItemID)
 			ZC_TraceSpeed()
 
 		Case #MENU_ZCTraceOver					; [ZC-Trace]
-			bZCTraceOver = Bool(bZCTraceOver = #False)
-			SetMenuItemState(#MENU, #MENU_ZCTraceOver, bZCTraceOver)
+			giZCTraceOver = Bool(giZCTraceOver = #False)
+			SetMenuItemState(#MENU, #MENU_ZCTraceOver, giZCTraceOver)
 
 		CompilerIf #ZC_Translate				; [ZC-Features]
 		Case #MENU_ZCTranslate					; [ZC-Translate] the strings and comments of the file / project, to translate
@@ -2805,7 +2852,7 @@ Procedure MainWindowEvents(EventID)
   Quit = 0
 
 	CompilerIf #ZC_Rules		; [ZC-LintView]
-		If bZCBulkLoad = #False	; [ZC-LoadHidden] 19/12/2026 not while a project loads (the source changes with every file; the Linter list was rebuilt each time)
+		If giZCBulkLoad = #False	; [ZC-LoadHidden] 19/12/2026 not while a project loads (the source changes with every file; the Linter list was rebuilt each time)
 			ZC_LintView_Refresh()	; [ZC-LintView] another source shown: its Linter notes (does nothing if it's the same one)
 		EndIf
 	CompilerEndIf				; [ZC-LintView]
@@ -2827,12 +2874,12 @@ Procedure MainWindowEvents(EventID)
     
   ElseIf EventID = #ZC_Event_FlowTron		; [ZC-FlowTron] the standalone debugger stopped at a line: follow it in the Flow Chart
 		CompilerIf #ZC_FlowChart	; [ZC-Features]
-			ZC_FlowTronLine(StringField(sZCTronMsg, 2, #TAB$), Val(StringField(sZCTronMsg, 1, #TAB$)))
+			ZC_FlowTronLine(StringField(gsZCTronMsg, 2, #TAB$), Val(StringField(gsZCTronMsg, 1, #TAB$)))
 		CompilerEndIf
 
   ElseIf EventID = #ZC_Event_FlowOpen		; [ZC-FlowBtn] the standalone debugger's Flow Chart button: open it at its line
 		CompilerIf #ZC_FlowChart	; [ZC-Features]
-			ZC_FlowChartOpen(StringField(sZCFlowOpenMsg, 2, #TAB$), Val(StringField(sZCFlowOpenMsg, 1, #TAB$)))
+			ZC_FlowChartOpen(StringField(gsZCFlowOpenMsg, 2, #TAB$), Val(StringField(gsZCFlowOpenMsg, 1, #TAB$)))
 		CompilerEndIf
 
   ElseIf EventID = #ZC_Event_NavRef		; [ZC-Navigate] added 24/11/2026 - a References row double-clicked: go there (here, so the editor gets the focus)
@@ -2932,7 +2979,7 @@ Procedure MainWindowEvents(EventID)
 
 			Case #TIMER_ZCLiveCheck								; [ZC-LiveCheck] typing paused: syntax-check the source (in a thread)
 
-				If bZCBulkLoad = #False		; [ZC-LoadStop] added 19/12/2026 - while a project loads the timer keeps running: the check comes once loading is over
+				If giZCBulkLoad = #False		; [ZC-LoadStop] added 19/12/2026 - while a project loads the timer keeps running: the check comes once loading is over
 					RemoveWindowTimer(#WINDOW_Main, #TIMER_ZCLiveCheck)	; [ZC-LiveCheck] one shot
 
 					CompilerIf #ZC_LiveCheck							; [ZC-LiveCheck]
@@ -2941,11 +2988,27 @@ Procedure MainWindowEvents(EventID)
 
 				EndIf
 
+			Case #TIMER_ZCLivePulse								; [ZC-LiveLoud] added 22/12/2026 - a new error's line tint: the next pulse
+
+				CompilerIf #ZC_LiveCheck
+					ZC_Live_Pulse()
+				CompilerElse
+					RemoveWindowTimer(#WINDOW_Main, #TIMER_ZCLivePulse)
+				CompilerEndIf
+
 			Case #TIMER_ZCLintPause								; [ZC-LintPause] added 04/12/2026 - typing paused: the Linter checks again
 				RemoveWindowTimer(#WINDOW_Main, #TIMER_ZCLintPause)	; one shot
 
 				CompilerIf #ZC_Rules
 					ZC_Rules_PauseCheck()
+				CompilerEndIf
+
+			Case #TIMER_ZCLintRead								; [ZC-LintFolder] added 23/12/2026 - the next few files of a big folder read
+
+				CompilerIf #ZC_Rules
+					ZC_Rules_ReadStep()
+				CompilerElse
+					RemoveWindowTimer(#WINDOW_Main, #TIMER_ZCLintRead)
 				CompilerEndIf
 
 			Case #TIMER_ZCLintStale								; [ZC-LintStale] added 09/12/2026 - lines moved: the Linter list read again
@@ -2979,10 +3042,10 @@ Procedure MainWindowEvents(EventID)
 
       Case #TIMER_ZCPanels								; [ZC-SpeedPanels] typing paused: rebuild the panels once
 
-				If bZCBulkLoad = #False		; [ZC-LoadHidden] added 19/12/2026 - while a project loads the timer keeps running: the panels were rebuilt for every hidden file (the Procedures panel flickered); once loading is over they are built once
+				If giZCBulkLoad = #False		; [ZC-LoadHidden] added 19/12/2026 - while a project loads the timer keeps running: the panels were rebuilt for every hidden file (the Procedures panel flickered); once loading is over they are built once
 					RemoveWindowTimer(#WINDOW_Main, #TIMER_ZCPanels)	; [ZC-SpeedPanels] one shot
 
-					If *ActiveSource And bZCStartup = #False			; [ZC-SpeedPanels] [ZC-SpeedStartup] not while the last session opens
+					If *ActiveSource And giZCStartup = #False			; [ZC-SpeedPanels] [ZC-SpeedStartup] not while the last session opens
 						qZCPanels = ElapsedMilliseconds()											; [ZC-SpeedStartup] [ZC-Explicit]
 						UpdateProcedureList()							; [ZC-SpeedPanels]
 						ZC_DebugTime("Startup", "Procedure Browser built", qZCPanels, 0)			; [ZC-SpeedStartup]
@@ -3053,6 +3116,9 @@ Procedure MainWindowEvents(EventID)
         
 			Case #GADGET_DualDivider		; [ZC-DualView] drag the bar, or the other view was clicked
 				DualView_DividerEvent()		; [ZC-DualView]
+
+			Case #GADGET_DualTabs		; [ZC-DualOwn] added 22/12/2026 - the right view's own tab bar
+				DualView_TabsEvent()
 
 			Case #GADGET_DualHeader		; [ZC-DualView2] the right view's tab: x = single view
 				DualView_HeaderEvent()		; [ZC-DualView2]
@@ -3169,13 +3235,16 @@ Procedure MainWindowEvents(EventID)
             
             CreatePopupMenu(#POPUPMENU_FilesPanel)
             ForEach FileList()
+              If iDualView_InRight(@FileList())	; [ZC-DualOwn3] 22/12/2026 - the right view's files are in its own bar, not in this list
+                Continue
+              EndIf
               MenuItem(#MENU_FirstOpenFile + ListIndex(FileList()), GetSourceTitle(@FileList()))
             Next FileList()
             DisplayPopupMenu(#POPUPMENU_FilesPanel, WindowID(#WINDOW_Main))
             
           Case #TabBarGadget_EventType_Resize
 
-						If bZCBulkLoad				; [ZC-LoadResize] added 20/12/2026 - while a project loads: noted only (each new tab re-laid the whole window, 153 times, 11.6 s - the Procedures panel blinked); one ResizeMainWindow() after loading
+						If giZCBulkLoad				; [ZC-LoadResize] added 20/12/2026 - while a project loads: noted only (each new tab re-laid the whole window, 153 times, 11.6 s - the Procedures panel blinked); one ResizeMainWindow() after loading
 							gbZCResizeWanted = #True
 						Else
 							ResizeMainWindow()
@@ -3230,6 +3299,7 @@ Procedure MainWindowEvents(EventID)
         
       Case #GADGET_ProjectInfo_SortFiles
         ProjectFilesSort = GetGadgetState(#GADGET_ProjectInfo_SortFiles)
+        giZCProjSortCol  = -1	; [ZC-ProjSort] 22/12/2026 - the tick box decides again (a column title click is undone)
         UpdateProjectInfo()
         
       Case #GADGET_ProjectInfo_Files
@@ -3250,6 +3320,15 @@ Procedure MainWindowEvents(EventID)
             
           Case #PB_EventType_RightClick
             DisplayProjectPanelMenu(0, #GADGET_ProjectInfo_Files) ; shared with ProjectPanel menu
+            
+          Case #ZC_EventType_ProjSort	; [ZC-ProjSort] added 22/12/2026 - a column title clicked: sort on it, again = the other way
+            If EventData() = giZCProjSortCol
+              giZCProjSortDown = Bool(giZCProjSortDown = 0)
+            Else
+              giZCProjSortCol  = EventData()
+              giZCProjSortDown = Bool(giZCProjSortCol >= 6)	; Size and Last Modified: biggest / newest first
+            EndIf
+            UpdateProjectInfo()
             
         EndSelect
         
@@ -3354,10 +3433,10 @@ Procedure ZC_ResizeMainWindow_Inner()	; [ZC-PanelTime] 20/12/2026 renamed: the t
 		EditTop		= 0
 		EditHeight	= EditorWindowHeight - StatusbarHeight - MenuHeight
 
-		If iZCTbPos = 0
+		If giZCTbPos = 0
 			EditTop		= iZCTbThick
 			EditHeight	- iZCTbThick
-		ElseIf iZCTbPos = 1
+		ElseIf giZCTbPos = 1
 			EditHeight	- iZCTbThick
 		EndIf
 
@@ -3452,7 +3531,7 @@ Procedure ZC_ResizeMainWindow_Inner()	; [ZC-PanelTime] 20/12/2026 renamed: the t
 	; take width here, outside everything else
 	CompilerIf #CompileWindows
 
-		Select iZCTbPos
+		Select giZCTbPos
 			Case 0	:	ZC_TB_Place(0,								0,						EditorWindowWidth,	iZCTbThick)
 			Case 1	:	ZC_TB_Place(0,								EditTop + EditHeight,	EditorWindowWidth,	iZCTbThick)
 			Case 2	:	ZC_TB_Place(0,								EditTop,				iZCTbThick,			EditHeight)
@@ -3463,7 +3542,7 @@ Procedure ZC_ResizeMainWindow_Inner()	; [ZC-PanelTime] 20/12/2026 renamed: the t
 		EndSelect
 
 		; [ZC-ModernStatus] the flat status bar where the IDE's own one is (below a toolbar at the bottom)
-		If iZCTbPos = 1
+		If giZCTbPos = 1
 			ZC_SB_Layout(EditTop + EditHeight + iZCTbThick,	EditorWindowWidth,	StatusbarHeight)
 		Else
 			ZC_SB_Layout(EditTop + EditHeight,				EditorWindowWidth,	StatusbarHeight)
@@ -3517,7 +3596,7 @@ EndProcedure
 
 ; [ZC-PanelTime] added 20/12/2026 - a timing wrapper round the real one above (only logs while a project loads and 10 s after)
 Procedure ResizeMainWindow()
-	If bZCBulkLoad And gbZCLoadOneShown		; [ZC-LoadResize2] added 21/12/2026: while a project loads (after its first file) every
+	If giZCBulkLoad And gbZCLoadOneShown		; [ZC-LoadResize2] added 21/12/2026: while a project loads (after its first file) every
 		gbZCResizeWanted = #True			; resize is only noted - LoadProject() lays the window out once at the end. It ran
 		ProcedureReturn						; once per file (~30 ms x 110 files), from a caller [ZC-LoadResize] did not cover
 	EndIf
@@ -3635,7 +3714,8 @@ Procedure UpdateMainWindow()
     AddTabBarGadgetItem(#GADGET_FilesPanel, #TabBarGadgetItem_NewTab, "", ImageID(#IMAGE_FilePanel_New))
   EndIf
   SetTabBarGadgetAttribute(#GADGET_FilesPanel, #TabBarGadget_MultiLine, FilesPanelMultiline)
-  SetTabBarGadgetAttribute(#GADGET_FilesPanel, #TabBarGadget_PopupButton, 1-FilesPanelMultiline)
+  SetTabBarGadgetAttribute(#GADGET_FilesPanel, #TabBarGadget_PopupButton, Bool(FilesPanelMultiline = 0 Or giZCTabMaxRows > 0))	; [ZC-TabRows] also with a row limit: the list of all files (was 1-FilesPanelMultiline)
+  ZC_TabRows_Apply()	; [ZC-TabRows]
   SetTabBarGadgetAttribute(#GADGET_FilesPanel, #TabBarGadget_CloseButton, FilesPanelCloseButtons)
   
   ; update current source stuff:
@@ -4022,10 +4102,10 @@ EndProcedure
 Procedure ErrorLog_Show()
 
 	; [ZC-LogZone] the log is on a side (ZC_Zones.pb): just show it there, the bottom stays hidden
-	If bZCLogSide
+	If giZCLogSide
 
-		If bZCSideLogShown = #False
-			bZCSideLogShown = #True
+		If giZCSideLogShown = #False
+			giZCSideLogShown = #True
 			HideGadget(#ZC_LogUnit, #False)	; [ZC-LintView] #ZC_LogUnit (was #GADGET_ErrorLog)
 			ResizeMainWindow()
 		EndIf
@@ -4061,10 +4141,10 @@ EndProcedure
 Procedure ErrorLog_Hide()
 
 	; [ZC-LogZone] the log is on a side (ZC_Zones.pb): just hide it there
-	If bZCLogSide
+	If giZCLogSide
 
-		If bZCSideLogShown
-			bZCSideLogShown = #False
+		If giZCSideLogShown
+			giZCSideLogShown = #False
 			HideGadget(#ZC_LogUnit, #True)	; [ZC-LintView] #ZC_LogUnit (was #GADGET_ErrorLog)
 			ResizeMainWindow()
 		EndIf

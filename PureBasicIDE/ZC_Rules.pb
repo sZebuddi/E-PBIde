@@ -5,7 +5,7 @@
 ;  [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 ; --------------------------------------------------------------------------------------------
 ;  [ZC-Rules] New file - added by Zeb & Claude, 2026-11-15
-;  Last updated : 18/12/2026 UK   (version 46 [ZC-LintUndecl] rule 17: "sKey.s = ..." with EnableExplicit on (also from the including file) and no declaration - PureBasic won't compile it; rule 5 not noted when the including file switches EnableExplicit on);  10/12/2026 UK   (version 45[ZC-GcPartly] what is freed but not always is handed to the Garbage Cleaner);  10/12/2026 UK   (version 44 [ZC-LintDollar] URL and url$ noted: two different variables);  10/12/2026 UK   (version 43 [ZC-Progress] the progress bar; [ZC-NoLintStatus] no counts on the status bar);  10/12/2026 UK   (version 42 [ZC-LintAudit] the faults the Everything test found: leaks behind "If x = 0 : ProcedureReturn : EndIf", one-line procedures, declarations over two lines, names used only in inline assembler / a macro, no clash with structures, loop sizes (constants, counting down), strings with no s prefix, safer suggested names);  10/12/2026 UK   (version 41 [ZC-LintSafeName] no new name suggested for one used in inline assembler (v_Name), and never one already in use there - Url.s beside sUrl -> sUrl2);  10/12/2026 UK   (version 40 [ZC-RiskWords] the unchecked-result note says "X() returns 0 when it fails" (was "it is 0 when X() fails"));  09/12/2026 UK   (version 39 [ZC-ModernStatus5] the status message counts Risk apart from Leak);  09/12/2026 UK   (version 38 [ZC-LeakScope] a NewList / NewMap / Dim in a procedure is local (no [Leak]); a Free only inside a narrower If / Select, or after an early ProcedureReturn, is a [Leak]; [ZC-RiskNull] a result that can be 0 used before any check is a [Risk]);  09/12/2026 UK   (version 37 [ZC-ModernStatus4] the short status message counts Clash, Advisory and Style apart);  09/12/2026 UK   (version 36 [ZC-LintStale] editing: the notes stay, grey, the edited line's own go; the next check makes them new);  09/12/2026 UK   (version 35 [ZC-LintStructCase] a container note keeps the structure as written ("URLListEntry"); [ZC-LintClashFirst] no [Style] prefix note for a name that has a [Clash] note on the same line);  09/12/2026 UK   (version 34 [ZC-LintContName] a container's suggested name drops an old ll_/arr_/mp_ and a type letter ("gll_UrlLinks", was "gll_SUrlLinks"); [ZC-LintOneLetter] one-letter For counters get no note, other one-letter names a "give it a real name" note);  09/12/2026 UK   ([ZC-ModernStatus2] modern look: short status message "Linter: 3 Leak · 6 Clash · 0 Speed");  08/12/2026 UK   ([ZC-LintTestFix] parameters get the prefix / camelCase check; no [Clash] with interface names; a procedure's own Protected list / map / array is no leak, a returned local is the caller's, a local is only freed in its own procedure; a For loop's size read past tabs before a comment)
+;  Last updated : 23/12/2026 UK   (version 49 [ZC-LintFolder] a folder with many sources: dates from one listing, files read a little at a time, no more freeze on save);  23/12/2026 UK   (version 48 [ZC-LeakOwn] no [Leak] for what is kept or freed another way: a constant number, a field, a Global / Static, given to a gadget / thread / other procedure, ReAllocateMemory, a second name, #PB_All; [ZC-LintListLoop] 18. NewList in a loop; [ZC-LintParamLines] 17. parameters over several lines);  22/12/2026 UK   (version 47 [ZC-LintFred] no [Leak] for lists, maps and arrays (PureBasic frees them), for things made with a constant number (made again = the old one freed), or for ones made once in the main code - Fred on the forum);  18/12/2026 UK   (version 46 [ZC-LintUndecl] rule 17: "sKey.s = ..." with EnableExplicit on (also from the including file) and no declaration - PureBasic won't compile it; rule 5 not noted when the including file switches EnableExplicit on);  10/12/2026 UK   (version 45[ZC-GcPartly] what is freed but not always is handed to the Garbage Cleaner);  10/12/2026 UK   (version 44 [ZC-LintDollar] URL and url$ noted: two different variables);  10/12/2026 UK   (version 43 [ZC-Progress] the progress bar; [ZC-NoLintStatus] no counts on the status bar);  10/12/2026 UK   (version 42 [ZC-LintAudit] the faults the Everything test found: leaks behind "If x = 0 : ProcedureReturn : EndIf", one-line procedures, declarations over two lines, names used only in inline assembler / a macro, no clash with structures, loop sizes (constants, counting down), strings with no s prefix, safer suggested names);  10/12/2026 UK   (version 41 [ZC-LintSafeName] no new name suggested for one used in inline assembler (v_Name), and never one already in use there - Url.s beside sUrl -> sUrl2);  10/12/2026 UK   (version 40 [ZC-RiskWords] the unchecked-result note says "X() returns 0 when it fails" (was "it is 0 when X() fails"));  09/12/2026 UK   (version 39 [ZC-ModernStatus5] the status message counts Risk apart from Leak);  09/12/2026 UK   (version 38 [ZC-LeakScope] a NewList / NewMap / Dim in a procedure is local (no [Leak]); a Free only inside a narrower If / Select, or after an early ProcedureReturn, is a [Leak]; [ZC-RiskNull] a result that can be 0 used before any check is a [Risk]);  09/12/2026 UK   (version 37 [ZC-ModernStatus4] the short status message counts Clash, Advisory and Style apart);  09/12/2026 UK   (version 36 [ZC-LintStale] editing: the notes stay, grey, the edited line's own go; the next check makes them new);  09/12/2026 UK   (version 35 [ZC-LintStructCase] a container note keeps the structure as written ("URLListEntry"); [ZC-LintClashFirst] no [Style] prefix note for a name that has a [Clash] note on the same line);  09/12/2026 UK   (version 34 [ZC-LintContName] a container's suggested name drops an old ll_/arr_/mp_ and a type letter ("gll_UrlLinks", was "gll_SUrlLinks"); [ZC-LintOneLetter] one-letter For counters get no note, other one-letter names a "give it a real name" note);  09/12/2026 UK   ([ZC-ModernStatus2] modern look: short status message "Linter: 3 Leak · 6 Clash · 0 Speed");  08/12/2026 UK   ([ZC-LintTestFix] parameters get the prefix / camelCase check; no [Clash] with interface names; a procedure's own Protected list / map / array is no leak, a returned local is the caller's, a local is only freed in its own procedure; a For loop's size read past tabs before a comment)
 ;  Earlier      : 07/12/2026 UK   ([ZC-LintSize] notes under the lines 1 pt smaller than the code; [ZC-LeakFix] rule 3: what made each thing (CreateImage, AllocateMemory, NewList ...) was never filled in, so no Free was ever looked for - no [Leak] notes, and the Garbage Cleaner always found nothing);  05/12/2026 20:30 UK   ([ZC-Freeze] its checks note their step for the freeze recorder);  04/12/2026 12:30 UK   (version 29 [ZC-LintPause] also checks when typing pauses (Preferences: Off / 1 / 2 / 3 / 5 s) - [ZC-LintHold] the
 ;                 cursor's line keeps its notes until the cursor has been off it for a second -
 ;                 the file you are typing in, only after a change; the notes list keeps its place);  29/11/2026 11:45 UK   (version 28 [ZC-SpeedShort] a [Speed?] note short: the reason first, no long tail - it ran off the screen);  29/11/2026 00:55 UK   (version 28 [ZC-SpeedWorth] a [Speed] note only where it can matter: the loop's likely size decides - a fixed loop up to 1000 gets none, a loop over a string's length / a variable is [Speed?] "unsure" (teal bulb), files / lists / databases / folders / loops inside loops stay [Speed]; one note per name per loop, "(n places)"; marker 10 (taken from the issues: they have 5 - 9 now) is the teal bulb);  28/11/2026 20:50 UK   (version 27 [ZC-FoldNotes] a fold line (Procedure ...) with notes inside its block gets a grey bulb (folded, they are hidden));  28/11/2026 20:30 UK   (version 26 [ZC-BulbMargin] the bulbs in their own margin (2) beside the code - a fold box hid them on Procedure / If lines; margin 1 back to 15 pixels);  28/11/2026 20:05 UK   (version 25 [ZC-BulbSize] the light bulbs bigger, sized to the line: Small / Medium / Large in Preferences > Editor, the margin widened to fit);  28/11/2026 19:52 UK   (version 24 [ZC-Bulb] the margin marks are light bulbs in the level's colour (red / amber / blue) - were short arrows);  28/11/2026 19:38 UK   (version 23 [ZC-NoPeekS] rule 11 leaves PeekS() / PokeS() alone - one call for the whole string, nothing per character to save);  28/11/2026 19:25 UK   (version 22 [ZC-TabsAll] more than 5 lines indented with spaces: one note for the file, on the first of them ("168 lines are indented with spaces") - was a note on every line);  28/11/2026 19:18 UK   (version 21 [ZC-OwnFile] every file is checked in full except the IDE's own source (in a PureBasicIDE folder, or with the Fantaisie Software copyright at the top) - a file indented with spaces was taken for IDE source and only its [ZC-...] lines checked; [ZC-DebugRisk] rule 15 is a [Risk]: PureBasic won't compile a bracket joined to a string);  28/11/2026 18:44 UK   (version 20 [ZC-DebugStr] rule 15: Debug "text" + (a / b) -> consider Str(a / b), a [Style] note the light bulb can fix);  26/11/2026 18:39 UK   (version 19 [ZC-ContNames] lists / arrays / maps named by their kind - gll_ ll_ garr_ arr_ gmp_ mp_ (Zeb's naming), the type letter is for plain variables only; [ZC-BareName] a suggested name drops the old prefix (was gsGlsScan); [ZC-FreshStr] no [Speed] note for s + ... in a loop when s was set afresh with = earlier in that loop);  26/11/2026 15:44 UK   (version 18 [ZC-LintPreview] the Peek / Poke note names the pointer type that matches (PokeB -> *p.Byte\b, was always *p.Word\w));  26/11/2026 14:46 UK   (version 17 [ZC-ConstRes] a constant PureBasic already has: "[Advisory] #X: constant already defined in the residents" (was a [Clash]));  25/11/2026 08:35 UK   (version 16 [ZC-FastCode] sZC_Rules_Code() in one pass with pointers (was a new
@@ -29,14 +29,15 @@
 ;    2. no variable, parameter, procedure or constant has the name of a PureBasic keyword, command,
 ;       constant, structure or interface (PureBasic names don't care about capitals)
 ;    3. what is made gets freed: AllocateMemory / AllocateStructure, images, fonts, files, mutexes,
-;       semaphores, regular expressions, XML, JSON, NewList, NewMap and Dim - noted when this file
-;       never frees it (freed in another file? the note can be ignored)
+;       semaphores, regular expressions, XML, JSON - made in a procedure, and noted when this file
+;       never frees it. Not lists, maps and arrays: PureBasic frees them  [ZC-LintFred]. Nor what is kept after the
+;       procedure or freed another way (bZC_Rules_OwnElse())  [ZC-LeakOwn]
 ;    4. indenting is done with tabs, not spaces  [ZC-TabsAll] more than #ZC_Rules_SpaceMany lines: one note for the
 ;       whole file, on the first of them (the light bulb: "Indent the whole file with tabs")
 ;  [ZC-Lint] version 3: each note has a level, shown by the colour of its margin arrow and its note:
 ;  [ZC-LintTags] version 12: the tags say what kind of problem it is (was [Danger] for 2, 3, 5, 7, 13 and [Warning] for 9):
 ;    [Leak]		red		- made and never freed: 3 (the Garbage Cleaner, Tools > Garbage Cleaner, can write the Free...() lines)
-;    [Risk]		red		- code that won't do what you think: 7, 13, 15, 17  [ZC-DebugRisk] (15 was [Style])
+;    [Risk]		red		- code that won't do what you think: 7, 13, 15, 17 and 18  [ZC-DebugRisk] (15 was [Style])
 ;    [Clash]		orange	- a name PureBasic already uses: 2 (legal - it compiles - but easy to mix up)  [ZC-LintColours] (was amber)
 ;    [Advisory]	yellow	- worth a look, not a bug: 5, 9  [ZC-LintColours] (was amber)
 ;    [Style]		green	- house rules: 1, 4, 6, 8, 14  [ZC-LintColours] (was amber; the margin arrow of all three stays amber)
@@ -76,6 +77,9 @@
 ;       Protected / Global / Static / Shared line for sKey: PureBasic stops ("variables have to be declared"). Checked on
 ;       every line (the IDE's own files too: it won't compile). A Global of that name in another file (the files Go to
 ;       Definition searches) is not noted. Not checked: an untyped first use (x = 1) - the compiler's syntax check finds it.
+;  [ZC-LintListLoop] added (version 48):
+;   18. NewList inside a loop, never cleared or freed there: made again, the list loses its old items in memory (NewMap and
+;       Dim free theirs)
 ;  Silencing: "; lint-ok" in a line's comment skips that line's notes; "; lint-off" anywhere in a file skips the file.
 ;  Your own files (indented mostly with tabs) are checked line by line. In the IDE's original files
 ;  (indented with spaces) only the lines carrying a [ZC-...] mark are checked, so its stock code
@@ -1196,9 +1200,7 @@ Procedure.s sZC_Rules_Freer(sMade.s)
 		Case "createxml", "loadxml", "catchxml", "parsexml"									: ProcedureReturn "FreeXML"
 		Case "createjson", "loadjson", "catchjson", "parsejson"								: ProcedureReturn "FreeJSON"
 		Case "createfile", "openfile", "readfile"											: ProcedureReturn "CloseFile"
-		Case "newlist"																		: ProcedureReturn "FreeList"
-		Case "newmap"																		: ProcedureReturn "FreeMap"
-		Case "dim"																			: ProcedureReturn "FreeArray"
+		Case "newlist", "newmap", "dim"												: ProcedureReturn ""			; [ZC-LintFred] 22/12/2026 lists, maps and arrays: PureBasic frees them itself (at the end, or a Protected one when its procedure returns) - never a leak (Fred, forum). Were FreeList / FreeMap / FreeArray
 		Case "receivehttpmemory"															: ProcedureReturn "FreeMemory"		; [ZC-RiskNull] added 09/12/2026
 	EndSelect
 
@@ -1384,6 +1386,384 @@ Procedure.s sZC_Rules_FreeScope(iFrom.i, sName.s, sFreeCall.s, *Made.ZC_RulesMad
 	ProcedureReturn sResult
 EndProcedure
 
+;- ----- [ZC-LeakOwn] added 23/12/2026 - who frees it? (made in a procedure, but still in use after it, or freed another way)
+Structure ZC_RulesOwn
+	Map iName.i()		; "3:pmem" = 1 a local of procedure 3 (Protected, Define, a parameter), 2 = Static / Shared there; "0:gifont" = 2 a Global
+	Map iProcOf.i()		; the procedures of this file: "freejob" -> its number (1 = the first)
+	Map sParams.s()		; "3" -> its parameters' names, small letters: "*pjob,iflag"
+	Map iStart.i()		; "3" -> its line (0 based)
+	bExplicit.b			; EnableExplicit is on: a name not declared here is a Global of another file
+EndStructure
+
+; a line's code in small letters, the lines it goes on with (it ends with a comma) joined to it; *iLine: the last one read
+Procedure.s sZC_Rules_OwnLine(*iLine.Integer, iLast.i)
+	Protected sOut.s = Trim(LCase(ReplaceString(sZC_Rules_Code(GetLine(*iLine\i)), #TAB$, " ")))
+
+	While Right(sOut, 1) = "," And *iLine\i < iLast
+		*iLine\i + 1
+		sOut + " " + Trim(LCase(ReplaceString(sZC_Rules_Code(GetLine(*iLine\i)), #TAB$, " ")))
+	Wend
+
+	ProcedureReturn ReplaceString(sOut, "::", "..")		; (a : between statements only)
+EndProcedure
+
+; a name as the maps hold it: "*pMem" / "sName$" -> "pmem" / "sname"
+Procedure.s sZC_Rules_OwnKey(sName.s)
+	ProcedureReturn LCase(Trim(RemoveString(RemoveString(sName, "*"), "$")))
+EndProcedure
+
+; reads the file once: its procedures, their parameters, and where each name lives
+Procedure ZC_Rules_OwnRead(*Own.ZC_RulesOwn)
+	Protected NewList stDecl.ZC_RulesVar()
+	Protected iLine.i, iLast.i = SendEditorMessage(#SCI_GETLINECOUNT) - 1, iProc.i, bInProc.b, iPart.i, iIndex.i, iOpen.i, iKind.i
+	Protected sCode.s, sPart.s, sFirst.s, sName.s, sList.s, sScope.s
+
+	While iLine <= iLast
+		sCode	= sZC_Rules_OwnLine(@iLine, iLast)
+		sFirst	= sZC_Rules_FirstWord(sCode)
+
+		Select sFirst
+			Case "procedure", "procedurec", "proceduredll", "procedurecdll"
+				iProc	+ 1
+				bInProc	= #True
+				sPart	= StringField(sCode, 1, ":")
+				iOpen	= FindString(sPart, "(")
+				sName	= Trim(Left(sPart, iOpen - 1))
+				sName	= StringField(sName, CountString(sName, " ") + 1, " ")
+				sPart	= Mid(sPart, iOpen + 1)
+
+				If Right(RTrim(sPart), 1) = ")"
+					sPart = Left(RTrim(sPart), Len(RTrim(sPart)) - 1)
+				EndIf
+
+				sList = ""
+
+				For iIndex = 1 To CountString(sPart, ",") + 1
+					sScope	= Trim(StringField(StringField(StringField(StringField(sPart, iIndex, ","), 1, "="), 1, "("), 1, "."))
+					sScope	= StringField(sScope, CountString(sScope, " ") + 1, " ")		; "map snote" -> "snote"
+					sList	+ sScope + ","
+
+					If sScope <> ""
+						*Own\iName(Str(iProc) + ":" + sZC_Rules_OwnKey(sScope)) = 1
+					EndIf
+
+				Next
+
+				*Own\iProcOf(sZC_Rules_OwnKey(sName))	= iProc
+				*Own\sParams(Str(iProc))				= sList
+				*Own\iStart(Str(iProc))					= iLine
+		EndSelect
+
+		For iPart = 1 To CountString(sCode, ":") + 1
+			sPart	= Trim(StringField(sCode, iPart, ":"))
+			sFirst	= sZC_Rules_FirstWord(sPart)
+
+			Select sFirst
+				Case "global", "threaded"		: iKind = 2 : sScope = "0:"
+				Case "static", "shared"			: iKind = 2 : sScope = Str(iProc) + ":"
+				Case "protected", "define"		: iKind = 1 : sScope = Str(iProc) + ":"
+				Default							: iKind = 0
+			EndSelect
+
+			If iKind = 0 Or (bInProc = #False And sScope <> "0:")
+				Continue
+			EndIf
+
+			ClearList(stDecl())
+			ZC_Rules_SplitDecl(Mid(sPart, FindString(sPart + " ", " ") + 1), stDecl())
+
+			ForEach stDecl()
+				*Own\iName(sScope + sZC_Rules_OwnKey(stDecl()\sName)) = iKind
+			Next
+
+		Next
+
+		If bInProc And bZC_Rules_HasWord(sCode, "endprocedure")
+			bInProc = #False
+		EndIf
+
+		iLine + 1
+	Wend
+
+	FreeList(stDecl())
+EndProcedure
+
+; #True: sName, used in procedure iProc, lives on after it (a Global, Static or Shared)
+Procedure.b bZC_Rules_OwnKept(*Own.ZC_RulesOwn, iProc.i, sName.s)
+	Protected sKey.s = sZC_Rules_OwnKey(sName)
+
+	If FindMapElement(*Own\iName(), Str(iProc) + ":" + sKey)
+		ProcedureReturn Bool(*Own\iName() = 2)
+	EndIf
+
+	If FindMapElement(*Own\iName(), "0:" + sKey)
+		ProcedureReturn #True
+	EndIf
+
+	ProcedureReturn *Own\bExplicit		; not declared in this file: with EnableExplicit it is another file's Global
+EndProcedure
+
+; the text up to the first comma that isn't inside brackets
+Procedure.s sZC_Rules_OwnItem(sText.s)
+	Protected iPos.i, iDepth.i
+
+	For iPos = 1 To Len(sText)
+
+		Select Mid(sText, iPos, 1)
+			Case "("	: iDepth + 1
+			Case ")"	: iDepth - 1
+			Case ","
+
+				If iDepth <= 0
+					ProcedureReturn Left(sText, iPos - 1)
+				EndIf
+
+		EndSelect
+
+	Next
+
+	ProcedureReturn sText
+EndProcedure
+
+; what sName (small letters) made at line iFrom of procedure iProc needs no Free of its own there: it is kept by something
+; that outlives the procedure (a global, a field, a list, a gadget, a thread ...), or freed another way (a second name for
+; it, ReAllocateMemory(), a procedure it is given to). sFree: "freememory". iDepth: 0 = the name it was made with
+Procedure.b bZC_Rules_OwnElse(*Own.ZC_RulesOwn, iFrom.i, iProc.i, sName.s, sFree.s, iDepth.i = 0)
+	Protected iLine.i = iFrom, iLast.i = SendEditorMessage(#SCI_GETLINECOUNT) - 1, iPart.i, iPos.i, iStart.i, iEnd.i, iBack.i, iNest.i, iArg.i, iOther.i
+	Protected sCode.s, sPart.s, sFirst.s, sTight.s, sCall.s, sBefore.s, sAfter.s, sLeft.s, sRight.s, sRest.s, sItem.s, bTest.b, bDecl.b, bWrapped.b
+	Protected sKeepers.s	= "|createthread|postevent|setgadgetdata|setwindowdata|setgadgetitemdata|imagegadget|buttonimagegadget|setgadgetstate|"			+
+							  "setgadgetattribute|setgadgetitemattribute|setgadgetitemimage|addgadgetitem|menuitem|toolbarimagebutton|addsystrayicon|"		+
+							  "changesystrayicon|statusbarimage|setgadgetfont|sendmessage_|postmessage_|setprop_|setwindowlongptr_|setwindowlong_|setwindowsubclass_|callfunctionfast|"			+
+							  "callcfunctionfast|callfunction|callcfunction|pokei|"
+
+	If iDepth > 5
+		ProcedureReturn #False
+	EndIf
+
+	If iDepth < 1 And bZC_Rules_OwnKept(*Own, iProc, sName)
+		ProcedureReturn #True		; made into a Global / Static / Shared: lives as long as the program
+	EndIf
+
+	While iLine <= iLast
+		sCode = sZC_Rules_OwnLine(@iLine, iLast)
+
+		For iPart = 1 To CountString(sCode, ":") + 1
+			sPart	= Trim(StringField(sCode, iPart, ":"))
+			sFirst	= sZC_Rules_FirstWord(sPart)
+
+			If sFirst = "endprocedure"
+				ProcedureReturn #False
+			EndIf
+
+			If bZC_Rules_HasWord(sPart, sName) = #False Or (Left(sFirst, 9) = "procedure" And sFirst <> "procedurereturn")
+				Continue
+			EndIf
+
+			If sFirst = "swap" Or (sFirst = "procedurereturn" And iDepth > 0)
+				ProcedureReturn #True
+			EndIf
+
+			sTight = RemoveString(sPart, " ")
+
+			; given to a call, by itself or as its ImageID() / FontID()
+			iPos = FindString(sTight, sName)
+
+			While iPos
+				iStart	= iPos
+				iEnd	= iPos + Len(sName)
+
+				Repeat
+					bWrapped	= #False
+					sBefore		= ""
+					sAfter		= Mid(sTight, iEnd, 1)
+
+					If iStart > 1
+						sBefore = Mid(sTight, iStart - 1, 1)
+					EndIf
+
+					If (sBefore <> "(" And sBefore <> ",") Or (sAfter <> ")" And sAfter <> ",")
+						Break		; part of a sum, a field ...: not handed over
+					EndIf
+
+					; back to the call's bracket, counting the arguments before it
+					iNest	= 0
+					iArg	= 1
+
+					For iBack = iStart - 1 To 1 Step -1
+
+						Select Mid(sTight, iBack, 1)
+							Case ")"	: iNest + 1
+							Case ","
+
+								If iNest = 0
+									iArg + 1
+								EndIf
+
+							Case "("
+
+								If iNest = 0
+									Break
+								EndIf
+
+								iNest - 1
+						EndSelect
+
+					Next
+
+					iOther = iBack		; the bracket (0 = none on this line)
+
+					While iBack > 1 And FindString("abcdefghijklmnopqrstuvwxyz0123456789_", Mid(sTight, iBack - 1, 1))
+						iBack - 1
+					Wend
+
+					sCall = ""
+
+					If iOther > iBack
+						sCall = Mid(sTight, iBack, iOther - iBack)
+					EndIf
+
+					If sCall = ""
+						Break
+					EndIf
+
+					If (sCall = "imageid" Or sCall = "fontid") And sAfter = ")"
+						iStart		= iBack
+						iEnd		+ 1
+						bWrapped	= #True
+						Continue
+					EndIf
+
+					If sCall = sFree
+
+						If iDepth > 0
+							ProcedureReturn #True		; freed under this name
+						EndIf
+
+					ElseIf FindString(sKeepers, "|" + sCall + "|")
+						ProcedureReturn #True
+					ElseIf iBack > 1 And Mid(sTight, iBack - 1, 1) = "\"
+						ProcedureReturn #True			; an object's method: can't be told, so nothing said
+					ElseIf FindMapElement(*Own\iProcOf(), sCall)
+						iOther	= *Own\iProcOf()
+						sItem	= StringField(*Own\sParams(Str(iOther)), iArg, ",")
+
+						If sItem <> "" And bZC_Rules_OwnElse(*Own, *Own\iStart(Str(iOther)), iOther, sItem, sFree, iDepth + 1)
+							ProcedureReturn #True		; that procedure frees or keeps it
+						EndIf
+
+					ElseIf Right(sCall, 1) <> "_" And sZC_Rules_Clash(sCall, #False) = ""
+						ProcedureReturn #True			; another file's procedure, a macro: can't be told, so nothing said
+					EndIf
+
+				Until bWrapped = #False
+
+				iPos = FindString(sTight, sName, iPos + Len(sName))
+			Wend
+
+			; stored:  x = sName  /  x = ImageID(sName)  /  x = ReAllocateMemory(sName, ...)
+			bTest	= #False
+			bDecl	= #False
+
+			Select sFirst
+				Case "if", "elseif", "while", "until", "case", "select", "procedurereturn", "debug", "for", "foreach"
+					bTest = #True
+				Case "protected", "define", "global", "static", "threaded"
+					bDecl	= #True
+					sPart	= Mid(sPart, FindString(sPart + " ", " ") + 1)
+			EndSelect
+
+			If bTest
+				Continue
+			EndIf
+
+			sRest = RemoveString(sPart, " ")
+
+			Repeat
+				sItem = sRest
+
+				If bDecl
+					sItem = sZC_Rules_OwnItem(sRest)
+					sRest = Mid(sRest, Len(sItem) + 2)
+				Else
+					sRest = ""
+				EndIf
+
+				iPos = FindString(sItem, "=")
+
+				If iPos < 2
+					Continue
+				EndIf
+
+				sLeft	= Left(sItem, iPos - 1)
+				sRight	= Mid(sItem, iPos + 1)
+
+				If sRight <> "imageid(" + sName + ")" And sRight <> "fontid(" + sName + ")" And Left(sRight, Len(sName) + 18) <> "reallocatememory(" + sName + ","
+
+					If Left(sRight, Len(sName)) <> sName
+						Continue
+					EndIf
+
+					sAfter = Mid(sRight, Len(sName) + 1, 1)
+
+					If sAfter <> "" And sAfter <> "+" And sAfter <> "-"
+						Continue
+					EndIf
+
+				EndIf
+
+				If FindString(sLeft, "\") Or FindString(sLeft, "(") Or FindString(sLeft, "..") Or sFirst = "global" Or sFirst = "static" Or sFirst = "threaded"
+					ProcedureReturn #True		; into a field, a list, map or array, a module's or lasting variable
+				EndIf
+
+				sLeft = StringField(sLeft, 1, ".")
+
+				If sLeft = sName
+					Continue
+				EndIf
+
+				If bDecl = #False And bZC_Rules_OwnKept(*Own, iProc, sLeft)
+					ProcedureReturn #True
+				EndIf
+
+				If bZC_Rules_OwnElse(*Own, iLine, iProc, sLeft, sFree, iDepth + 1)
+					ProcedureReturn #True		; a second name for it: freed, returned or kept under that one
+				EndIf
+
+			Until sRest = ""
+
+		Next
+
+		iLine + 1
+	Wend
+
+	ProcedureReturn #False
+EndProcedure
+
+; what frees sMade, "" when a missing Free isn't a leak: made with a number or a constant (making that number again frees
+; the old one), or into a structure's field, a list's, map's or module's variable (it lives on with that).
+; sCode: the line; iAt, iLen: where "name = Maker(" is on it; sWhat: the name found there
+Procedure.s sZC_Rules_OwnFreer(sMade.s, sWhat.s, sCode.s, iAt.i, iLen.i)
+	Protected sFree.s = sZC_Rules_Freer(sMade), sId.s
+
+	If FindString(sWhat, "\") Or (iAt > 1 And Mid(sCode, iAt - 1, 1) = "\") Or (iAt > 2 And Mid(sCode, iAt - 2, 2) = "::")
+		ProcedureReturn ""
+	EndIf
+
+	Select LCase(sFree)
+		Case "", "freememory", "freestructure", "freemutex", "freesemaphore"
+			; these have no number
+		Default
+			sId = LCase(RemoveString(ReplaceString(StringField(StringField(Mid(sCode, iAt + iLen), 1, ","), 1, ")"), #TAB$, " "), " "))
+
+			If sId <> "#pb_any" And sId <> "-1"
+				sFree = ""
+			EndIf
+
+	EndSelect
+
+	ProcedureReturn sFree
+EndProcedure
+
 ; [ZC-RiskNull] added 09/12/2026 - what was made on line iFrom as sName (it can be 0 when it fails): the line it is first used
 ; on without a check, -1 = checked first (If / While / Select / ProcedureReturn), set again, or not used here
 Procedure.i iZC_Rules_NullUse(iFrom.i, sName.s)
@@ -1483,6 +1863,8 @@ EndProcedure
 
 ; checks the active source; called after it is saved
 ; [ZC-LintUnused] rule 14: the text of the other files read from the disk (small letters), kept until the file changes
+Global *gZCLintPauseSource		; the source the last change was in
+Global giZCLintGen.i			; [ZC-LintHold] + 1 at each change of the text
 Global NewMap gmZCLintText.s()			; LCase(path) -> its text in small letters
 Global NewMap gmZCLintDate.q()			; LCase(path) -> its date when it was read
 
@@ -1514,36 +1896,160 @@ Procedure.b bZC_Rules_HasWord(sText.s, sWord.s)
 
 EndProcedure
 
-; [ZC-LintUnused] a file's text from the disk in small letters ("" = it couldn't be read), kept until the file changes
-Procedure.s sZC_Rules_DiskText(sPath.s)
-	Protected sKey.s = LCase(sPath), qDate.q, iFile.i, iFormat.i
+; [ZC-LintUnused] a file's text from the disk in small letters, kept until the file changes: gmZCLintText()'s current
+; element afterwards. #False = no such file  [ZC-LintFolder] changed 23/12/2026 - its date from the folder's listing, no copies of the text
+Procedure.b bZC_Rules_DiskText(sPath.s)
+	Protected sKey.s = LCase(sPath), Stamp.ZC_DirFile
 
-	If sPath = "" Or FileSize(sPath) < 0
-		ProcedureReturn ""
+	If sPath = "" Or bZC_DirFile_Get(sPath, @Stamp) = #False
+		ProcedureReturn #False
 	EndIf
 
-	qDate = GetFileDate(sPath, #PB_Date_Modified)
-
-	If FindMapElement(gmZCLintDate(), sKey) And gmZCLintDate() = qDate
-		ProcedureReturn gmZCLintText(sKey)
+	If FindMapElement(gmZCLintDate(), sKey) = 0 Or gmZCLintDate() <> Stamp\qDate
+		gmZCLintText(sKey)	= LCase(sZC_FileRead(sPath, @Stamp, #PB_UTF8))	; no BOM: a PureBasic source is read as UTF-8
+		gmZCLintDate(sKey)	= Stamp\qDate
 	EndIf
 
-	iFile = ReadFile(#PB_Any, sPath)
+	ProcedureReturn Bool(FindMapElement(gmZCLintText(), sKey))
+EndProcedure
 
-	If iFile = 0
-		ProcedureReturn ""
+;- ----- [ZC-LintFolder] added 23/12/2026 - a folder with many sources is read a little at a time
+; A file on its own (no project): the Linter looks through the other sources in its folder and the one above. With 830 of
+; them on a shared drive the IDE stood still for 5 to 10 seconds at each save. Files not read yet (more than a few) now go
+; in a list, read in short steps by a timer while nothing is typed; until then the notes that need them aren't given (none
+; is given wrongly), and when the list is done the file is checked again.
+Structure ZC_RulesRead
+	sFile.s
+	sRootDir.s
+	bText.b			; its text too, not only its Include lines
+EndStructure
+
+Global NewList gstZCLintRead.ZC_RulesRead()		; the files still to read
+Global gbZCLintWait.b		; this check: something isn't read yet
+Global gbZCLintNow.b		; #True = read everything at once (the Self-Test)
+Global *gZCLintWaitSource, giZCLintWaitGen.i, giZCLintReadGen.i, gqZCLintTyped.q
+
+#ZC_Rules_ReadNow	= 20	; so many unread files are read at once
+#ZC_Rules_ReadSlice	= 40	; ms a step may take
+#ZC_Rules_ReadEvery	= 100	; ms from step to step
+
+; are the sources in sFolder read (and unchanged)? If not they are put in the list and #False comes back
+Procedure.b bZC_Rules_FolderReady(sFolder.s, sRootDir.s, bText.b)
+	Protected NewList sNew.s()
+	Protected NewMap bListed.b()
+	Protected iDir.i, iSeen.i, sPath.s, sKey.s, bRead.b, bReady.b = #True
+
+	If gbZCLintNow = #False
+		iDir = ExamineDirectory(#PB_Any, sFolder, "*.pb*")
+
+		If iDir
+
+			While NextDirectoryEntry(iDir) And iSeen <= #ZC_IncTrailMax
+				sPath = sFolder + DirectoryEntryName(iDir)
+
+				If DirectoryEntryType(iDir) <> #PB_DirectoryEntry_File Or iZC_IsCodeFile(sPath) = #False
+					Continue
+				EndIf
+
+				iSeen + 1
+				sKey	= sZC_FileKey(sPath)
+				bRead	= Bool(FindMapElement(gstZCIncTrail(), sKey) And gstZCIncTrail()\qDate = DirectoryEntryDate(iDir, #PB_Date_Modified) And gstZCIncTrail()\qSize = DirectoryEntrySize(iDir))
+
+				If bRead And bText
+					bRead = Bool(FindMapElement(gmZCLintDate(), LCase(sPath)) And gmZCLintDate() = DirectoryEntryDate(iDir, #PB_Date_Modified))
+				EndIf
+
+				If bRead = #False
+					AddElement(sNew())
+					sNew() = sPath
+				EndIf
+
+			Wend
+
+			FinishDirectory(iDir)		; cleanup
+		EndIf
+
+		If ListSize(sNew()) > #ZC_Rules_ReadNow
+			bReady			= #False
+			gbZCLintWait	= #True
+
+			ForEach gstZCLintRead()
+				bListed(gstZCLintRead()\sFile + "|" + Str(gstZCLintRead()\bText)) = #True
+			Next
+
+			LastElement(gstZCLintRead())
+
+			ForEach sNew()
+
+				If FindMapElement(bListed(), sNew() + "|" + Str(bText)) = 0
+					AddElement(gstZCLintRead())
+					gstZCLintRead()\sFile		= sNew()
+					gstZCLintRead()\sRootDir	= sRootDir
+					gstZCLintRead()\bText		= bText
+				EndIf
+
+			Next
+
+			*gZCLintWaitSource	= *ActiveSource
+			giZCLintWaitGen		= giZCLintGen
+			RemoveWindowTimer(#WINDOW_Main, #TIMER_ZCLintRead)
+			AddWindowTimer(#WINDOW_Main, #TIMER_ZCLintRead, #ZC_Rules_ReadEvery)
+		EndIf
+
 	EndIf
 
-	iFormat = ReadStringFormat(iFile)
+	ZC_DirFile_List(sFolder)
+	FreeList(sNew())		; cleanup
+	FreeMap(bListed())
+	ProcedureReturn bReady
+EndProcedure
 
-	If iFormat = #PB_Ascii							; no BOM: a PureBasic source is read as UTF-8
-		iFormat = #PB_UTF8
+; the timer: reads some of the files; after the last one the file that waited for them is checked again
+Procedure ZC_Rules_ReadStep()
+	Protected qEnd.q = ElapsedMilliseconds() + #ZC_Rules_ReadSlice, sFile.s
+
+	If gbZCShuttingDown
+		RemoveWindowTimer(#WINDOW_Main, #TIMER_ZCLintRead)
+		ProcedureReturn
 	EndIf
 
-	gmZCLintText(sKey)	= LCase(ReadString(iFile, iFormat | #PB_File_IgnoreEOL))
-	gmZCLintDate(sKey)	= qDate
-	CloseFile(iFile)		; cleanup
-	ProcedureReturn gmZCLintText(sKey)
+	If giZCLintReadGen <> giZCLintGen		; typing: wait until it stops
+		giZCLintReadGen	= giZCLintGen
+		gqZCLintTyped	= ElapsedMilliseconds()
+	EndIf
+
+	If gqZCLintTyped And ElapsedMilliseconds() - gqZCLintTyped < 700
+		ProcedureReturn
+	EndIf
+
+	While FirstElement(gstZCLintRead()) And ElapsedMilliseconds() < qEnd
+		sFile = gstZCLintRead()\sFile
+
+		If FindMapElement(gstZCDirFile(), LCase(sFile))
+			gstZCDirFile()\qWhen = ElapsedMilliseconds()		; as listed (if it changed since, the next check sees that)
+		EndIf
+
+		sZC_IncTrail_Kids(sFile, gstZCLintRead()\sRootDir)
+
+		If gstZCLintRead()\bText
+			bZC_Rules_DiskText(sFile)
+		EndIf
+
+		DeleteElement(gstZCLintRead())
+	Wend
+
+	If ListSize(gstZCLintRead()) = 0
+		RemoveWindowTimer(#WINDOW_Main, #TIMER_ZCLintRead)
+		ZC_FileRead_Free()
+
+		If *gZCLintWaitSource And *gZCLintWaitSource = *ActiveSource And giZCLintWaitGen = giZCLintGen
+			*gZCLintWaitSource	= 0
+			*gZCLintPauseSource	= *ActiveSource
+			ZC_Rules_PauseCheck(#True)
+		EndIf
+
+	EndIf
+
 EndProcedure
 
 ; [ZC-LintUnused] an open source's editor text in small letters
@@ -1576,7 +2082,20 @@ EndProcedure
 ; sources (their editors), the project's files - or with no project the sources in this file's folder - and the files
 ; this one includes (from the disk)
 Procedure ZC_Rules_UsedElsewhere(Map bUnused.b(), List sIncludes.s())
-	Protected NewMap bSeen.b(), sText.s, sPath.s, iDir.i, iCount.i, sExt.s
+	Protected NewMap bSeen.b(), NewMap bListed.b(), sText.s, sPath.s, sFolder.s, iDir.i, iCount.i, sExt.s
+
+	; [ZC-LintFolder] added 23/12/2026 - the folder's other files aren't all read yet: no note says "never used" until they are
+	If IsProject = 0 And *ActiveSource\FileName$ <> ""
+		sFolder = GetPathPart(*ActiveSource\FileName$)
+
+		If bZC_Rules_FolderReady(sFolder, sFolder, #True) = #False
+			ClearMap(bUnused())
+			FreeMap(bSeen())		; cleanup
+			FreeMap(bListed())
+			ProcedureReturn
+		EndIf
+
+	EndIf
 
 	bSeen(LCase(*ActiveSource\FileName$)) = #True
 
@@ -1661,11 +2180,20 @@ Procedure ZC_Rules_UsedElsewhere(Map bUnused.b(), List sIncludes.s())
 		EndIf
 
 		bSeen(LCase(sPath))	= #True
-		sText				= sZC_Rules_DiskText(sPath)
+		sFolder				= GetPathPart(sPath)
+
+		If FindMapElement(bListed(), LCase(sFolder)) = 0		; [ZC-LintFolder] the dates of its folder's files in one go
+			bListed(LCase(sFolder)) = #True
+			ZC_DirFile_List(sFolder)
+		EndIf
+
+		If bZC_Rules_DiskText(sPath) = #False
+			Continue
+		EndIf
 
 		ForEach bUnused()
 
-			If bZC_Rules_HasWord(sText, MapKey(bUnused()))
+			If FindString(gmZCLintText(), MapKey(bUnused())) And bZC_Rules_HasWord(gmZCLintText(), MapKey(bUnused()))	; (the first one without a copy of the text)
 				DeleteMapElement(bUnused())
 			EndIf
 
@@ -1674,6 +2202,7 @@ Procedure ZC_Rules_UsedElsewhere(Map bUnused.b(), List sIncludes.s())
 	Next
 
 	FreeMap(bSeen())		; cleanup
+	FreeMap(bListed())
 EndProcedure
 
 Global gsZCRulesHow.s = "Saved"	; [ZC-LintKey] added 24/11/2026 - the status line's first word: "Saved" (on save) or "Checked" (Run Linter)
@@ -2019,6 +2548,10 @@ Procedure.b bZC_Rules_ExplicitFrom(sFile.s, sRootDir.s, iDepth.i, *psFrom.String
 			Continue
 		EndIf
 
+		If bZC_Rules_FolderReady(sFolder, sRootDir, Bool(iDepth = 0 And iFolder = 1 And IsProject = 0)) = #False	; [ZC-LintFolder] added 23/12/2026 - read a little at a time
+			Continue
+		EndIf
+
 		iDir	= ExamineDirectory(#PB_Any, sFolder, "*.*")
 		iSeen	= 0
 
@@ -2144,6 +2677,11 @@ Procedure.b bZC_Rules_InheritsExplicit(sFile.s, *psFrom.String)
 	EndIf
 
 	bExplicit = bZC_Rules_ExplicitFrom(sFile, sRootDir, 0, *psFrom)
+
+	If gbZCLintWait		; [ZC-LintFolder] not everything read yet: this answer isn't kept
+		ProcedureReturn bExplicit
+	EndIf
+
 	gmp_ZCRulesInherit(sKey)\qWhen		= ElapsedMilliseconds()
 	gmp_ZCRulesInherit()\bExplicit		= bExplicit
 	gmp_ZCRulesInherit()\sFrom			= *psFrom\s
@@ -2155,6 +2693,8 @@ Procedure ZC_Rules_Check()
 	Protected NewList sName.s()
 	Protected NewList stMade.ZC_RulesMade()
 	Protected NewMap bFreed.b()				; every Free...() / CloseFile() call in the file: "freeimage(iimg)"
+	Protected NewList stLoopList.ZC_RulesMade()	; [ZC-LintListLoop] rule 18: each NewList inside a loop
+	Protected stOwn.ZC_RulesOwn				; [ZC-LeakOwn] the procedures, their parameters, where each name lives (PureBasic frees its maps)
 	Protected NewList iShown.i(), NewMap bInside.b(), iParent.i	; [ZC-FoldNotes] the lines whose notes are shown, the fold lines with notes inside
 	Protected iSpaceLines.i, iSpaceFirst.i = -1	; [ZC-TabsAll] the lines indented with spaces: how many, the first
 	Protected NewList iSpaceLine.i()			; [ZC-TabsAll] and which (a note each when there are only a few)
@@ -2203,6 +2743,7 @@ Procedure ZC_Rules_Check()
 		DeleteMapElement(gmp_ZCLintStale(), Str(*ActiveSource))
 	EndIf
 
+	gbZCLintWait	= #False			; [ZC-LintFolder] added 23/12/2026
 	gbZCRulesWords = #False			; [ZC-LintSafeName] the file's names read again when needed
 	giZCLintHeldLine = -1			; [ZC-LintHold] a full check shows every line (the pause check holds one back again after it)
 	ZC_FreezeStep(#ZC_St_LintCheck)	; [ZC-Freeze] added 05/12/2026
@@ -2248,7 +2789,7 @@ Procedure ZC_Rules_Check()
 	Protected NewMap bUdDecl.b(), NewMap bUdElse.b(), NewList stUdCand.ZC_RulesVar(), NewList stUdVar.ZC_RulesVar()
 	Protected NewList stUdTarget.ZC_JumpTarget(), stUdFrom.String, *UdParser.ParserData, *UdItem.SourceItem
 	Protected bUdExplicit.b, bUdInherit.b, sUdLine.s, sUdStat.s, sUdScope.s, sUdKey.s, sUdParams.s, sUdWhat.s, sUdHow.s
-	Protected iUdIndex.i, iUdCount.i, iUdLine.i, iReUdTyped.i
+	Protected iUdIndex.i, iUdCount.i, iUdLine.i, iReUdTyped.i, iUdNext.i
 
 	iLines = SendEditorMessage(#SCI_GETLINECOUNT)
 
@@ -2338,7 +2879,7 @@ Procedure ZC_Rules_Check()
 	iReUdTyped	= CreateRegularExpression(#PB_Any, "^\s*(\*?[A-Za-z_]\w*)\.([A-Za-z_]\w*)\s*=")	; [ZC-LintUndecl] sKey.s = ... / *p.Point = ...
 
 	; [ZC-Lint] 5. EnableExplicit (your own .pb files; an include gets it from the file that includes it)
-	If bOwn And bExplicit = #False And bUdInherit = #False And LCase(GetExtensionPart(*ActiveSource\FileName$)) = "pb"	; [ZC-LintUndecl] + not switched on by its includer
+	If bOwn And bExplicit = #False And bUdInherit = #False And gbZCLintWait = #False And LCase(GetExtensionPart(*ActiveSource\FileName$)) = "pb"	; [ZC-LintUndecl] + not switched on by its includer
 		ZC_Rules_Note(sNote(), 0, "[Advisory] no EnableExplicit in this file - a mistyped variable name would quietly make a new variable")
 	EndIf
 
@@ -2361,7 +2902,7 @@ Procedure ZC_Rules_Check()
 	iReDeclare	= CreateRegularExpression(#PB_Any, "^\s*Declare(?:C|DLL|CDLL)?(?:\.\w+)?\s+\*?(\w+)", #PB_RegularExpression_NoCase)							; [ZC-LintUnused] Declare.i Name(
 	iReInclude	= CreateRegularExpression(#PB_Any, "^\s*X?IncludeFile\s+(#PB_Compiler_FilePath\s*\+\s*)?\x22([^\x22]+)\x22", #PB_RegularExpression_NoCase)	; [ZC-LintUnused] XIncludeFile "..."
 	giZCRulesReBig	= CreateRegularExpression(#PB_Any, "\b(?:Eof|Read(?:String|Data|Character|Line)|Next(?:Element|MapElement|DatabaseRow|DirectoryEntry|PackEntry|RegularExpressionMatch|JSONMember|XMLNode|SelectedFileName)|ReceiveNetworkData)\s*\(", #PB_RegularExpression_NoCase)	; [ZC-SpeedWorth] walking through something big (a file, a list, a database ...)
-	iReFree		= CreateRegularExpression(#PB_Any, "(free(?:memory|structure|image|font|mutex|semaphore|regularexpression|xml|json|list|map|array)|closefile)\(([^()]*(?:\(\))?)\)")
+	iReFree		= CreateRegularExpression(#PB_Any, "(free(?:memory|structure|image|font|mutex|semaphore|regularexpression|xml|json|list|map|array)|closefile|clearlist)\(([^()]*(?:\(\))?)\)")	; [ZC-LintListLoop] + clearlist
 
 	If iReProc And iReDecl And iReConst And iReNew And iReAssign And iReConstId And iReFree And iReWord And iRePeek And iReStrAdd And iReAsmData And iReAsmLabel And iReAsmJump And iRePbJump And iReDeclare And iReInclude	; [ZC-Lint] + 3  [ZC-LintUnused] + 2
 
@@ -2717,7 +3258,14 @@ Procedure ZC_Rules_Check()
 
 			; [ZC-LintUndecl] 17. (from every line - the IDE's own lines too: what won't compile matters everywhere)
 			; a procedure's parameters are declared in it
-			If Left(sFirst, 9) = "procedure" And sFirst <> "procedurereturn" And ExamineRegularExpression(iReProc, sCode) And NextRegularExpressionMatch(iReProc)
+			sUdStat = ""
+
+			If Left(sFirst, 9) = "procedure" And sFirst <> "procedurereturn"	; [ZC-LintParamLines] added 23/12/2026 - parameters over several lines: all of them (only the first line was read)
+				iUdNext	= iLine
+				sUdStat	= sZC_Rules_OwnLine(@iUdNext, iLines - 1)
+			EndIf
+
+			If sUdStat <> "" And ExamineRegularExpression(iReProc, sUdStat) And NextRegularExpressionMatch(iReProc)
 				sUdParams = "," + ReplaceString(RegularExpressionGroup(iReProc, 3), #TAB$, " ")
 
 				While FindString(sUdParams, ", ")
@@ -3075,6 +3623,14 @@ Procedure ZC_Rules_Check()
 
 				While NextRegularExpressionMatch(iReNew)
 
+					; [ZC-LintListLoop] added 23/12/2026 - 18. noted once the file is read, if it is never cleared or freed there
+					If iLoop > 0 And LCase(RegularExpressionGroup(iReNew, 1)) = "newlist" And sFirst <> "static" And FindString(StringField(Mid(sCode, RegularExpressionMatchPosition(iReNew) + RegularExpressionMatchLength(iReNew)), 1, " "), "\") = 0
+						AddElement(stLoopList())
+						stLoopList()\iLine	= iLine
+						stLoopList()\iProc	= iWhere
+						stLoopList()\sWhat	= RegularExpressionGroup(iReNew, 2) + "()"
+					EndIf
+
 					If LCase(RegularExpressionGroup(iReNew, 1)) = "dim" And FindString(LCase(sCode), "static")
 						Continue										; a Static array lives as long as the program: not freed
 					EndIf
@@ -3097,12 +3653,17 @@ Procedure ZC_Rules_Check()
 			If ExamineRegularExpression(iReAssign, sCode)
 
 				While NextRegularExpressionMatch(iReAssign)
+
+					If iWhere = 0		; [ZC-LintFred] 22/12/2026 made once in the main code (x = LoadFont(#PB_Any, ...) at the top): it lives as long as the program - not a leak
+						Continue
+					EndIf
+
 					AddElement(stMade())
 					stMade()\iLine	= iLine
 					stMade()\iProc	= iWhere		; [ZC-Cleanup]
 					stMade()\sMade	= RegularExpressionGroup(iReAssign, 2)		; [ZC-LeakFix] 07/12/2026 the maker was never filled in, so nothing was ever found unfreed
-					stMade()\sFree	= sZC_Rules_Freer(stMade()\sMade)
 					stMade()\sWhat	= RegularExpressionGroup(iReAssign, 1)
+					stMade()\sFree	= sZC_Rules_OwnFreer(stMade()\sMade, stMade()\sWhat, sCode, RegularExpressionMatchPosition(iReAssign), RegularExpressionMatchLength(iReAssign))	; [ZC-LeakOwn] 23/12/2026 "" for a constant number or a field (was sZC_Rules_Freer())
 				Wend
 
 			EndIf
@@ -3111,7 +3672,7 @@ Procedure ZC_Rules_Check()
 
 				While NextRegularExpressionMatch(iReConstId)
 
-					If LCase(RegularExpressionGroup(iReConstId, 2)) <> "#pb_any"
+					If #False			; [ZC-LintFred] 22/12/2026 a constant number (LoadFont(#FONT_Code, ...)) is never a leak: making it again frees the old one (was: <> "#pb_any")
 						AddElement(stMade())
 						stMade()\iLine	= iLine
 						stMade()\iProc	= iWhere		; [ZC-Cleanup]
@@ -3311,7 +3872,41 @@ Procedure ZC_Rules_Check()
 
 		Next
 
+		; [ZC-LintListLoop] added 23/12/2026 - 18. NewList again on a list with items in it: PureBasic makes a new one and the old
+		; items are lost (measured on 6.50, ASM and C; NewMap and Dim free theirs)
+		ForEach stLoopList()
+			sWhat = LCase(stLoopList()\sWhat) + ")"
+
+			If stLoopList()\iProc > 0
+				sLocalKey = "p" + Str(stLoopList()\iProc) + ":"
+			Else
+				sLocalKey = ""
+			EndIf
+
+			If FindMapElement(bFreed(), sLocalKey + "clearlist(" + sWhat) = 0 And FindMapElement(bFreed(), sLocalKey + "freelist(" + sWhat) = 0
+				ZC_Rules_Note(sNote(), stLoopList()\iLine, "[Risk] NewList " + stLoopList()\sWhat + " in a loop - each time round, the items it had stay in memory and are lost -> consider ClearList(" + stLoopList()\sWhat + ") at the end of the loop")
+				ZC_Rules_Under(stUnder(), stLoopList()\iLine, stLoopList()\sWhat, #ZC_Rules_IndRed)
+			EndIf
+
+		Next
+
+		; [ZC-LeakOwn] added 23/12/2026 - where the file's names live (only when something was made)
+		If ListSize(stMade()) > 0
+			stOwn\bExplicit = Bool(bExplicit Or bUdInherit)
+			ZC_Rules_OwnRead(@stOwn)
+		EndIf
+
 		ForEach stMade()
+
+			; [ZC-LeakOwn] kept by something that outlives the procedure, or freed another way: not a leak
+			If stMade()\sFree <> "" And stMade()\iProc > 0
+
+				If FindMapElement(bFreed(), LCase(stMade()\sFree) + "(#pb_all)") Or FindMapElement(bReturned(), "p" + Str(stMade()\iProc) + ":" + sZC_Rules_OwnKey(stMade()\sWhat)) Or bZC_Rules_OwnElse(@stOwn, stMade()\iLine, stMade()\iProc, LCase(stMade()\sWhat), LCase(stMade()\sFree))
+					stMade()\sFree = ""
+				EndIf
+
+			EndIf
+
 			sWhat	= LCase(stMade()\sFree + "(" + RemoveString(RemoveString(stMade()\sWhat, " "), #TAB$) + ")")
 			sKind	= ""	; [ZC-LintTestFix] "" = in this file, else "in its procedure"
 
@@ -3686,8 +4281,6 @@ Structure ZC_LintLineState		; [ZC-LintHold] a line's notes: the text under it, i
 	List stInd.ZC_LintInd()
 EndStructure
 
-Global *gZCLintPauseSource		; the source the last change was in
-Global giZCLintGen.i			; [ZC-LintHold] + 1 at each change of the text
 ; giZCLintHeldLine: in Common.pb (ScintillaHighlighting.pb reads it)
 Global *gZCLintHeldSource		; [ZC-LintHold] its source
 Global giZCLintHeldGen.i		; [ZC-LintHold] the text as it was when they were made
@@ -3859,10 +4452,10 @@ Procedure ZC_Rules_Changed()
 	AddWindowTimer(#WINDOW_Main, #TIMER_ZCLintPause, Val(StringField("1000,2000,3000,5000", giZCLintPause, ",")))
 EndProcedure
 
-Procedure ZC_Rules_PauseCheck()
+Procedure ZC_Rules_PauseCheck(bForce.b = #False)	; [ZC-LintFolder] bForce: also with the check on a pause switched off
 	Protected iWasOn.i = iZCRules, qTime.q, iHold.i
 
-	If giZCLintPause = 0 Or *ActiveSource = 0 Or *ActiveSource <> *gZCLintPauseSource Or *ActiveSource = *ProjectInfo Or *ActiveSource\IsCode = 0 Or *ActiveSource\IsForm
+	If (giZCLintPause = 0 And bForce = #False) Or *ActiveSource = 0 Or *ActiveSource <> *gZCLintPauseSource Or *ActiveSource = *ProjectInfo Or *ActiveSource\IsCode = 0 Or *ActiveSource\IsForm
 		ProcedureReturn		; switched off, or another file in front now (its own changes start the timer again)
 	EndIf
 

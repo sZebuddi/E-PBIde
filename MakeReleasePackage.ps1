@@ -4,7 +4,7 @@
 #              see LICENSE in the project root. Not made or supported by Fantaisie Software.
 #              [ZC-Credit] Extra term (GPL v3 s.7b): keep the Zeb & Claude credit - see ZC-NOTICE.txt.
 # [ZC-ReleasePkg] New file - not part of the official PureBasic source.
-# Last updated:	2026-11-28 15:45 UK  ([ZC-SrcClean] the source zip leaves out the top folder's *.7z (the PureBasic install archive - not ours to share, 183 MB), *.log, HANDOVER-*.md and out.txt); 2026-11-04 17:20 UK  ([ZC-ReleasePkg] the guide is dated too)
+# Last updated:	2026-12-23 UK  ([ZC-SrcGitOnly] the source zip holds only the files in git; stops at PureBasic's own files);  2026-11-28 15:45 UK  ([ZC-SrcClean] the source zip leaves out the top folder's *.7z (the PureBasic install archive - not ours to share, 183 MB), *.log, HANDOVER-*.md and out.txt); 2026-11-04 17:20 UK  ([ZC-ReleasePkg] the guide is dated too)
 # --------------------------------------------------------------------------------------------
 # The zipping half of MakeReleasePackage.cmd (that file runs this one - start that one).
 # PowerShell is used because it can leave folders out of a zip and keep the folder paths,
@@ -46,25 +46,33 @@ $Guide	= Join-Path $PkgDir "E-PBIde-$Ymd-Guide.pdf"	# [ZC-ReleasePkg] dated like
 $AllZip	= Join-Path $Src "Build\Package-$Ymd.zip"
 
 # ---- 1. the source zip -----------------------------------------------------------------------
-# Left out: the PureBasic install (when it is inside the source folder), Build\ (where all this
-# goes), .git, .vs, Rust's target folders, the zips in the top folder (old packages) and the
-# two files that only hold this PC's paths (BuildDarkIDE.path, ZC_BuildSetup.prefs).
+# [ZC-SrcGitOnly] changed 23/12/2026 - only the files git holds go in (as they are on the disk now). It took the whole
+# folder before, and with it PureBasic's own compilers, libraries and SDK (not ours to share) and private notes.
+# Left out as well: the PureBasic install (when it is inside the source folder) and Build\.
 $Skip = @('Build', '.git', '.vs')
 if ($PbHome.StartsWith($Src + '\', [StringComparison]::OrdinalIgnoreCase)) {
 	$Skip += $PbHome.Substring($Src.Length + 1).Split('\')[0]
 }
-Write-Host ("  Left out         : " + ($Skip -join ', ') + ', target folders, top folder *.zip *.7z *.log HANDOVER-*.md out.txt, BuildDarkIDE.path, ZC_BuildSetup.prefs')	# [ZC-SrcClean]
 
-function bKeep([string] $sRel) {
-	$aPart = $sRel.Split('\')
-	if ($Skip -contains $aPart[0]) { return $false }
-	if ($aPart -contains 'target') { return $false }
-	if ($aPart.Count -eq 1) {
-		if ($sRel -like '*.zip') { return $false }
-		if ($sRel -like '*.7z' -or $sRel -like '*.log' -or $sRel -like 'HANDOVER-*.md' -or $sRel -eq 'out.txt') { return $false }	# [ZC-SrcClean]
-		if ($sRel -eq 'BuildDarkIDE.path' -or $sRel -eq 'ZC_BuildSetup.prefs') { return $false }
-	}
-	return $true
+if ($null -eq (Get-Command git -ErrorAction SilentlyContinue)) { Write-Host "  ****  git was not found - the source zip is made from git's list of files"; exit 1 }
+$aRel = @(& git -C $Src -c core.quotepath=off ls-files)
+if ($LASTEXITCODE -ne 0 -or $aRel.Count -eq 0) { Write-Host "  ****  git gave no list of files for $Src"; exit 1 }
+$aRel = @($aRel | Where-Object { ($Skip -notcontains $_.Split('/')[0]) -and (Test-Path -LiteralPath (Join-Path $Src $_) -PathType Leaf) })
+Write-Host "  Source files     : only those in git"
+
+# new files not added to git yet would be missing from the zip: say so
+$aNew = @(& git -C $Src -c core.quotepath=off ls-files --others --exclude-standard)
+if ($aNew.Count -gt 0) {
+	Write-Host "  ****  Not in git, so NOT in the source zip (git add them if they belong in it):"
+	foreach ($sNew in $aNew) { Write-Host "          $sNew" }
+}
+
+# stops when something of PureBasic's own, a program / library, or a private note is in the list
+$aBad = @($aRel | Where-Object { $_ -match '^(Compilers|PureLibraries|SDK|PureBasic)/' -or $_ -match '\.(exe|dll|lib|obj|res|7z)$' -or $_ -match '(^|/)(CLAUDE|AGENTS|HANDOVER[^/]*)\.md$' })
+if ($aBad.Count -gt 0) {
+	Write-Host "  ****  STOPPED - these must not be shared:"
+	foreach ($sBad in $aBad) { Write-Host "          $sBad" }
+	exit 1
 }
 
 if (Test-Path -LiteralPath $SrcZip) { Remove-Item -LiteralPath $SrcZip }
@@ -72,12 +80,9 @@ Write-Host "  Zipping the source ..."
 $oZip	= [System.IO.Compression.ZipFile]::Open($SrcZip, 'Create')
 $iCount	= 0
 try {
-	foreach ($oFile in Get-ChildItem -LiteralPath $Src -Recurse -File -Force) {
-		$sRel = $oFile.FullName.Substring($Src.Length + 1)
-		if (bKeep $sRel) {
-			[void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($oZip, $oFile.FullName, $sRel.Replace('\', '/'), 'Optimal')
-			$iCount++
-		}
+	foreach ($sRel in $aRel) {
+		[void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($oZip, (Join-Path $Src $sRel), $sRel, 'Optimal')
+		$iCount++
 	}
 } finally {
 	$oZip.Dispose()		# frees the zip (and writes it)
